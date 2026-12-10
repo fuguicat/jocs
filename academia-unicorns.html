@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<title>L'Acadèmia dels Unicorns</title>
+<title>L&#39;Acadèmia dels Unicorns</title>
 <meta name="claude:search" content="Joc de realitat virtual (WebXR) per a ulleres Pico on una nena aprèn a llegir i escriure amb la Lluna, una unicorn, en un prat pastel amb arc de Sant Martí. Es reventen bombolles amb lletres i síl·labes, es pinten lletres i noms a l'aire amb una vareta màgica, en lletra de pal, d'impremta o lligada, i es llegeixen paraules per triar el dibuix. Les estrelles guanyades compren mobles per a una habitació de princesa i la dificultat puja amb cada nivell.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,7 +168,7 @@ function buildUI(){if(uiOk)return;uiOk=true;
  for(let k=0;k<Math.floor(stars/5);k++)friend(k,false);owned.forEach(id=>placeItem(id,false))}
 function addStar(n=1){for(let i=0;i<n;i++){stars++;if(stars%5===0)friend(stars/5-1,true)}starP.userData.set();ls('uni-stars',String(stars))}
 const friends=[];
-function friend(k,isNew){const [em,word]=FRIENDS[k%FRIENDS.length],g=new THREE.Group(),a=-1.25+(k%8)*.36,r=3.2+(k/8|0)*1.2;
+function friend(k,isNew){const [em,word]=FRIENDS[k%FRIENDS.length],g=new THREE.Group(),a=[-1.4,-1.05,-.7,-.35,0,.95,1.3,1.65][k%8],r=3.2+(k/8|0)*1.2;
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(em),transparent:true}));s.scale.set(.8,.8,.8);s.position.y=.55;g.add(s);
  const l=label(word,.6);l.position.y=.1;g.add(l);g.position.set(Math.sin(a)*r,0,-Math.cos(a)*r);g.lookAt(0,0,0);g.userData.ph=k;g.userData.spr=s;scene.add(g);friends.push(g);
  addHit(s,()=>say(tx(word),word.toLowerCase()),true);
@@ -266,12 +266,14 @@ const ray=new THREE.Raycaster(),tm=new THREE.Matrix4(),mouse=new THREE.Vector2(9
 const mouseSrc={pressing:false,mouse:true};srcs.push(mouseSrc);
 function wand(){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.007,.01,.2,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xff9ac8,emissiveIntensity:.4}));st.rotation.x=Math.PI/2;st.position.z=-.1;g.add(st);
  const tip=starMesh();tip.scale.setScalar(.35);tip.position.z=-.21;g.add(tip);
- g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-.22),new THREE.Vector3(0,0,-3)]),new THREE.LineBasicMaterial({color:0xff7ab8,transparent:true,opacity:.6})));return g}
-for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.add(wand());scene.add(c);const s={ctrl:c,pressing:false};srcs.push(s);
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:0xff7ab8,transparent:true,opacity:.7}));ln.position.z=-.22;ln.scale.z=2.78;g.add(ln);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));dot.visible=false;g.add(dot);g.userData.ln=ln;g.userData.dot=dot;return g}
+for(let i=0;i<2;i++){const c=renderer.xr.getController(i),w=wand();c.add(w);scene.add(c);const s={ctrl:c,wand:w,pressing:false};srcs.push(s);
  c.addEventListener('selectstart',()=>{s.pressing=true;select(s)});c.addEventListener('selectend',()=>s.pressing=false)}
 function cast(s){if(s.ctrl){tm.identity().extractRotation(s.ctrl.matrixWorld);ray.ray.origin.setFromMatrixPosition(s.ctrl.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm)}else ray.setFromCamera(mouse,camera);return ray}
 const active=s=>renderer.xr.isPresenting?!!s.ctrl:!!s.mouse;
-function pick(s){const h=cast(s).intersectObjects(hits.filter(o=>o.visible),false);return h.length?h[0].object:null}
+function pickHit(s){const h=cast(s).intersectObjects(hits.filter(o=>o.visible),false);return h.length?h[0]:null}
+function pick(s){const h=pickHit(s);return h?h.object:null}
 function select(s){if(!active(s))return;tone(660,.04,'sine',.03);const o=pick(s);if(o&&(!busy||o.userData.global))o.userData.onHit()}
 const cv=renderer.domElement,setM=e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)};
 cv.addEventListener('pointermove',setM);cv.addEventListener('pointerdown',e=>{setM(e);mouseSrc.pressing=true;select(mouseSrc)});addEventListener('pointerup',()=>mouseSrc.pressing=false);
@@ -279,7 +281,9 @@ cv.addEventListener('pointermove',setM);cv.addEventListener('pointerdown',e=>{se
 /* ---------- bucle ---------- */
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- const hov=new Set();srcs.forEach(s=>{if(!active(s))return;const o=pick(s);if(o)hov.add(o);if(s.pressing&&tr)paint(cast(s))});
+ const hov=new Set();srcs.forEach(s=>{if(!active(s))return;const h=pickHit(s),o=h?h.object:null;if(o)hov.add(o);
+  if(s.wand){let d=3;if(h)d=h.distance;else if(tr){const rr=ray.ray;if(Math.abs(rr.direction.z)>1e-4){const tt=(TZ-rr.origin.z)/rr.direction.z;if(tt>0&&tt<3)d=tt}}
+   const u=s.wand.userData;u.ln.scale.z=Math.max(.01,d-.22);u.dot.position.z=-d;u.dot.visible=d<3;u.dot.scale.setScalar(h?1.5:1);u.ln.material.color.setHex(h?0xffe066:0xff7ab8);u.dot.material.color.setHex(h?0xffe066:0xffffff)}if(s.pressing&&tr)paint(cast(s))});
  hits.forEach(o=>{const b=o.userData.bs||1,g=hov.has(o)?b*1.1:b,v=o.scale.x+(g-o.scale.x)*.25;o.isSprite?o.scale.set(v,v,1):o.scale.setScalar(v)});
  stage.children.forEach(o=>{const u=o.userData;if(u.spin)o.rotation.y+=dt*2;if(!u.base)return;o.position.y=u.base.y+Math.sin(t*1.5+(u.ph||0))*.03;
   let x=u.base.x+(u.amp?Math.sin(t*u.spd+u.ph)*u.amp:0);if(u.shake>0){u.shake-=dt;x+=Math.sin(t*40)*.03*u.shake}o.position.x=x});
