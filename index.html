@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jocs de FugaTech</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12191a;--card:#1c2627;--ink:#eef0e6;--soft:#a9b4ac;--amber:#f2b45c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#2a3a33 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.5 "Outfit",system-ui,sans-serif;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+.lead{color:var(--soft);margin:0 0 32px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+a.game{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border-radius:20px;padding:22px;min-height:170px;border:2px solid transparent;transition:transform .15s,border-color .15s}
+a.game:hover,a.game:focus-visible{border-color:var(--amber);transform:translateY(-2px);outline:none}
+.tag{font-size:13px;font-weight:600;color:var(--amber)}
+.name{font-size:24px;font-weight:600;line-height:1.15}
+.desc{color:var(--soft);font-size:15px}
+.go{margin-top:auto;font-weight:600;color:var(--amber)}
+.band{height:8px;border-radius:6px;margin-bottom:8px}
+footer{margin-top:40px;color:var(--soft);font-size:14px;opacity:.75}
+@media (prefers-reduced-motion:reduce){a.game{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Jocs de FugaTech</h1>
+  <p class="lead">Tria un joc. Els que diuen «VR» són per a les ulleres: obre'ls des del navegador de les Pico i prem «Entrar a VR».</p>
+  <div class="grid">
+    <a class="game" href="https://fuguicat.github.io/bosc-pedres-dretes/">
+      <div class="band" style="background:linear-gradient(90deg,#3f5130,#c9a27a)"></div>
+      <span class="tag">VR · Meditació</span><span class="name">El bosc de les pedres dretes</span>
+      <span class="desc">Posa pedres dretes en equilibri en un bosc, una pedrera, un rierol o una platja.</span><span class="go">Jugar →</span></a>
+    <a class="game" href="fpv-simulator.html">
+      <div class="band" style="background:linear-gradient(90deg,#2b4f7a,#e0644f)"></div>
+      <span class="tag">VR · Drons</span><span class="name">FPV FugaTech Simulator</span>
+      <span class="desc">Simulador de vol de drons FPV.</span><span class="go">Jugar →</span></a>
+    <a class="game" href="survival-craft.html">
+      <div class="band" style="background:linear-gradient(90deg,#3d6b3a,#8fd18a)"></div>
+      <span class="tag">Supervivència</span><span class="name">Survival Craft</span>
+      <span class="desc">Sobreviu, construeix i automatitza amb robots.</span><span class="go">Jugar →</span></a>
+    <a class="game" href="caverna-calamar.html">
+      <div class="band" style="background:linear-gradient(90deg,#3a2f4d,#d06a8a)"></div>
+      <span class="tag">Estratègia</span><span class="name">La Caverna del Calamar</span>
+      <span class="desc">Excava la caverna i defensa-la, sol o 1 contra 1.</span><span class="go">Jugar →</span></a>
+    <a class="game" href="manel-lord.html">
+      <div class="band" style="background:linear-gradient(90deg,#6b4a2e,#d9b26a)"></div>
+      <span class="tag">Ciutat medieval</span><span class="name">Manel Lord</span>
+      <span class="desc">Construeix i fes créixer el teu poble medieval.</span><span class="go">Jugar →</span></a>
+    <a class="game" href="paradis-drons.html">
+      <div class="band" style="background:linear-gradient(90deg,#4f86b3,#f2d45c)"></div>
+      <span class="tag">Per a nens</span><span class="name">El paradís dels drons</span>
+      <span class="desc">Un conte i joc il·lustrat sobre els drons.</span><span class="go">Jugar →</span></a>
+  </div>
+  <footer>Powered by FugaTech</footer>
+</main>
+</body>
+</html>

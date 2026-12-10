@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El paradís dels drons</title>
+<meta name="claude:search" content="Conte il·lustrat i interactiu en català per a nens sobre el món dels drons, amb estètica de videojoc pixel art. Set drons (fotògraf, repartidor, d'ala fixa, agrícola, de rescat, de carreres i d'espectacles de llum) expliquen la seva vida i els seus problemes en escenes de biomes pixelades, i el lector respon missions per carregar-los la bateria i guanyar estrelles. Té barra d'energia, inventari de drons i acaba amb les normes del bon pilot i un diploma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a kids' pixel-art adventure game, glowing and bright on a night-blue console
+   IDEA a retro game screen: logo, HUD with energy bar, a pixel scene per biome, dialog panel, inventory hotbar
+   PICTURE a 192x108 pixel scene per chapter (sky bands, mountains, biome ground, props) with the drone sprite hovering
+   COLOUR the FugiTech palette: Nit #0B132B, panels #1E293B/#334155, Tecnologia cyan, Energia orange, biome colours
+   TYPE Pixelify Sans for logo, HUD and headings; Nunito for the story so kids read easily
+   LAYOUT laptop: scene left, dialog right, hotbar under; phone: HUD, scene, dialog, mission, sticky hotbar */
+:root{color-scheme:dark;--bg:#0B132B;--ink:#E2E8F0;--card:#1E293B;--box:#334155;--panel:#0F172A;--cy:#00E5FF;--act:#06B6D4;--en:#FF7A00;--warn:#F59E0B;--ok:#10B981;--no:#EF4444;--sp:#A78BFA;--line:#475569}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Pixelify Sans",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+svg.pix{shape-rendering:crispEdges;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hud{max-width:1240px;margin:0 auto;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.mini{display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:0}
+.mini b{font:700 18px "Pixelify Sans",sans-serif;color:#fff}
+.mini span{font:700 24px "Pixelify Sans",sans-serif;background:linear-gradient(#FACC15,#FF7A00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,122,0,.55))}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cnt{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--box);border-radius:10px;padding:4px 10px;font:700 17px "Pixelify Sans",sans-serif;white-space:nowrap}
+.cnt svg{width:18px;height:18px}
+.bar{display:flex;align-items:center;gap:3px;background:var(--panel);border:2px solid var(--box);border-radius:10px;padding:6px 8px}
+.bar i{width:14px;height:10px;background:#1E293B;border-radius:2px}
+.bar i.on{background:var(--cy);box-shadow:0 0 8px rgba(0,229,255,.8)}
+</style>
+<header class="hud">
+  <button class="mini" type="button" data-go="0" aria-label="Portada"><b>El paradís dels</b><span>DRONS</span></button>
+  <div class="stats" id="stats"></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 12px}
+.pnl{background:var(--card);border:2px solid #22394f;border-radius:14px;box-shadow:0 0 0 1px rgba(34,211,238,.25),0 0 22px rgba(0,229,255,.10)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.scene{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:220px;padding:0}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:10px;top:10px;background:rgba(11,19,43,.85);border:2px solid var(--box);border-radius:8px;padding:4px 10px;font:700 14px "Pixelify Sans",sans-serif;color:#fff}
+.side{padding:clamp(16px,2.4vw,26px);display:flex;flex-direction:column;gap:14px}
+.who{display:flex;gap:12px;align-items:center}
+.ava{width:64px;height:64px;flex:none;background:var(--panel);border:2px solid var(--box);border-radius:10px;display:grid;place-items:center}
+.ava svg{width:56px;height:auto}
+.who h2{font-size:clamp(30px,4vw,42px)}
+.who p{margin:2px 0 0;font:700 15px "Pixelify Sans",sans-serif;color:var(--cy)}
+.say p{margin:0 0 10px;max-width:62ch}
+.say p:last-child{margin:0}
+.box{border-radius:12px;padding:12px 14px;background:var(--panel);border:2px solid var(--box)}
+.box h3{font-size:16px;letter-spacing:.04em;margin-bottom:4px}
+.box p{margin:0}
+.box.al{border-color:rgba(239,68,68,.6)}
+.box.al h3{color:#FF6B6B}
+.box.inf{border-color:rgba(245,158,11,.55)}
+.box.inf h3{color:var(--warn)}
+</style>
+<main><div id="app"></div><p class="foot">Conte i joc per a nens i nenes de 6 a 10 anys. Les xifres dels drons són aproximades.</p></main>
+
+<style>
+.mis{border:2px dashed rgba(0,229,255,.45);border-radius:12px;padding:14px;background:rgba(6,182,212,.06)}
+.mis h3{font-size:20px;margin-bottom:10px;color:#fff}
+.mis .lbl{font:700 14px "Pixelify Sans",sans-serif;color:var(--cy);margin:0 0 4px;letter-spacing:.04em}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-weight:800;display:flex;gap:10px;align-items:center}
+.opt kbd{font:700 15px "Pixelify Sans",sans-serif;background:var(--box);border-radius:6px;padding:2px 8px;color:var(--cy)}
+.opt:hover{border-color:var(--act);box-shadow:0 0 10px rgba(6,182,212,.35)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#0B132B}
+.opt.ok kbd{background:#0B132B;color:#fff}
+.opt.no{background:rgba(239,68,68,.16);border-color:var(--no);animation:sh .35s steps(4)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{margin:10px 0 0;font:700 17px "Pixelify Sans",sans-serif}
+.msg.good{color:var(--ok)}
+.msg.bad{color:#FF6B6B}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 24px;border:0;border-radius:10px;background:linear-gradient(#FF9A2E,#FF7A00);color:#0B132B;font:700 20px "Pixelify Sans",sans-serif;box-shadow:0 4px 0 #9A3412,0 0 18px rgba(255,122,0,.45)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #9A3412}
+.ghost{min-height:48px;padding:8px 16px;border-radius:10px;border:2px solid var(--box);background:var(--panel);font:700 17px "Pixelify Sans",sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.logo{position:absolute;left:0;right:0;top:6%;text-align:center;pointer-events:none}
+.logo .a{display:block;font:700 clamp(20px,4.4vw,46px) "Pixelify Sans",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0B132B;text-shadow:0 3px 0 #0B132B,0 0 14px rgba(0,229,255,.6)}
+.logo .b{display:block;font:700 clamp(48px,11vw,118px)/0.95 "Pixelify Sans",sans-serif;background:linear-gradient(#FFE066 10%,#FF9A2E 50%,#FF5A00 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3b1200;filter:drop-shadow(0 4px 0 #0B132B) drop-shadow(0 0 16px rgba(255,122,0,.7))}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.crew button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:6px 10px;border-radius:10px;border:2px solid var(--box);background:var(--panel);font-weight:800}
+.crew svg{width:34px;flex:none}
+.rules{padding:0;margin:0;list-style:none;display:grid;gap:8px}
+.rules li{background:var(--panel);border:2px solid var(--box);border-radius:10px;padding:9px 12px 9px 44px;position:relative}
+.rules li::before{content:"";position:absolute;left:12px;top:12px;width:18px;height:18px;background:var(--ok);clip-path:polygon(0 50%,15% 35%,40% 60%,85% 10%,100% 25%,40% 90%)}
+.dip{border:3px solid var(--warn);border-radius:14px;padding:16px;text-align:center;background:var(--panel);box-shadow:0 0 18px rgba(245,158,11,.25)}
+.dip h3{font-size:26px;color:var(--warn)}
+.dip input{font:700 22px "Pixelify Sans",sans-serif;text-align:center;width:min(100%,320px);margin:8px auto;display:block;padding:8px 12px;border:0;border-bottom:3px solid var(--cy);background:transparent;color:#fff}
+.dip p{margin:6px 0 12px}
+</style>
+
+<style>
+.hot{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:14px max(3vw,14px) 12px}
+.hotin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;background:var(--panel);border:2px solid var(--box);border-radius:14px;padding:6px;box-shadow:0 0 18px rgba(0,229,255,.12)}
+.slot{position:relative;aspect-ratio:1;min-height:40px;border-radius:9px;border:2px solid var(--box);background:var(--card);display:grid;place-items:center;padding:3px}
+.slot svg{width:88%;height:auto}
+.slot.on{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 12px rgba(0,229,255,.6)}
+.slot.done::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:2px;background:var(--ok)}
+.foot{font-size:13px;opacity:.7;text-align:center;margin:8px 0 0}
+.fA{animation:fa .16s steps(1) infinite}
+.fB{animation:fb .16s steps(1) infinite}
+@keyframes fa{50%{opacity:0}}
+@keyframes fb{0%{opacity:0}50%{opacity:1}}
+.bob{animation:bob 1.4s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.grid.two .scene{position:sticky;top:12px}}
+@media(max-width:600px){.hud{padding-top:10px}.cnt{font-size:15px;padding:3px 8px}.hotin{gap:3px;padding:4px}.slot{min-height:36px}}
+</style>
+<nav class="hot" aria-label="Inventari de drons"><div class="hotin" id="hot"></div></nav>
+
+<script>
+{
+const BIO={
+ bosc:{mt:"#334a7a",sn:"#C7D2FE",gr:["#A3E635","#22C55E","#14532D"],nm:"Bosc"},
+ desert:{mt:"#a0603a",sn:"#FCD34D",gr:["#FCD34D","#D97706","#92400E"],nm:"Desert"},
+ munt:{mt:"#6B5B4B",sn:"#E2E8F0",gr:["#A08B70","#6B5B4B","#3F3A36"],nm:"Muntanya"},
+ volca:{mt:"#4C1D24",sn:"#FB923C",gr:["#FB923C","#DC2626","#4C1D24"],nm:"Volcà"},
+ ciutat:{mt:"#2D1B69",sn:"#7C3AED",gr:["#64748B","#334155","#1E293B"],nm:"Ciutat"}
+};
+const CH=[
+{nom:"La Quadri",tipus:"Dron fotògraf",c:"#00E5FF",d:"#0891B2",kind:"foto",bio:"bosc",sky:["#1F3B82","#6D5BD0","#FFB86B"],props:"ruines",
+text:["Hola! Sóc la Quadri i tinc quatre hèlixs. Faig fotos i vídeos des del cel: platges, castells, boscos i festes de poble.","A sota la panxa porto una càmera amb un braç especial, el gimbal, que la manté quieta encara que jo em mogui. Així les fotos no surten mogudes."],
+prob:"La meva bateria només dura uns 25 o 30 minuts. I quan bufa molt de vent, em costa moltíssim quedar-me quieta al mateix lloc.",
+fact:"Dues de les meves hèlixs giren en un sentit i les altres dues al revés. Si totes giressin igual, jo donaria voltes com una baldufa!",
+q:"Per què dues hèlixs giren al revés que les altres?",opts:["Per fer més soroll","Perquè el dron no giri com una baldufa","Per volar cap enrere"],ok:1,hint:"Pensa en una baldufa que no para de donar voltes…"},
+{nom:"En Paquet",tipus:"Dron repartidor",c:"#FF7A00",d:"#C2410C",kind:"paquet",bio:"desert",sky:["#1F3B82","#22D3EE","#FCD34D"],props:"cases",
+text:["Bon dia! Sóc en Paquet i sóc el carter del cel. Porto paquets, llibres i, de vegades, medicines a pobles on és difícil arribar amb cotxe.","Tinc un GPS, que és com un mapa que sap on sóc en cada moment, i així trobo el camí sense perdre'm."],
+prob:"Com més pesa el paquet, menys estona puc volar. I he d'anar amb compte amb els ocells, els cables i els arbres!",
+fact:"En alguns països, els drons ja porten medicines i sang als hospitals de zones de muntanya molt més de pressa que una ambulància.",
+q:"Què passa si en Paquet porta un paquet molt pesat?",opts:["Vola més estona","Gasta la bateria més de pressa","Es torna invisible"],ok:1,hint:"Recorda: carregar coses pesades cansa molt."},
+{nom:"L'Ala",tipus:"Dron d'ala fixa",c:"#2ECC71",d:"#15803D",kind:"ala",bio:"bosc",sky:["#1F3B82","#3B82F6","#A5F3FC"],props:"bosc",
+text:["Hola, sóc l'Ala! No tinc hèlixs a dalt com els meus amics: tinc ales, com un avió petit, i una hèlix a la cua que m'empeny.","Com que planejo, gasto poca energia i puc volar més d'una hora. Faig mapes de boscos, rius i camps."],
+prob:"No em puc quedar quieta a l'aire: si paro, caic! I per aterrar necessito un camp ben llarg o un paracaigudes.",
+fact:"Les ales aguanten el dron a l'aire quan avança, igual que les ales d'una gavina que plana sense moure-les.",
+q:"Quin és el gran avantatge de l'Ala?",opts:["Pot volar molta més estona","Es pot quedar quieta a l'aire","No necessita bateria"],ok:0,hint:"Planejar gasta molt poca energia."},
+{nom:"La Gota",tipus:"Dron agrícola",c:"#A3E635",d:"#65A30D",kind:"gota",bio:"desert",sky:["#1F3B82","#22D3EE","#FDE68A"],props:"camp",
+text:["Hola! Sóc la Gota, tinc sis hèlixs i un dipòsit a la panxa. Ajudo els pagesos a cuidar els camps.","Amb una càmera especial miro de quin color són les plantes. Així sé quines tenen set o estan malaltes, i només ruixo on fa falta."],
+prob:"Si fa vent, les gotes volen on no toca. I he de vigilar molt les abelles, que són les meves companyes de feina!",
+fact:"Algunes càmeres veuen una llum que els nostres ulls no poden veure, i les plantes sanes la reflecteixen molt més que les malaltes.",
+q:"Per què la Gota ruixa només on fa falta?",opts:["Perquè li agrada mullar-se","Per gastar menys aigua i cuidar la natura","Per acabar abans i anar a jugar"],ok:1,hint:"Pensa en l'aigua i en les abelles."},
+{nom:"En Socors",tipus:"Dron de rescat",c:"#FF3B30",d:"#B91C1C",kind:"socors",bio:"munt",sky:["#0B132B","#1F3B82","#334155"],night:1,props:"neu",
+text:["Sóc en Socors i treballo amb els bombers i els equips de rescat de muntanya.","Tinc una càmera tèrmica: no veu els colors, veu la calor. Per això puc trobar una persona perduda al bosc fins i tot de nit."],
+prob:"La boira, la pluja i la nit m'ho posen difícil. I entre muntanyes de vegades perdo el senyal amb el meu pilot.",
+fact:"Amb la càmera tèrmica, les persones i els animals es veuen com taques de colors calents, encara que estiguin amagats entre arbres.",
+q:"Què veu la càmera tèrmica d'en Socors?",opts:["Els colors de l'arc de Sant Martí","La calor de les persones i els animals","Els somnis de la gent"],ok:1,hint:"Tèrmica ve de calor."},
+{nom:"En Zum",tipus:"Dron de carreres FPV",c:"#A78BFA",d:"#7C3AED",kind:"zum",bio:"volca",sky:["#2D1B69","#7C3AED","#FB923C"],props:"pista",
+text:["Ziiiuuum! Sóc en Zum, el més ràpid del paradís. Puc anar a més de 100 quilòmetres per hora!","Porto una càmera al nas. El meu pilot es posa unes ulleres especials i veu exactament el que jo veig, com si anés a dins meu."],
+prob:"Em xoco moltíssim i se'm trenquen les hèlixs! A més, com que vaig tan ràpid, només puc volar en llocs tancats i preparats per a les curses.",
+fact:"FPV vol dir «First Person View», en català: vista en primera persona.",
+q:"Què vol dir FPV?",opts:["Volar Per Venir","Veure com si estiguessis dins del dron","Fer Pastissos Voladors"],ok:1,hint:"Pensa en les ulleres del pilot."},
+{nom:"La Llumeta",tipus:"Dron d'espectacles de llum",c:"#FACC15",d:"#CA8A04",kind:"llum",bio:"ciutat",sky:["#0B132B","#2D1B69","#7C3AED"],night:1,props:"ciutat",
+text:["Psst… Sóc la Llumeta. Sola sóc petita, però de nit volo amb centenars de germanes i dibuixem figures al cel: cors, estrelles, dracs…","Un ordinador ens diu a cadascuna on ha d'anar, i ens movem totes alhora, com un ball."],
+prob:"Si una de nosaltres perd el senyal, deixa un forat a la figura. I si fa vent, ens costa mantenir el dibuix.",
+fact:"Els espectacles de drons no fan fum ni soroll fort, i per això molts pobles i ciutats els fan servir en lloc dels focs artificials.",
+q:"Com es diu un grup de drons que volen junts?",opts:["Un eixam","Una pila","Un ramat de vaques"],ok:0,hint:"Les abelles també volen així."}
+];
+const N=CH.length+2;
+const st={p:0,ok:{},tries:{},seen:{},nom:""};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>"#"+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
+const R=(x,y,w,h,f,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${o?` opacity="${o}"`:""}/>`;
+function spr(rows,map,ox,oy,s){let o="";rows.forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];if(ch==="."||!map[ch]){x++;continue;}let n=1;while(row[x+n]===ch)n++;o+=R(ox+x*s,oy+y*s,n*s,s,map[ch]);x+=n;}});return o;}
+
+const ROTA=["rrrrrrrrrr............rrrrrrrrrr"],ROTB=["..rrrrrr................rrrrrr.."];
+const ROT6A=["rrrrrrrrrr..rrrrrrrr..rrrrrrrrrr"],ROT6B=["..rrrrrr.....rrrrrr.....rrrrrr.."];
+const BODY=[
+"....kk....................kk....",
+"....dd....................dd....",
+".....ddd................ddd.....",
+".......ddkkkkkkkkkkkkkkdd.......",
+".........kbllllbbbbbbbk.........",
+".........kbwwwbbbbwwwbk.........",
+".........kbweebbbbweebk.........",
+".........kbweebbbbweebk.........",
+".........kbbbbbkkbbbbbk.........",
+".........kddddddddddddk.........",
+".........kddddddddddddk.........",
+"..........kkkkkkkkkkkk..........",
+"...........k........k...........",
+".........kkkk......kkkk........."];
+const EX={
+foto:{r:13,rows:["..............kkkk..............","..............kcck..............","..............kkkk.............."]},
+paquet:{r:13,rows:["...............gg...............","...............gg...............","............nnnnnnnn............","............oooggooo............","............oooggooo............","............nnnggnnn............"]},
+gota:{r:13,rows:[".............kttttk.............",".............kttttk.............",".............kkkkkk.............","..........c....c....c...........","............c....c....c.........",".........c....c.....c...........",]},
+socors:{r:2,rows:["..............kaak..............","..............kwwk.............."]},
+zum:{r:6,rows:["......................kkk.......","......................kcck......","......................kcck......","......................kkk......."]}
+};
+const TOP6=[[1,"...............kk..............."],[2,"...............dd..............."],[3,"...............dd..............."]];
+const TREE=["...a...","..aaa..",".abaaa.","..aaa..",".aabaa.","aaaaaba","..aaa..","...t...","...t..."];
+const CLOUD=["......wwww......","...wwwwwwwwww...",".wwwwwwwwwwwwww.","wwwwwwwwwwwwwwww",".qqqqqqqqqqqqqq."];
+const HEART=[".xx...xx.","xxxx.xxxx","xxxxxxxxx","xxxxxxxxx",".xxxxxxx.","..xxxxx..","...xxx...","....x...."];
+
+function quad(ch,ox,oy,s){
+  const map={k:"#0B132B",r:"#E2E8F0",b:ch.c,d:ch.d,l:mix(ch.c,"#ffffff",.5),w:"#F1F5F9",e:"#0B132B",c:"#00E5FF",g:"#94A3B8",o:"#FF8C00",n:"#C2410C",t:"#A5F3FC",a:"#FF3B30"};
+  const six=ch.kind==="gota";let o="";
+  o+=`<g class="fA">${spr(six?ROT6A:ROTA,map,ox,oy,s)}</g><g class="fB">${spr(six?ROT6B:ROTB,map,ox,oy,s)}</g>`;
+  o+=spr(BODY,map,ox,oy+s,s);
+  if(six)TOP6.forEach(([r,row])=>o+=spr([row],map,ox,oy+r*s,s));
+  const ex=EX[ch.kind];if(ex)o+=spr(ex.rows,map,ox,oy+(ex.r+1)*s,s);
+  return o;
+}
+function plane(ch,ox,oy,s){
+  const k="#0B132B",b=ch.c,d=ch.d,l=mix(ch.c,"#ffffff",.5),P=(x,y,w,h,f)=>R(ox+x*s,oy+y*s,w*s,h*s,f);
+  let o=P(28,0,4,6,k)+P(29,1,2,5,b)+P(2,4,30,9,k)+P(4,5,27,7,b)+P(4,9,27,3,d)+P(6,5,10,1,l);
+  o+=P(10,9,20,3,k)+P(11,10,18,1,l)+P(0,6,4,5,k)+P(1,7,3,3,b);
+  o+=P(6,6,3,3,"#F1F5F9")+P(7,7,2,2,k)+P(11,6,3,3,"#F1F5F9")+P(12,7,2,2,k);
+  o+=`<g class="fA">${P(33,1,2,11,"#E2E8F0")}</g><g class="fB">${P(33,4,2,5,"#E2E8F0")}</g>`+P(32,6,1,1,k);
+  return o;
+}
+function drone(ch,x,y,s){
+  if(ch.kind==="ala")return plane(ch,x,y,s);
+  return quad(ch,x,y,s);
+}
+function disc(cx,cy,r,f,o){let s="";for(let y=-r;y<=r;y++){const h=Math.floor(Math.sqrt(r*r-y*y));s+=R(cx-h,cy+y,h*2+1,1,f,o);}return s;}
+function sky(c,night,seed){
+  const [a,m,b]=c;let o="",defs="";
+  for(let i=0;i<9;i++){const t=i/8,col=t<.5?mix(a,m,t*2):mix(m,b,(t-.5)*2);o+=R(0,i*9,192,i===8?36:9,col);
+    if(i){defs+=`<pattern id="d${i}" width="2" height="2" patternUnits="userSpaceOnUse">${R(0,0,1,1,col)}${R(1,1,1,1,col)}</pattern>`;o+=`<rect x="0" y="${i*9-2}" width="192" height="2" fill="url(#d${i})"/>`;}}
+  const rr=rnd(seed||5);
+  if(night){for(let i=0;i<46;i++)o+=R(Math.floor(rr()*192),Math.floor(rr()*60),1,1,i%7?"#F1F5F9":"#00E5FF",.5+rr()*.5);o+=disc(160,18,8,"#E2E8F0")+disc(164,15,7,a);}
+  else{o+=disc(156,52,13,"#FF7A00",.28)+disc(156,52,9,"#FACC15")+R(150,47,4,2,"#FFF3B0");}
+  return `<defs>${defs}</defs>`+o;
+}
+function clouds(night,seed){const rr=rnd(seed);let o="";const m={w:night?"#475569":"#F1F5F9",q:night?"#334155":"#CBD5E1"};for(let i=0;i<3;i++)o+=spr(CLOUD,m,Math.floor(10+i*62+rr()*20),Math.floor(8+rr()*26),i===1?2:1);return o;}
+function mountains(b,seed){let o="";for(let x=0;x<192;x+=2){const h=Math.abs(Math.sin(x*.028+seed))*24+Math.abs(Math.sin(x*.09+seed*2))*8,y=Math.round(74-h);o+=R(x,y,2,108-y,b.mt);if(h>22)o+=R(x,y,2,3,b.sn);}return o;}
+function ground(b,base,amp,seed,top,body,lip){let o="";for(let x=0;x<192;x+=2){const y=Math.round(base+amp*Math.sin(x*.045+seed));o+=R(x,y,2,108-y,body)+R(x,y,2,lip||2,top);}return o;}
+function props(ch,b){
+  const rr=rnd(11);let o="";const tr=(x,y,s)=>spr(TREE,{a:b.gr[1],b:b.gr[2],t:"#5A3A22"},x,y-9*s,s);
+  if(ch.props==="ruines"){o+=R(14,62,26,24,"#64748B")+R(14,62,26,2,"#94A3B8")+R(14,60,26,2,"#22C55E")+R(22,70,8,16,"#1E293B")+R(10,54,6,32,"#64748B")+R(10,52,6,2,"#22C55E")+R(38,58,6,28,"#64748B");
+    for(let i=0;i<8;i++)o+=R(54+i,40+i*0,1,44,i%2?"#A5F3FC":"#22D3EE");o+=R(52,84,12,3,"#F1F5F9");o+=tr(150,92,2)+tr(170,94,2)+tr(130,90,1);}
+  if(ch.props==="cases"){[[22,"#FDE68A"],[44,"#FCD34D"],[140,"#FDE68A"]].forEach(([x,c],i)=>{o+=R(x,74-i*2,18,16+i*2,c)+R(x-2,72-i*2,22,3,"#92400E")+R(x+6,80,5,5,"#22D3EE")+R(x+12,84-i*2,4,8,"#92400E");});
+    o+=R(172,70,3,20,"#22C55E")+R(168,76,4,2,"#22C55E")+R(168,72,2,6,"#22C55E")+R(175,74,4,2,"#22C55E")+R(177,70,2,6,"#22C55E");}
+  if(ch.props==="bosc"){for(let i=0;i<13;i++){const s=i%3?1:2;o+=tr(Math.floor(i*15+rr()*6),s===2?94:86,s);}o+=R(0,96,192,3,"#22D3EE")+R(0,96,192,1,"#A5F3FC");}
+  if(ch.props==="camp"){for(let r=0;r<5;r++)for(let x=(r%2)*3;x<192;x+=6)o+=R(x,90+r*3,3,2,r%2?"#A3E635":"#65A30D");o+=R(166,70,16,18,"#DC2626")+R(164,68,20,3,"#7F1D1D")+R(172,80,5,8,"#F1F5F9");}
+  if(ch.props==="neu"){for(let x=0;x<192;x+=2){const h=Math.abs(Math.sin(x*.05+1))*16,y=Math.round(80-h);if(h>9)o+=R(x,y,2,3,"#E2E8F0");}o+=tr(20,92,2)+tr(36,94,1)+tr(168,92,2);
+    for(let i=0;i<14;i++){const w=6+i*3;o+=R(96-w/2,52+i*3,w,3,"#FACC15",.14);}o+=R(92,88,3,6,"#FF3B30")+R(91,85,5,3,"#FACC15");}
+  if(ch.props==="pista"){o+=R(150,52,30,36,"#4C1D24");for(let i=0;i<10;i++)o+=R(140+i*2,88-i*4,50-i*4,4,"#4C1D24");o+=R(161,48,8,4,"#FB923C")+R(163,52,3,14,"#FB923C")+R(158,44,3,3,"#FACC15")+R(168,41,2,2,"#FACC15");
+    [30,96].forEach(x=>{o+=R(x,66,3,24,"#00E5FF")+R(x+27,66,3,24,"#00E5FF")+R(x,64,30,3,"#00E5FF")+R(x-2,62,34,30,"#00E5FF",.12);});
+    for(let i=0;i<4;i++)o+=R(20+i*10,40+i*6,14-i*2,1,"#F1F5F9",.8);}
+  if(ch.props==="ciutat"){for(let i=0;i<12;i++){const w=10+Math.floor(rr()*8),h=18+Math.floor(rr()*30),x=i*17;o+=R(x,96-h,w,h+12,i%2?"#1E293B":"#334155");for(let k=0;k<6;k++)o+=R(x+2+Math.floor(rr()*(w-4)),98-h+Math.floor(rr()*h*.7),2,2,k%3?"#FACC15":"#00E5FF",.9);}
+    HEART.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==="x")o+=R(60+x*8,10+y*6,3,3,["#FACC15","#EC4899","#00E5FF"][(x+y)%3])+R(59+x*8,9+y*6,5,5,"#FACC15",.18);}));}
+  return o;
+}
+function scene(ch){
+  const b=BIO[ch.bio];let o=`<svg class="pix" viewBox="0 0 192 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+  o+=sky(ch.sky,ch.night,ch.nom.length)+clouds(ch.night,ch.nom.length+3)+mountains(b,ch.nom.length*.7);
+  o+=ground(b,82,3,1,b.gr[0],b.gr[1])+props(ch,b)+ground(b,98,2,3,b.gr[0],b.gr[2],1);
+  const big=ch.kind==="llum";
+  if(ch.kind==="zum")for(let i=0;i<4;i++)o+=R(40,46+i*5,18-i*3,1,"#F1F5F9",.8);
+  o+=`<g class="bob">${big?drone(ch,80,58,1):ch.kind==="ala"?drone(ch,60,30,2):drone(ch,64,26,2)}</g>`;
+  return o+`</svg>`;
+}
+function coverScene(){
+  const b=BIO.bosc,rr=rnd(9);let o=`<svg class="pix" viewBox="0 0 192 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+  o+=sky(["#1F3B82","#A78BFA","#FF7A00"],0,4)+clouds(0,6);
+  o+=disc(150,20,12,"#FBC4A8",.85)+mountains(b,2.3)+ground(b,80,3,1,b.gr[0],b.gr[1]);
+  o+=R(8,52,24,32,"#64748B")+R(8,50,24,2,"#22C55E")+R(14,60,6,24,"#1E293B")+R(30,58,6,26,"#64748B");
+  for(let i=0;i<10;i++)o+=R(44+i,46,1,40,i%2?"#A5F3FC":"#22D3EE");o+=R(42,84,14,3,"#F1F5F9");
+  o+=R(150,40,16,50,"#334155")+R(148,36,20,5,"#1E293B")+R(154,26,8,10,"#22D3EE")+R(152,24,12,3,"#0E7490")+R(151,22,14,20,"#00E5FF",.15);
+  for(let k=0;k<4;k++)o+=R(154+(k%2)*6,46+Math.floor(k/2)*10,3,4,"#00E5FF");
+  o+=R(166,64,22,24,"#334155")+R(170,70,14,2,"#00E5FF");
+  for(let x=160;x<192;x+=4)o+=R(x,70,1,20,x%8?"#22D3EE":"#A5F3FC");
+  for(let i=0;i<9;i++)o+=spr(TREE,{a:b.gr[1],b:b.gr[2],t:"#5A3A22"},Math.floor(60+i*10+rr()*4),i%2?78:74,1);
+  o+=ground(b,96,2,3,b.gr[0],b.gr[2],1)+R(0,100,192,8,"#1F3B82")+R(0,100,192,1,"#22D3EE");
+  for(let x=80;x<112;x+=2)o+=R(x,101+(x%4?1:0),2,1,"#FACC15",.8);
+  [[CH[0],14,64],[CH[5],156,58],[CH[1],118,70]].forEach(([c,x,y])=>o+=`<g class="bob">${drone(c,x,y,1)}</g>`);
+  return o+`</svg>`;
+}
+function finalScene(){
+  const b=BIO.bosc,f={nom:"final",sky:["#1F3B82","#22D3EE","#A5F3FC"],bio:"bosc",props:"",kind:""};let o=`<svg class="pix" viewBox="0 0 192 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+  o+=sky(f.sky,0,7)+clouds(0,4)+mountains(b,1.3)+ground(b,82,3,1,b.gr[0],b.gr[1])+ground(b,98,2,3,b.gr[0],b.gr[2],1);
+  o+=R(84,74,24,20,"#F59E0B")+R(88,70,16,4,"#FACC15")+R(80,74,4,8,"#F59E0B")+R(108,74,4,8,"#F59E0B")+R(92,94,8,4,"#92400E")+R(90,77,4,4,"#FFF3B0");
+  CH.forEach((c,i)=>{const x=8+i*26,y=i%2?20:44;o+=`<g class="bob">${drone(c,x,y,c.kind==="ala"?.7:.75)}</g>`;});
+  return o+`</svg>`;
+}
+const ava=(c,w)=>`<svg class="pix" viewBox="${c.kind==="ala"?"0 0 36 14":"0 0 32 16"}" aria-hidden="true"${w?` width="${w}"`:""}>${drone(c,0,0,1)}</svg>`;
+const icon={bolt:`<svg class="pix" viewBox="0 0 8 10"><path d="M5 0H2L0 5h3L2 10l6-6H5z" fill="#00E5FF"/></svg>`,star:`<svg class="pix" viewBox="0 0 9 9"><path d="M4 0h1v3h4v1L7 6l1 3H7L4.5 7 2 9H1l1-3-2-2V3h4z" fill="#FACC15"/></svg>`,cover:`<svg class="pix" viewBox="0 0 10 10"><path d="M0 9h10v1H0zM1 5h8v4H1zM2 3h6v2H2zM4 1h2v2H4z" fill="#FF7A00"/><path d="M4 6h2v3H4z" fill="#0B132B"/></svg>`,cup:`<svg class="pix" viewBox="0 0 10 10"><path d="M2 0h6v5H2zM0 1h2v2H0zM8 1h2v2H8zM4 5h2v3H4zM2 8h6v2H2z" fill="#F59E0B"/></svg>`};
+function stats(){
+  const n=Object.keys(st.ok).length,s=Object.values(st.ok).filter(v=>v===2).length;
+  $("#stats").innerHTML=`<div class="bar" aria-label="Energia: ${n} de ${CH.length}">${icon.bolt.replace("<svg",'<svg width="10" height="13"')}${CH.map((c,i)=>`<i class="${st.ok[i+1]?"on":""}"></i>`).join("")}</div><span class="cnt">${icon.bolt}${n}/${CH.length}</span><span class="cnt">${icon.star}${s}</span>`;
+}
+function hot(){
+  $("#hot").innerHTML=Array.from({length:N},(_,i)=>{const lab=i===0?"Portada":i===N-1?"Diploma":CH[i-1].nom;const ic=i===0?icon.cover:i===N-1?icon.cup:ava(CH[i-1]);
+    return `<button type="button" class="slot${i===st.p?" on":""}${st.ok[i]?" done":""}" data-go="${i}" aria-label="${esc(lab)}" title="${esc(lab)}">${ic}</button>`;}).join("");
+}
+function chapter(i){
+  const c=CH[i-1],done=st.ok[i],tr=st.tries[i]||[],b=BIO[c.bio];
+  const opts=c.opts.map((o,k)=>`<button type="button" class="opt${done&&k===c.ok?" ok":""}${!done&&tr.includes(k)?" no":""}" data-a="${k}"><kbd>${"ABC"[k]}</kbd>${esc(o)}</button>`).join("");
+  const msg=done?`<p class="msg good">+1 bateria per a ${esc(c.nom)}!${done===2?" I una estrella per encertar-ho a la primera!":""}</p>`:tr.length?`<p class="msg bad">Gairebé! Pista: ${esc(c.hint)}</p>`:"";
+  return `<div class="grid two"><div class="pnl scene">${scene(c)}<span class="tag">Món ${i} · ${esc(b.nm)}</span></div>
+  <section class="pnl side"><div class="who"><div class="ava">${ava(c)}</div><div><h2 style="color:${c.c}">${esc(c.nom)}</h2><p>${esc(c.tipus)}</p></div></div>
+  <div class="say">${c.text.map(t=>`<p>${esc(t)}</p>`).join("")}</div>
+  <div class="box al"><h3>EL MEU PROBLEMA</h3><p>${esc(c.prob)}</p></div>
+  <div class="box inf"><h3>SABIES QUE…?</h3><p>${esc(c.fact)}</p></div>
+  <div class="mis"><p class="lbl">MISSIÓ ${i}</p><h3>${esc(c.q)}</h3><div class="opts">${opts}</div>${msg}</div>
+  <div class="row"><button class="ghost" type="button" data-go="${i-1}">◀ Enrere</button>${done?`<button class="cta" type="button" data-go="${i+1}">Següent món ▶</button>`:`<button class="ghost" type="button" data-go="${i+1}">Salta ▶</button>`}</div></section></div>`;
+}
+function cover(){
+  return `<div class="grid"><div class="pnl scene" style="aspect-ratio:16/8">${coverScene()}<div class="logo"><span class="a">EL PARADÍS DELS</span><span class="b">DRONS</span></div></div>
+  <section class="pnl side"><h2 style="font-size:clamp(26px,3.4vw,36px)">Benvinguts a l'illa dels núvols</h2>
+  <p style="margin:0;max-width:70ch">Molt amunt, més amunt que els ocells, hi ha una illa que sura entre els núvols. És el paradís dels drons: el lloc on descansen quan acaben la feina i on s'expliquen les seves aventures… i els seus problemes. Visita els set mons, coneix cada dron i supera la seva missió per carregar-li la bateria.</p>
+  <div><button class="cta" type="button" data-go="1">▶ COMENÇA</button></div>
+  <ul class="crew">${CH.map((c,i)=>`<li><button type="button" data-go="${i+1}">${ava(c)}<span style="color:${c.c}">${esc(c.nom)}</span></button></li>`).join("")}</ul></section></div>`;
+}
+function fin(){
+  const n=Object.keys(st.ok).length,s=Object.values(st.ok).filter(v=>v===2).length,all=n===CH.length;
+  return `<div class="grid two"><div class="pnl scene">${finalScene()}<span class="tag">Escola de pilots</span></div>
+  <section class="pnl side"><h2 style="font-size:clamp(28px,3.6vw,40px)">Les normes del bon pilot</h2>
+  <ul class="rules"><li>Vola sempre amb una persona adulta al costat.</li><li>No volis per sobre de la gent, ni a prop d'aeroports o hospitals.</li><li>Mira sempre el dron: no el perdis mai de vista.</li><li>No facis fotos ni vídeos de ningú sense demanar permís.</li><li>Si plou o fa molt de vent, el dron es queda a casa.</li><li>Abans de volar, carrega la bateria i revisa les hèlixs.</li></ul>
+  <div class="dip"><h3>DIPLOMA DE PILOT</h3><label for="nom">Escriu el teu nom:</label><input id="nom" maxlength="30" value="${esc(st.nom)}" placeholder="El teu nom" autocomplete="off">
+  <p>${all?`Has carregat les set bateries i tens ${s} estrelles! Ja ets pilot d'honor del paradís dels drons.`:`Tens ${n} de ${CH.length} bateries carregades. Torna als mons que et falten per completar el diploma!`}</p>
+  <button class="ghost" type="button" data-reset="1">↺ Torna a començar</button></div></section></div>`;
+}
+function render(){
+  const p=st.p;if(p>0&&p<N-1)st.seen[p]=1;
+  $("#app").innerHTML=p===0?cover():p===N-1?fin():chapter(p);stats();hot();
+}
+function go(i,scroll){st.p=Math.max(0,Math.min(N-1,i));render();if(scroll)window.scrollTo({top:0,behavior:"smooth"});}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){go(+g.dataset.go,1);return;}
+  if(e.target.closest("[data-reset]")){st.ok={};st.tries={};st.seen={};go(0,1);return;}
+  const a=e.target.closest("[data-a]");if(!a||st.ok[st.p])return;
+  const k=+a.dataset.a,c=CH[st.p-1],tr=st.tries[st.p]||[];
+  if(k===c.ok)st.ok[st.p]=tr.length?1:2;else st.tries[st.p]=[...tr,k];
+  render();
+});
+document.addEventListener("input",e=>{if(e.target.id==="nom")st.nom=e.target.value;});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")go(st.p+1);if(e.key==="ArrowLeft")go(st.p-1);});
+function start(d){Object.assign(st,d||{});if(typeof st.ok!=="object")st.ok={};render();}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
