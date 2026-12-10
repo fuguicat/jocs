@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>L'Acadèmia dels Unicorns</title>
-<meta name="claude:search" content="Joc de realitat virtual (WebXR) per a ulleres Pico on una nena aprèn a llegir i escriure amb la Lluna, una unicorn, en un prat pastel amb arc de Sant Martí. Es reventen bombolles amb lletres, es pinten lletres a l'aire amb una vareta màgica i es llegeixen paraules per triar el dibuix correcte. Guanya estrelles i nous amics animals. També es pot jugar a la pantalla amb el ratolí o el dit.">
+<meta name="claude:search" content="Joc de realitat virtual (WebXR) per a ulleres Pico on una nena aprèn a llegir i escriure amb la Lluna, una unicorn, en un prat pastel amb arc de Sant Martí. Es reventen bombolles amb lletres i síl·labes, es pinten lletres i noms a l'aire amb una vareta màgica, en lletra de pal, d'impremta o lligada, i es llegeixen paraules per triar el dibuix. Les estrelles guanyades compren mobles per a una habitació de princesa i la dificultat puja amb cada nivell.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tendre, juganer, "pijo" pastel per a una nena de 7 anys
    IDEA: un prat de conte amb arc de Sant Martí on la unicorn Lluna fa de mestra
    PICTURE: l'escena 3D mateixa, sempre visible darrere la targeta d'inici
-   COLOUR and TYPE: rosa xiclet, lila i menta sobre cel pastel; Fredoka arrodonida
+   COLOUR and TYPE: rosa xiclet, lila i menta sobre cel pastel; Fredoka arrodonida, Playwrite per a la lligada
    LAYOUT: escena a pantalla completa, targeta d'inici a baix al centre */
 :root{color-scheme:light;--pink:#ff7ab8;--lila:#9b6bff;--ink:#4a2a73}
 *{box-sizing:border-box;min-width:0}
@@ -22,39 +24,61 @@ canvas{display:block;touch-action:none}
 </head>
 <body>
 <style>
-#ov{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:max(16px,4vh) 16px;pointer-events:none}
+#ov{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:max(16px,3vh) 16px;pointer-events:none;overflow:auto}
 #ov.off{display:none}
-.card{pointer-events:auto;width:min(560px,100%);background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-radius:28px;padding:22px 24px 20px;box-shadow:0 18px 50px rgba(155,107,255,.28);border:3px solid #fff}
+.card{pointer-events:auto;width:min(580px,100%);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-radius:28px;padding:20px 22px 18px;box-shadow:0 18px 50px rgba(155,107,255,.28);border:3px solid #fff}
 h1{margin:0 0 6px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700;color:var(--lila);text-wrap:balance}
-.card p{margin:0 0 14px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
+.card p{margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button{font:600 18px Fredoka,system-ui,sans-serif;min-height:52px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ff9bcb,var(--pink));box-shadow:0 6px 0 #e0559a}
 button.alt{background:linear-gradient(180deg,#c3a6ff,var(--lila));box-shadow:0 6px 0 #7446dd}
-button:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}
-button:active{transform:translateY(3px);box-shadow:0 3px 0 #e0559a}
+button.soft{min-height:44px;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 4px 0 #e2d4ff;border:2px solid #e2d4ff}
+button:focus-visible,input:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}
+button:active{transform:translateY(3px)}
 #vr[hidden]{display:none}
-.note{font-size:14px;margin-top:12px;opacity:.85}
-#msg{font-size:14px;color:#c2185b;margin-top:8px}
+.set{display:grid;gap:8px;margin:12px 0 2px;padding-top:12px;border-top:2px dashed #e7dcff}
+label{font-weight:600;font-size:15px}
+input{width:100%;font:500 16px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #e2d4ff;color:var(--ink);background:#fff}
+.note{font-size:14px;margin-top:10px;opacity:.85}
+#msg{font-size:14px;color:#c2185b;margin-top:6px}
 </style>
 <div id="ov"><div class="card">
 <h1>L'Acadèmia dels Unicorns</h1>
-<p>Aprèn a llegir i a escriure fent màgia amb la Lluna, la unicorn. Rebenta bombolles de lletres, pinta lletres a l'aire i llegeix paraules per guanyar estrelles i nous amics.</p>
+<p>Aprèn a llegir i a escriure fent màgia amb la Lluna, la unicorn. Cada joc es torna més difícil a mesura que guanyes nivells, i amb les estrelles decores la teva habitació.</p>
 <div class="row"><button id="vr" hidden>Entrar a la VR</button><button id="flat" class="alt">Jugar a la pantalla</button></div>
 <div id="msg"></div>
+<div class="set">
+<label for="names">Noms per pintar a «El meu nom» (separats per comes)</label>
+<input id="names" autocomplete="off" placeholder="El nom de la nena, MAMA, PAPA">
+<div class="row"><button id="font" class="soft" type="button">Lletra: de pal</button><button id="reset" class="soft" type="button">Tornar a començar</button></div>
+</div>
 <div class="note">A les Pico: obre aquesta pàgina al navegador de les ulleres i prem «Entrar a la VR». Apunta amb la vareta i prem el gatell. Millor partides curtes, de 10 a 15 minuts.</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s),FONT='Fredoka, system-ui, sans-serif';
+const $=s=>document.querySelector(s),FONT='Fredoka, system-ui, sans-serif',CUR="'Playwrite ES','Dancing Script',cursive";
 const PAL=[0xff7ab8,0xffd54a,0x9b6bff,0x6fe3c1,0x7cc8ff,0xffa36b];
-const NAME={A:'a',E:'e',I:'i',O:'o',U:'u',M:'ema',P:'pe',S:'essa',L:'ela',T:'te',N:'ena',R:'erra',D:'de'};
-const LET=Object.keys(NAME);
-const TRACE=['A','E','I','O','U','L','M','S','P','T','SOL','MAMA','LLUNA'];
-const WORDS=[['GAT','🐱'],['SOL','☀️'],['PEIX','🐟'],['FLOR','🌸'],['LLUNA','🌙'],['COR','❤️'],['CASA','🏠'],['POMA','🍎'],['GOS','🐶'],['CONILL','🐰'],['ARBRE','🌳'],['PILOTA','⚽'],['UNICORN','🦄'],['ESTRELLA','⭐'],['PASTÍS','🎂'],['NAU','🚀']];
-const FRIENDS=['🐰','🐱','🐶','🦊','🐼','🐥','🦄','🐻','🐨','🦋'];
+const NAME={A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efa',G:'ge',H:'hac',I:'i',J:'jota',K:'ca',L:'ela',M:'ema',N:'ena',O:'o',P:'pe',Q:'cu',R:'erra',S:'essa',T:'te',U:'u',V:'ve',W:'ve doble',X:'ics',Y:'i grega',Z:'zeta','Ç':'ce trencada','À':'a','È':'e','É':'e','Í':'i','Ò':'o','Ó':'o','Ú':'u','Ü':'u','Ï':'i'};
+const nm=l=>NAME[l.toUpperCase()]||l;
+const VOW=['A','E','I','O','U'],CON1=['M','P','S','L','T'],CON2=['N','D','R','B','C','F','G','V'];
+const SYL=['MA','ME','MI','MO','MU','PA','PE','PI','PO','SA','SE','SO','LA','LE','LO','TA','TE','TO','NA','NO','DA','DO'];
+const TRL=[VOW,CON1,[...CON2,'R','N'],['MA','PA','SO','LA','TE','NU','DO','SE'],['SOL','GAT','COR','MAMA','PAPA','CASA','POMA','GOS'],['LLUNA','FLOR','PEIX','ARBRE','NÚVOL','CONILL','FADA','ESTEL'],['UNICORN','ESTRELLA','PAPALLONA','PRINCESA','ARC DE SANT MARTÍ']];
+const WORDS=[['GAT','🐱'],['SOL','☀️'],['COR','❤️'],['GOS','🐶'],['POP','🐙'],['OU','🥚'],['NAU','🚀'],['PEIX','🐟'],['FLOR','🌸'],['CASA','🏠'],['POMA','🍎'],['LLUNA','🌙'],['ARBRE','🌳'],['GELAT','🍦'],['COTXE','🚗'],['PILOTA','⚽'],['CONILL','🐰'],['GIRAFA','🦒'],['CARGOL','🐌'],['GALETA','🍪'],['LLIBRE','📖'],['SABATA','👟'],['RATOLÍ','🐭'],['PASTÍS','🎂'],['TORTUGA','🐢'],['MADUIXA','🍓'],['VAIXELL','⛵'],['UNICORN','🦄'],['ESTRELLA','⭐'],['PAPALLONA','🦋']];
+const FRIENDS=[['🐰','CONILL'],['🐱','GAT'],['🐶','GOS'],['🦊','GUINEU'],['🐼','PANDA'],['🐥','POLLET'],['🦄','UNICORN'],['🐻','ÓS'],['🐨','COALA'],['🦋','PAPALLONA'],['🐸','GRANOTA'],['🐧','PINGÜÍ']];
+const SHOP=[['rug','🌈','CATIFA',3],['flowers','💐','FLORS',3],['cake','🎂','PASTÍS',3],['lamp','💡','LLUM',4],['bow','🎀','LLAÇ',4],['bed','🛏️','LLIT',5],['bear','🧸','ÓS',5],['mirror','🪞','MIRALL',6],['gem','💎','DIAMANT',7],['crown','👑','CORONA',8],['horse','🎠','CAVALLET',9],['castle','🏰','CASTELL',10]];
 const rand=a=>a[Math.random()*a.length|0],shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-let stars=0,traceIdx=0;try{stars=+localStorage.getItem('uni-stars')||0;traceIdx=+localStorage.getItem('uni-trace')||0}catch(e){}
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){return null}};
+const lj=(k,d)=>{try{return JSON.parse(ls(k))??d}catch(e){return d}};
+let stars=+ls('uni-stars')||0,spent=+ls('uni-spent')||0,lv=Object.assign({b:1,t:1,r:1},lj('uni-lv',{})),owned=lj('uni-owned',[]),lst=ls('uni-lletra')||(ls('uni-cur')==='1'?'lli':'pal'),cursive=lst==='lli';
+const LS={pal:'de pal',imp:"d'impremta",lli:'lligada'},ORD=['pal','imp','lli'];
+function nextStyle(){lst=ORD[(ORD.indexOf(lst)+1)%3];cursive=lst==='lli';ls('uni-lletra',lst);fontLbl()}
+let names=(ls('uni-names')||'MAMA, PAPA');
+const tx=s=>lst==='pal'?s.toUpperCase():s.toLowerCase(),txN=s=>lst==='pal'?s.toUpperCase():s.charAt(0).toUpperCase()+s.slice(1).toLowerCase(),ff=()=>cursive?CUR:FONT,wallet=()=>stars-spent;
+$('#names').value=names;$('#names').oninput=e=>{names=e.target.value;ls('uni-names',names)};
+const fontLbl=()=>$('#font').textContent='Lletra: '+LS[lst];fontLbl();
+$('#font').onclick=nextStyle;
+$('#reset').onclick=()=>{if($('#reset').dataset.k){['uni-stars','uni-spent','uni-lv','uni-owned'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}else{$('#reset').dataset.k=1;$('#reset').textContent='Segur? Torna a prémer'}};
 
 /* ---------- escena ---------- */
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xffe3f1,25,75);
@@ -63,15 +87,15 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth
 renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');
 document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,200);
-function fit(){camera.aspect=innerWidth/innerHeight;camera.position.set(0,1.25,.4+Math.max(0,1-camera.aspect)*1.7);camera.lookAt(0,1.15,-1.5);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function fit(){camera.aspect=innerWidth/innerHeight;camera.position.set(0,1.25,.4+Math.max(0,1-camera.aspect)*1.7);camera.lookAt(0,1.1,-1.5);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 fit();addEventListener('resize',fit);
 scene.add(new THREE.HemisphereLight(0xffffff,0xffc6e2,.95));
 const sun=new THREE.DirectionalLight(0xfff4e0,.55);sun.position.set(3,6,2);scene.add(sun);
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(90,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,fog:false,
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(1.,.86,.93),b=vec3(.66,.8,1.);gl_FragColor=vec4(mix(a,b,clamp(h*1.8+.05,0.,1.)),1.);}'})));
-const ground=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshLambertMaterial({color:0xbff3cf}));ground.rotation.x=-Math.PI/2;scene.add(ground);
 const lam=c=>new THREE.MeshLambertMaterial({color:c});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(60,48),lam(0xbff3cf));ground.rotation.x=-Math.PI/2;scene.add(ground);
 [[-9,-14,6,0xd9c6ff],[8,-16,7,0xa8ecd0],[0,-22,9,0xffd1e8],[-16,-6,5,0xc8f5d8],[15,-5,5,0xe5d6ff]].forEach(([x,z,r,c])=>{const h=new THREE.Mesh(new THREE.SphereGeometry(r,24,12),lam(c));h.scale.y=.35;h.position.set(x,0,z);scene.add(h)});
 [0xff6b8a,0xffa36b,0xffe066,0x7ee0a1,0x7cc8ff,0xb18cff].forEach((c,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(14-i*.55,.28,8,64,Math.PI),new THREE.MeshBasicMaterial({color:c,fog:false}));t.position.set(0,0,-34);scene.add(t)});
 const clouds=[];for(let i=0;i<7;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(.9+Math.random()*.6,12,8),lam(0xffffff));s.position.set(j*1.1-1.6,Math.random()*.4,Math.random()*.5);g.add(s)}g.position.set(-24+i*8,9+Math.random()*5,-20-Math.random()*12);scene.add(g);clouds.push(g)}
@@ -79,6 +103,7 @@ for(let i=0;i<9;i++){const a=-1.4+i*.35,r=6+(i%3)*2.5;const t=new THREE.Group();
 for(let i=0;i<40;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:rand(PAL)}));const a=Math.random()*6.28,r=1.6+Math.random()*6;f.position.set(Math.cos(a)*r,.04,Math.sin(a)*r);scene.add(f)}
 
 /* ---------- la Lluna, la unicorn ---------- */
+const gold=()=>new THREE.MeshStandardMaterial({color:0xffd54a,emissive:0x8a5a00,metalness:.4,roughness:.3});
 function unicorn(){const u=new THREE.Group(),w=lam(0xffffff);
  const body=new THREE.Mesh(new THREE.SphereGeometry(.28,20,14),w);body.scale.set(1.45,1,1);body.position.y=.62;u.add(body);
  [[-.24,.12],[.24,.12],[-.24,-.12],[.24,-.12]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.5,8),w);l.position.set(x,.3,z);u.add(l);const hf=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.06,8),lam(0xd9b8ff));hf.position.set(x,.03,z);u.add(hf)});
@@ -87,9 +112,14 @@ function unicorn(){const u=new THREE.Group(),w=lam(0xffffff);
  const sk=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),w);sk.scale.set(1.35,1,1);head.add(sk);
  const sn=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),lam(0xffd6ea));sn.position.set(.15,-.04,0);head.add(sn);
  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.028,8,6),new THREE.MeshBasicMaterial({color:0x3a2350}));e.position.set(.06,.04,.125*s);head.add(e);const ch=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),new THREE.MeshBasicMaterial({color:0xff9ac8}));ch.position.set(.1,-.03,.13*s);head.add(ch);const ear=new THREE.Mesh(new THREE.ConeGeometry(.04,.1,8),w);ear.position.set(-.05,.14,.07*s);head.add(ear)});
- const horn=new THREE.Mesh(new THREE.ConeGeometry(.035,.24,12),new THREE.MeshStandardMaterial({color:0xffd54a,emissive:0x8a5a00,metalness:.4,roughness:.3}));horn.position.set(.03,.23,0);horn.rotation.z=-.25;head.add(horn);
- PAL.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),lam(c));m.position.set(.18+i*.055,1.08-i*.08,0);m.position.x=.42-i*.06;m.position.y=1.17-i*.075;u.add(m);const t=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),lam(c));t.position.set(-.42-i*.03,.72-i*.07,0);u.add(t)});
- u.userData.head=head;return u}
+ const horn=new THREE.Mesh(new THREE.ConeGeometry(.035,.24,12),gold());horn.position.set(.03,.23,0);horn.rotation.z=-.25;head.add(horn);
+ PAL.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),lam(c));m.position.set(.42-i*.06,1.17-i*.075,0);u.add(m);const t=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),lam(c));t.position.set(-.42-i*.03,.72-i*.07,0);u.add(t)});
+ const crown=new THREE.Group();const ring=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,.06,16,1,true),gold());ring.material.side=THREE.DoubleSide;crown.add(ring);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=new THREE.Mesh(new THREE.ConeGeometry(.018,.06,6),gold());p.position.set(Math.cos(a)*.075,.055,Math.sin(a)*.075);crown.add(p);const g=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshBasicMaterial({color:PAL[i]}));g.position.set(Math.cos(a)*.08,0,Math.sin(a)*.08);crown.add(g)}
+ crown.position.set(-.03,.15,0);crown.visible=false;head.add(crown);
+ const bow=new THREE.Group(),pm=lam(0xff5fa8);[-1,1].forEach(s=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.05,.1,10),pm);c.rotation.z=s*Math.PI/2;c.position.x=s*.05;bow.add(c)});bow.add(new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),pm));
+ bow.position.set(-.2,.02,0);bow.rotation.y=Math.PI/2;bow.visible=false;head.add(bow);
+ u.userData={head,crown,bow};return u}
 const luna=unicorn();luna.position.set(1.25,0,-2);luna.rotation.y=-.9;scene.add(luna);
 
 /* ---------- panells de text ---------- */
@@ -97,37 +127,52 @@ function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
 function panel(w,h,draw,res=640){const c=document.createElement('canvas');c.width=res;c.height=Math.round(res*h/w);const g=c.getContext('2d'),tex=new THREE.CanvasTexture(c);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:false}));
  m.userData.set=(...a)=>{g.clearRect(0,0,c.width,c.height);draw(g,c.width,c.height,...a);tex.needsUpdate=true};m.userData.set();return m}
-const card=(bg,fg,size=.42)=>(g,W,H,t='')=>{rr(g,8,8,W-16,H-16,Math.min(H*.3,60));g.fillStyle=bg;g.fill();g.lineWidth=10;g.strokeStyle='#fff';g.stroke();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
- let s=H*size;g.font=`600 ${s}px ${FONT}`;while(g.measureText(t).width>W*.86&&s>12){s-=2;g.font=`600 ${s}px ${FONT}`}g.fillText(t,W/2,H/2+s*.06)};
-function button(text,w,h,bg,fg='#fff',size=.4){const p=panel(w,h,card(bg,fg,size));p.userData.set(text);return p}
+function fitText(g,t,maxW,size,font,wt=600){let s=size;g.font=`${wt} ${s}px ${font}`;while(g.measureText(t).width>maxW&&s>12){s-=2;g.font=`${wt} ${s}px ${font}`}return s}
+const card=(bg,fg,size=.42,font=FONT)=>(g,W,H,t='',sub='',em='')=>{rr(g,8,8,W-16,H-16,Math.min(H*.3,60));g.fillStyle=bg;g.fill();g.lineWidth=10;g.strokeStyle='#fff';g.stroke();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+ let top=0;if(em){g.font=`${H*.36}px serif`;g.fillText(em,W/2,H*.3);top=H*.22}
+ const f=typeof font==='function'?font():font;const s=fitText(g,t,W*.86,(sub?H*size*.85:H*size)*(em?.6:1),f);g.fillText(t,W/2,(sub?H*.4:H/2)+top+s*.06);
+ if(sub){g.globalAlpha=.85;fitText(g,sub,W*.8,H*.2,FONT,500);g.fillText(sub,W/2,H*.74+top*.6);g.globalAlpha=1}};
+function button(text,w,h,bg,fg='#fff',size=.4,sub=''){const p=panel(w,h,card(bg,fg,size));p.userData.set(text,sub);return p}
 function emojiTex(e,px=256){const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.font=`${px*.78}px serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(e,px/2,px/2+px*.05);return new THREE.CanvasTexture(c)}
+function label(word,w=.42){const p=panel(w,w*.26,card('rgba(255,255,255,.92)','#5b2bb5',.62,ff));p.userData.word=word;p.userData.set(tx(word));return p}
 
 /* ---------- veu i so ---------- */
 let voice=null,lastSay=['',''],talkUntil=0;
 function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^ca/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,spoken=text){lastSay=[text,spoken];banner.userData.set(text);talkUntil=performance.now()+spoken.length*75;
+function say(text,spoken=text){lastSay=[text,spoken];banner&&banner.userData.set(text);talkUntil=performance.now()+spoken.length*75;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='ca-ES';u.rate=.9;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
 let ac;function tone(f,d=.18,type='sine',v=.14,t0=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const yay=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.09));
 const nope=()=>{tone(330,.18,'sine',.1);tone(262,.25,'sine',.1,.15)};
 
-/* ---------- interfície fixa ---------- */
-let banner,starP,menuB,againB;
+/* ---------- interfície fixa, amics i habitació ---------- */
+let banner,starP,uiOk=false;
 const hits=[],stage=new THREE.Group();scene.add(stage);
 function addHit(m,fn,global=false){m.userData.onHit=fn;m.userData.global=global;m.userData.bs=m.scale.x;hits.push(m);return m}
-let uiOk=false;
+const room=new THREE.Group();scene.add(room);room.userData.home=[-2.6,0,-1.3,.95];room.userData.show=[0,0,-2.7,0];room.userData.at='home';
+const rug=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.04,40),lam(0xffc2e0));rug.position.y=.02;room.add(rug);
+[0xff6b8a,0xffe066,0x7cc8ff,0xb18cff].forEach((c,i)=>{const a=new THREE.Mesh(new THREE.TorusGeometry(1.05-i*.07,.035,8,40,Math.PI),lam(c));a.position.set(0,0,-.9);room.add(a)});
+const SLOTS=[[-.7,.3],[-.35,.55],[0,.62],[.35,.55],[.7,.3],[-.55,-.1],[.55,-.1],[-.25,.15],[.25,.15],[0,-.35],[-.8,-.45],[.8,-.45]];
+const roomItems={};
+function placeItem(id,fresh){const i=SHOP.findIndex(s=>s[0]===id);if(i<0||roomItems[id])return;const [,em,word]=SHOP[i];
+ if(id==='crown'){luna.userData.crown.visible=true}if(id==='bow'){luna.userData.bow.visible=true}
+ const g=new THREE.Group(),s=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(em),transparent:true}));s.scale.set(.42,.42,1);s.position.y=.3;g.add(s);
+ const l=label(word,.36);l.position.y=.06;g.add(l);const [x,z]=SLOTS[i];g.position.set(x,0,z-.3);room.add(g);roomItems[id]=g;
+ addHit(s,()=>say(tx(word),word.toLowerCase()),true);if(fresh){const p=new THREE.Vector3();s.getWorldPosition(p);burst(p,40)}}
 function buildUI(){if(uiOk)return;uiOk=true;
- banner=panel(1.5,.3,card('rgba(255,255,255,.93)','#7446dd',.36));banner.position.set(0,1.78,-1.75);scene.add(banner);
- starP=panel(.42,.16,(g,W,H)=>card('#ffd54a','#7a4b00',.52)(g,W,H,'★ '+stars));starP.position.set(.95,1.8,-1.7);starP.rotation.y=-.35;scene.add(starP);
- menuB=addHit(button('Menú',.32,.14,'#9b6bff'),()=>menu(),true);menuB.position.set(-.85,.78,-1.35);menuB.rotation.set(-.5,.35,0);scene.add(menuB);
- againB=addHit(button('Repeteix',.36,.14,'#ff7ab8'),()=>say(...lastSay),true);againB.position.set(.85,.78,-1.35);againB.rotation.set(-.5,-.35,0);scene.add(againB);
- for(let k=0;k<Math.floor(stars/5);k++)friend(k,false);
-}
-function addStar(n=1){for(let i=0;i<n;i++){stars++;if(stars%5===0)friend(stars/5-1,true)}starP.userData.set();try{localStorage.setItem('uni-stars',stars)}catch(e){}}
+ banner=panel(1.5,.3,card('rgba(255,255,255,.93)','#7446dd',.36));banner.position.set(0,1.8,-1.75);scene.add(banner);
+ starP=panel(.42,.16,(g,W,H)=>card('#ffd54a','#7a4b00',.52)(g,W,H,'★ '+wallet()));starP.position.set(.95,1.82,-1.7);starP.rotation.y=-.35;scene.add(starP);
+ const mb=addHit(button('Menú',.32,.14,'#9b6bff'),()=>menu(),true);mb.position.set(-.85,.78,-1.35);mb.rotation.set(-.5,.35,0);scene.add(mb);
+ const ab=addHit(button('Repeteix',.36,.14,'#ff7ab8'),()=>say(...lastSay),true);ab.position.set(.85,.78,-1.35);ab.rotation.set(-.5,-.35,0);scene.add(ab);
+ for(let k=0;k<Math.floor(stars/5);k++)friend(k,false);owned.forEach(id=>placeItem(id,false))}
+function addStar(n=1){for(let i=0;i<n;i++){stars++;if(stars%5===0)friend(stars/5-1,true)}starP.userData.set();ls('uni-stars',String(stars))}
 const friends=[];
-function friend(k,isNew){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(FRIENDS[k%FRIENDS.length]),transparent:true}));const a=-1.25+(k%8)*.36,r=3.2+(k/8|0)*1.2;
- s.position.set(Math.sin(a)*r,.45,-Math.cos(a)*r);s.scale.set(.8,.8,.8);s.userData.ph=k;scene.add(s);friends.push(s);if(isNew){burst(s.position,40);setTimeout(()=>say('Tens un amic nou!'),1800)}}
+function friend(k,isNew){const [em,word]=FRIENDS[k%FRIENDS.length],g=new THREE.Group(),a=-1.25+(k%8)*.36,r=3.2+(k/8|0)*1.2;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(em),transparent:true}));s.scale.set(.8,.8,.8);s.position.y=.55;g.add(s);
+ const l=label(word,.6);l.position.y=.1;g.add(l);g.position.set(Math.sin(a)*r,0,-Math.cos(a)*r);g.lookAt(0,0,0);g.userData.ph=k;g.userData.spr=s;scene.add(g);friends.push(g);
+ addHit(s,()=>say(tx(word),word.toLowerCase()),true);
+ if(isNew){const p=g.position.clone();p.y=.6;burst(p,40);setTimeout(()=>say(`Amic nou: ${tx(word)}!`,`Tens un amic nou! És un ${word.toLowerCase()}.`),1800)}}
 
 /* ---------- partícules ---------- */
 const parts=[],pg=new THREE.SphereGeometry(.014,6,4);
@@ -137,68 +182,91 @@ const starGeo=new THREE.ExtrudeGeometry(starShape,{depth:.035,bevelEnabled:true,
 const starMesh=()=>{const m=new THREE.Mesh(starGeo,new THREE.MeshStandardMaterial({color:0xffd54a,emissive:0xb07800,emissiveIntensity:.5,roughness:.35}));m.userData.spin=1;return m};
 
 /* ---------- jocs ---------- */
-let busy=false,floaters=[],tr=null;
-function clearStage(){busy=false;floaters=[];tr=null;stage.traverse(o=>{if(o.geometry&&o.geometry!==starGeo&&o.geometry!==pg)o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});stage.clear();for(let i=hits.length-1;i>=0;i--)if(!hits[i].userData.global)hits.splice(i,1)}
-function celebrate(){busy=true;yay();for(let i=0;i<5;i++)setTimeout(()=>burst(new THREE.Vector3((Math.random()-.5)*1.4,1.2+Math.random()*.4,-1.5),30,2),i*250);say('Fantàstic! Ets una campiona!');setTimeout(menu,3200)}
+let busy=false,tr=null,mode='menu';
+function clearStage(){busy=false;tr=null;stage.traverse(o=>{if(o.geometry&&o.geometry!==starGeo&&o.geometry!==pg)o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});stage.clear();for(let i=hits.length-1;i>=0;i--)if(!hits[i].userData.global)hits.splice(i,1)}
+function levelUp(key){busy=true;yay();for(let i=0;i<5;i++)setTimeout(()=>burst(new THREE.Vector3((Math.random()-.5)*1.4,1.2+Math.random()*.4,-1.5),30,2),i*250);
+ if(key){lv[key]++;ls('uni-lv',lv);say(`Nivell ${lv[key]}! Ets una campiona!`,`Fantàstic! Has pujat al nivell ${lv[key]}! Ets una campiona!`)}else say('Fantàstic! Ets una campiona!');setTimeout(menu,3400)}
 
-function tutorial(){clearStage();const pos=[[0,1.2],[-.55,1.4],[.55,1.0]];let n=0;
+function tutorial(){clearStage();mode='tut';const pos=[[0,1.2],[-.55,1.4],[.55,1.0]];let n=0;
  say("Hola! Sóc la Lluna. Apunta amb la vareta a l'estrella i prem el gatell!","Hola! Sóc la Lluna, la unicorn. Apunta amb la vareta a l'estrella i prem el gatell, el botó de sota el dit.");
  const next=()=>{if(n>=pos.length){addStar();busy=true;say('Molt bé! Ja saps fer màgia!');setTimeout(menu,2600);return}
   const s=starMesh();s.position.set(pos[n][0],pos[n][1],-1.4);s.scale.setScalar(1.6);stage.add(s);
   addHit(s,()=>{burst(s.position,36);yay();hits.splice(hits.indexOf(s),1);stage.remove(s);n++;if(n<pos.length)say(n===1?'Molt bé! Ara aquesta altra.':"L'última estrella!");next()})};next()}
 
-function menu(){clearStage();say('Tria un joc!','Tria un joc! Apunta i prem el gatell.');
- [['Bombolles de lletres','#ff7ab8',()=>bubbles(0)],['Escriu amb màgia','#9b6bff',()=>trace(0)],['Llegeix i tria','#3cc79a',()=>readGame(0)]].forEach(([t,c,f],i)=>{
-  const b=addHit(button(t,.56,.3,c,'#fff',.2),f);b.position.set((i-1)*.64,1.25,-1.5+Math.abs(i-1)*.12);b.rotation.y=(1-i)*.28;stage.add(b)});
- const tb=addHit(button("Aprèn a fer màgia",.5,.12,'rgba(255,255,255,.92)','#7446dd',.45),tutorial);tb.position.set(0,.95,-1.45);stage.add(tb)}
+function menu(){clearStage();mode='menu';say('Tria un joc!','Tria un joc! Apunta i prem el gatell.');
+ const big=[['Bombolles','#ff7ab8',()=>bubbles(0),'b'],['Escriu','#9b6bff',()=>trace(0,'t'),'t'],['Llegeix','#3cc79a',()=>readGame(0),'r']];
+ big.forEach(([t,c,f,k],i)=>{const b=addHit(button(t,.5,.26,c,'#fff',.34,'Nivell '+lv[k]),f);b.position.set((i-1)*.58,1.42,-1.5+Math.abs(i-1)*.1);b.rotation.y=(1-i)*.26;stage.add(b)});
+ const n=addHit(button('El meu nom',.56,.2,'#ffa36b','#fff',.4),()=>trace(0,'n'));n.position.set(-.31,1.13,-1.46);n.rotation.y=.12;stage.add(n);
+ const h=addHit(button('La meva habitació',.56,.2,'#7cc8ff','#fff',.36),shop);h.position.set(.31,1.13,-1.46);h.rotation.y=-.12;stage.add(h);
+ const tb=addHit(button("Aprèn a fer màgia",.42,.1,'rgba(255,255,255,.92)','#7446dd',.45),tutorial);tb.position.set(-.23,.93,-1.42);stage.add(tb);
+ const fb=addHit(button('Lletra: '+LS[lst],.42,.1,'rgba(255,255,255,.92)','#7446dd',.45),()=>{nextStyle();friends.concat(Object.values(roomItems)).forEach(g=>g.children.forEach(c=>c.userData.set&&c.userData.set(tx(c.userData.word||''))));menu();say(`Ara escrivim en lletra ${LS[lst]}!`)});
+ fb.position.set(.23,.93,-1.42);stage.add(fb)}
 
-function bubble(l){const b=new THREE.Mesh(new THREE.SphereGeometry(.13,24,16),new THREE.MeshStandardMaterial({color:rand(PAL),transparent:true,opacity:.42,roughness:.1,metalness:.1}));
- const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.font=`700 190px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=18;g.strokeStyle='#fff';g.strokeText(l,128,140);g.fillStyle='#5b2bb5';g.fillText(l,128,140);
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(.18,.18,1);s.renderOrder=2;b.add(s);return b}
-function bubbles(round){clearStage();if(round>=6)return celebrate();
- const target=rand(LET),opts=shuffle([target,...shuffle(LET.filter(l=>l!==target)).slice(0,round<2?2:4)]);
- say(`Busca la lletra ${target}`,`Busca la lletra ${NAME[target]}!`);
- opts.forEach((l,i)=>{const b=bubble(l),n=opts.length;b.position.set((i-(n-1)/2)*.36,1.05+((i*37)%5)*.09,-1.4-(i%2)*.15);b.userData.base=b.position.clone();b.userData.ph=Math.random()*6;stage.add(b);floaters.push(b);
-  addHit(b,()=>{if(l===target){busy=true;tone(988,.08,'square',.06);burst(b.position,40);yay();addStar();b.visible=false;say(`Sí! La ${l}!`,`Sí! És la ${NAME[l]}!`);setTimeout(()=>bubbles(round+1),1700)}
-   else{nope();b.userData.shake=.6;say(`Aquesta és la ${l}. Busca la ${target}`,`Aquesta és la ${NAME[l]}. Busca la ${NAME[target]}.`)}})})}
+function bubble(l){const b=new THREE.Mesh(new THREE.SphereGeometry(l.length>1?.15:.13,24,16),new THREE.MeshStandardMaterial({color:rand(PAL),transparent:true,opacity:.42,roughness:.1,metalness:.1}));
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),t=tx(l);fitText(g,t,220,l.length>1?150:190,ff(),700);g.textAlign='center';g.textBaseline='middle';g.lineWidth=18;g.lineJoin='round';g.strokeStyle='#fff';g.strokeText(t,128,136);g.fillStyle='#5b2bb5';g.fillText(t,128,136);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(.2,.2,1);s.renderOrder=2;b.add(s);return b}
+function bubblePool(L){if(L<=1)return VOW;if(L===2)return[...VOW,...CON1];if(L===3)return[...VOW,...CON1,...CON2];return SYL}
+function bubbles(round){clearStage();mode='game';const L=lv.b;if(round>=6)return levelUp('b');
+ const pool=bubblePool(L),target=rand(pool),n=Math.min(2+L,6)-(L>=4?Math.max(0,6-L):0),opts=shuffle([target,...shuffle(pool.filter(l=>l!==target)).slice(0,Math.max(2,n)-1)]);
+ const sp=target.length>1?target.toLowerCase():nm(target);
+ say(`Busca ${target.length>1?'la síl·laba':'la lletra'} ${tx(target)}`,`Busca ${target.length>1?'la síl·laba':'la lletra'} ${sp}!`);
+ opts.forEach((l,i)=>{const b=bubble(l),k=opts.length;b.position.set((i-(k-1)/2)*.32,1.02+((i*37)%5)*.09,-1.4-(i%2)*.15);
+  b.userData.base=b.position.clone();b.userData.ph=Math.random()*6;b.userData.amp=Math.min(.02+(L-1)*.04,.22);b.userData.spd=.6+L*.15;stage.add(b);
+  addHit(b,()=>{if(l===target){busy=true;tone(988,.08,'square',.06);burst(b.position,40);yay();addStar();b.visible=false;say(`Sí! ${tx(l)}!`,`Sí! És la ${l.length>1?l.toLowerCase():nm(l)}!`);setTimeout(()=>bubbles(round+1),1700)}
+   else{nope();b.userData.shake=.6;const ls2=l.length>1?l.toLowerCase():nm(l);say(`Aquesta és ${tx(l)}. Busca ${tx(target)}`,`Aquesta és la ${ls2}. Busca la ${sp}.`)}})})}
 
-const TZ=-1.15,TY=1.22,SC=.0019;
-function trace(k){clearStage();if(k>=4)return celebrate();
- const word=TRACE[traceIdx%TRACE.length],fs=200,c=document.createElement('canvas'),g=c.getContext('2d');g.font=`700 ${fs}px ${FONT}`;
- const w=Math.ceil(g.measureText(word).width)+40;c.width=w;c.height=fs*1.25;g.font=`700 ${fs}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(word,w/2,c.height/2+fs*.05);
- const d=g.getImageData(0,0,w,c.height).data,pts=[],st=15;
- for(let y=st/2;y<c.height;y+=st)for(let x=st/2;x<w;x+=st)if(d[((y|0)*w+(x|0))*4+3]>150)pts.push(new THREE.Vector3((x-w/2)*SC,TY+(c.height/2-y)*SC,TZ));
- g.clearRect(0,0,w,c.height);rr(g,4,4,w-8,c.height-8,40);g.fillStyle='rgba(255,255,255,.75)';g.fill();g.fillStyle='rgba(190,150,255,.45)';g.fillText(word,w/2,c.height/2+fs*.05);
+const TZ=-1.15,TY=1.22;
+function traceList(kind){if(kind==='n'){const a=names.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);return a.length?a:['MAMA']}return shuffle(TRL[Math.min(lv.t,TRL.length)-1]).slice(0,4)}
+let curList=[];
+function trace(k,kind){clearStage();mode='game';if(k===0)curList=traceList(kind);if(k>=curList.length)return levelUp(kind==='t'?'t':null);
+ const L=kind==='t'?lv.t:3,word=curList[k],t=kind==='n'?txN(word):tx(word),font=ff(),fs=cursive?170:200,c=document.createElement('canvas'),g=c.getContext('2d'),wt=cursive?400:700;
+ g.font=`${wt} ${fs}px ${font}`;const w=Math.ceil(g.measureText(t).width)+60;c.width=w;c.height=fs*(cursive?1.7:1.3);const SC=Math.min(.0019,1.55/w);
+ const draw=()=>{g.font=`${wt} ${fs}px ${font}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.fillText(t,w/2,c.height/2+fs*.05);g.lineWidth=cursive?14:4;g.strokeText(t,w/2,c.height/2+fs*.05)};
+ g.fillStyle=g.strokeStyle='#000';draw();
+ const d=g.getImageData(0,0,w,c.height).data,pts=[],st=14;
+ for(let y=st/2;y<c.height;y+=st)for(let x=st/2;x<w;x+=st)if(d[((y|0)*w+(x|0))*4+3]>140)pts.push(new THREE.Vector3((x-w/2)*SC,TY+(c.height/2-y)*SC,TZ));
+ g.clearRect(0,0,w,c.height);rr(g,4,4,w-8,c.height-8,40);g.fillStyle='rgba(255,255,255,.75)';g.fill();g.fillStyle=g.strokeStyle='rgba(190,150,255,.45)';draw();
  const back=new THREE.Mesh(new THREE.PlaneGeometry(w*SC,c.height*SC),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,fog:false}));back.position.set(0,TY,TZ-.01);stage.add(back);
- const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.013,8,6),new THREE.MeshBasicMaterial({fog:false}),pts.length),M=new THREE.Matrix4(),off=new THREE.Color(0xc9b3ff);
+ const im=new THREE.InstancedMesh(new THREE.SphereGeometry(Math.max(.008,SC*7),8,6),new THREE.MeshBasicMaterial({fog:false}),pts.length),M=new THREE.Matrix4(),off=new THREE.Color(0xc9b3ff);
  pts.forEach((p,i)=>{M.makeTranslation(p.x,p.y,p.z);im.setMatrixAt(i,M);im.setColorAt(i,off)});stage.add(im);
- tr={pts,lit:new Array(pts.length).fill(false),n:0,im,word,k,done:false};
- const isWord=word.length>1,sp=isWord?word:NAME[word];
- say(isWord?`Pinta la paraula ${word}`:`Pinta la lletra ${word}`,isWord?`Prem el gatell i pinta la paraula ${sp}.`:`Prem el gatell i pinta la lletra ${sp}, com si fos un llapis màgic.`)}
-const gold=new THREE.Color(0xffc93c),tmpP=new THREE.Vector3();let trailT=0;
+ tr={pts,lit:new Array(pts.length).fill(false),n:0,im,word,k,kind,done:false,rad:Math.max(.045-(L-1)*.004,.026),need:Math.min(.72+(L-1)*.03,.9)};
+ const sp=word.length>1?word.toLowerCase():nm(word),isW=word.length>1;
+ say(isW?`Pinta ${t}`:`Pinta la lletra ${t}`,kind==='n'?`Prem el gatell i pinta el nom ${sp}.`:isW?`Prem el gatell i pinta ${sp}.`:`Prem el gatell i pinta la lletra ${sp}, com si fos un llapis màgic.`)}
+const goldC=new THREE.Color(0xffc93c),tmpP=new THREE.Vector3();let trailT=0;
 function paint(r){if(!tr||tr.done)return;const o=r.ray.origin,dv=r.ray.direction;if(Math.abs(dv.z)<1e-4)return;const t=(TZ-o.z)/dv.z;if(t<=0)return;tmpP.copy(dv).multiplyScalar(t).add(o);
- let hit=false;tr.pts.forEach((p,i)=>{if(!tr.lit[i]&&Math.hypot(p.x-tmpP.x,p.y-tmpP.y)<.04){tr.lit[i]=true;tr.n++;tr.im.setColorAt(i,gold);hit=true}});
+ let hit=false;tr.pts.forEach((p,i)=>{if(!tr.lit[i]&&Math.hypot(p.x-tmpP.x,p.y-tmpP.y)<tr.rad){tr.lit[i]=true;tr.n++;tr.im.setColorAt(i,goldC);hit=true}});
  if(hit){tr.im.instanceColor.needsUpdate=true;tone(500+tr.n/tr.pts.length*700,.05,'sine',.05)}
  if(performance.now()-trailT>40){trailT=performance.now();burst(tmpP.clone().setZ(TZ+.02),2,.3)}
- if(tr.n/tr.pts.length>.8){tr.done=true;tr.pts.forEach((p,i)=>tr.im.setColorAt(i,gold));tr.im.instanceColor.needsUpdate=true;yay();burst(new THREE.Vector3(0,TY,TZ),50,2);addStar();
-  traceIdx++;try{localStorage.setItem('uni-trace',traceIdx)}catch(e){}const w=tr.word,k=tr.k;say(w.length>1?`Has escrit ${w}!`:`Has escrit la ${w}!`,w.length>1?`Molt bé! Has escrit ${w}!`:`Molt bé! Has escrit la ${NAME[w]}!`);setTimeout(()=>trace(k+1),2300)}}
+ if(tr.n/tr.pts.length>=tr.need){tr.done=true;tr.pts.forEach((p,i)=>tr.im.setColorAt(i,goldC));tr.im.instanceColor.needsUpdate=true;yay();burst(new THREE.Vector3(0,TY,TZ),50,2);addStar();
+  const w=tr.word,k=tr.k,kind=tr.kind,isW=w.length>1;say(isW?`Has escrit ${tx(w)}!`:`Has escrit la ${tx(w)}!`,isW?`Molt bé! Has escrit ${w.toLowerCase()}!`:`Molt bé! Has escrit la ${nm(w)}!`);setTimeout(()=>trace(k+1,kind),2300)}}
 
-function readGame(round){clearStage();if(round>=6)return celebrate();
- const [word,pic]=rand(WORDS),opts=shuffle([[word,pic],...shuffle(WORDS.filter(x=>x[0]!==word)).slice(0,2)]);
- const wp=panel(.9,.26,card('#fff','#5b2bb5',.62));wp.userData.set(word);wp.position.set(0,1.48,-1.55);stage.add(wp);
+function readGame(round){clearStage();mode='game';const L=lv.r;if(round>=6)return levelUp('r');
+ const maxLen=[3,4,5,6,7,9][Math.min(L,6)-1],minLen=L>=4?4:1,pool=WORDS.filter(w=>w[0].length<=maxLen&&w[0].length>=minLen),nOpt=L>=3?4:3;
+ const [word,pic]=rand(pool),opts=shuffle([[word,pic],...shuffle(WORDS.filter(x=>x[0]!==word)).slice(0,nOpt-1)]);
+ const wp=panel(1,.26,card('#fff','#5b2bb5',.62,ff));wp.userData.set(tx(word));wp.position.set(0,1.5,-1.55);stage.add(wp);
  say('Llegeix i toca el dibuix','Llegeix la paraula i toca el dibuix que hi va.');
- const help=addHit(button('Ajuda',.26,.1,'#ffd54a','#7a4b00',.5),()=>say(word.split('').join(' · '),word.split('').map(l=>NAME[l]||l).join(', ')+'.'));help.position.set(.6,1.48,-1.5);help.rotation.y=-.3;stage.add(help);
- opts.forEach(([w,p],i)=>{const m=addHit(new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:emojiTex(p),transparent:true,fog:false})),()=>{
-   if(w===word){busy=true;yay();burst(m.position,40);addStar();m.userData.spin=1;say(`Sí! ${word}!`,`Sí! ${word.toLowerCase()}!`);setTimeout(()=>readGame(round+1),1900)}else{nope();m.userData.shake=.6;say('Prova-ho una altra vegada','Aquest no és. Torna a llegir-la a poc a poc.')}});
-  const bg=panel(.4,.4,card('rgba(255,255,255,.85)','#000'));bg.position.z=-.01;m.add(bg);
-  m.position.set((i-1)*.48,1.04,-1.45+Math.abs(i-1)*.08);m.rotation.y=(1-i)*.2;m.userData.base=m.position.clone();m.userData.bs=1;stage.add(m)})}
+ const help=addHit(button('Ajuda',.26,.1,'#ffd54a','#7a4b00',.5),()=>say(tx(word).split('').join(' · '),word.split('').map(nm).join(', ')+'.'));help.position.set(.66,1.5,-1.5);help.rotation.y=-.3;stage.add(help);
+ const sz=nOpt>3?.3:.34,gap=nOpt>3?.38:.46;
+ opts.forEach(([w,p],i)=>{const m=addHit(new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({map:emojiTex(p),transparent:true,fog:false})),()=>{
+   if(w===word){busy=true;yay();burst(m.position,40);addStar();m.userData.spin=1;say(`Sí! ${tx(word)}!`,`Sí! ${word.toLowerCase()}!`);setTimeout(()=>readGame(round+1),1900)}else{nope();m.userData.shake=.6;say('Prova-ho una altra vegada','Aquest no és. Torna a llegir-la a poc a poc.')}});
+  const bg=panel(sz+.06,sz+.06,card('rgba(255,255,255,.85)','#000'));bg.position.z=-.01;m.add(bg);
+  const c=i-(nOpt-1)/2;m.position.set(c*gap,1.06,-1.45+Math.abs(c)*.06);m.rotation.y=-c*.15;m.userData.base=m.position.clone();m.userData.bs=1;stage.add(m)})}
+
+function shop(){clearStage();mode='room';say(`Tens ${wallet()} estrelles. Què vols comprar?`,`Benvinguda a la teva habitació! Tens ${wallet()} estrelles. Què vols comprar?`);
+ SHOP.forEach(([id,em,word,cost],i)=>{const own=owned.includes(id),r=i/6|0,c=i%6-2.5;
+  const p=addHit(panel(.24,.27,card(own?'#e8dcff':'#fff','#5b2bb5',.3,ff)),()=>{
+   if(owned.includes(id))return say(tx(word),`Això és teu: ${word.toLowerCase()}.`);
+   if(wallet()<cost){nope();return say(`Et falten ${cost-wallet()} estrelles`,`Et falten ${cost-wallet()} estrelles. Juga per guanyar-ne més!`)}
+   spent+=cost;ls('uni-spent',String(spent));owned.push(id);ls('uni-owned',owned);yay();placeItem(id,true);starP.userData.set();
+   p.userData.set(tx(word),'És teu!',em);say(`Has comprat: ${tx(word)}!`,`Molt bé! Has comprat ${word.toLowerCase()}!`)});
+  p.userData.set(tx(word),own?'És teu!':'★ '+cost,em);p.position.set(c*.27,1.45-r*.3,-1.4+Math.abs(c)*.03);p.rotation.y=-c*.06;stage.add(p)})}
 
 /* ---------- entrada: vareta i ratolí ---------- */
 const ray=new THREE.Raycaster(),tm=new THREE.Matrix4(),mouse=new THREE.Vector2(9,9),srcs=[];
 const mouseSrc={pressing:false,mouse:true};srcs.push(mouseSrc);
 function wand(){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.007,.01,.2,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xff9ac8,emissiveIntensity:.4}));st.rotation.x=Math.PI/2;st.position.z=-.1;g.add(st);
  const tip=starMesh();tip.scale.setScalar(.35);tip.position.z=-.21;g.add(tip);
- const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-.22),new THREE.Vector3(0,0,-3)]),new THREE.LineBasicMaterial({color:0xff7ab8,transparent:true,opacity:.6}));g.add(ln);return g}
+ g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-.22),new THREE.Vector3(0,0,-3)]),new THREE.LineBasicMaterial({color:0xff7ab8,transparent:true,opacity:.6})));return g}
 for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.add(wand());scene.add(c);const s={ctrl:c,pressing:false};srcs.push(s);
  c.addEventListener('selectstart',()=>{s.pressing=true;select(s)});c.addEventListener('selectend',()=>s.pressing=false)}
 function cast(s){if(s.ctrl){tm.identity().extractRotation(s.ctrl.matrixWorld);ray.ray.origin.setFromMatrixPosition(s.ctrl.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm)}else ray.setFromCamera(mouse,camera);return ray}
@@ -212,10 +280,12 @@ cv.addEventListener('pointermove',setM);cv.addEventListener('pointerdown',e=>{se
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  const hov=new Set();srcs.forEach(s=>{if(!active(s))return;const o=pick(s);if(o)hov.add(o);if(s.pressing&&tr)paint(cast(s))});
- hits.forEach(o=>{const b=o.userData.bs||1,g=hov.has(o)?b*1.1:b;o.scale.setScalar(o.scale.x+(g-o.scale.x)*.25)});
- stage.children.forEach(o=>{const u=o.userData;if(u.spin)o.rotation.y+=dt*2;if(u.base){o.position.y=u.base.y+Math.sin(t*1.5+(u.ph||0))*.03}if(u.shake>0){u.shake-=dt;o.position.x=u.base.x+Math.sin(t*40)*.03*u.shake}else if(u.base)o.position.x=u.base.x});
+ hits.forEach(o=>{const b=o.userData.bs||1,g=hov.has(o)?b*1.1:b,v=o.scale.x+(g-o.scale.x)*.25;o.isSprite?o.scale.set(v,v,1):o.scale.setScalar(v)});
+ stage.children.forEach(o=>{const u=o.userData;if(u.spin)o.rotation.y+=dt*2;if(!u.base)return;o.position.y=u.base.y+Math.sin(t*1.5+(u.ph||0))*.03;
+  let x=u.base.x+(u.amp?Math.sin(t*u.spd+u.ph)*u.amp:0);if(u.shake>0){u.shake-=dt;x+=Math.sin(t*40)*.03*u.shake}o.position.x=x});
+ const rp=room.userData[mode==='room'?'show':'home'];room.position.x+=(rp[0]-room.position.x)*.06;room.position.z+=(rp[2]-room.position.z)*.06;room.rotation.y+=(rp[3]-room.rotation.y)*.06;
  const talk=performance.now()<talkUntil;luna.position.y=Math.abs(Math.sin(t*(talk?6:1.6)))*(talk?.05:.02);luna.userData.head.rotation.z=Math.sin(t*(talk?8:1))*(talk?.12:.05);
- friends.forEach(f=>f.position.y=.45+Math.abs(Math.sin(t*2+f.userData.ph))*.15);clouds.forEach((c,i)=>c.position.x+=dt*(.2+i*.03));clouds.forEach(c=>{if(c.position.x>30)c.position.x=-30});
+ friends.forEach(f=>f.userData.spr.position.y=.55+Math.abs(Math.sin(t*2+f.userData.ph))*.15);clouds.forEach((c,i)=>{c.position.x+=dt*(.2+i*.03);if(c.position.x>30)c.position.x=-30});
  for(let i=parts.length-1;i>=0;i--){const p=parts[i],u=p.userData;u.life-=dt*1.1;u.v.y-=dt*1.4;p.position.addScaledVector(u.v,dt);p.material.opacity=Math.max(u.life,0);if(u.life<=0){scene.remove(p);p.material.dispose();parts.splice(i,1)}}
  renderer.render(scene,camera)});
 
@@ -226,7 +296,7 @@ $('#flat').onclick=start;
 $('#vr').onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(s);s.addEventListener('end',()=>{$('#ov').classList.remove('off');fit()});start()}
  catch(e){$('#msg').textContent="No s'ha pogut obrir la VR aquí. Obre la pàgina a pantalla completa (fora del xat) al navegador de les Pico i torna-ho a provar."}};
 if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('#vr').hidden=false}).catch(()=>{});
-Promise.race([document.fonts.load(`600 40px Fredoka`),new Promise(r=>setTimeout(r,2500))]).then(()=>{if(uiOk)return;buildUI();banner.userData.set('Hola! Sóc la Lluna')});
+Promise.race([Promise.all([document.fonts.load('600 40px Fredoka'),document.fonts.load("400 40px 'Playwrite ES'"),document.fonts.load("700 40px 'Dancing Script'")]),new Promise(r=>setTimeout(r,3000))]).then(()=>{if(uiOk)return;buildUI();banner.userData.set('Hola! Sóc la Lluna')});
 }
 </script>
 </body>
