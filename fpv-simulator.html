@@ -75,6 +75,8 @@ button:disabled{opacity:.5;cursor:wait}
    <label>Qualitat gràfica<select id="selQ"><option value="auto">Automàtica (just al límit de les Pico)</option><option value="0">Baixa</option><option value="1">Mitjana</option><option value="2">Alta</option><option value="3">Ultra</option></select></label>
    <label>Vista<select id="selView"><option value="dji">Ulleres DJI Goggles 3 + O4 (OSD)</option><option value="immersive">Immersiva 3D</option></select></label>
    <label>Mida dels aros<select id="selGate"><option value="0">Petit (2,4 m)</option><option value="1">Mitjà (3,5 m)</option><option value="2">Gran (5 m)</option><option value="3">Gegant (7 m)</option></select></label>
+   <label>So<select id="selSnd"><option value="1">Sí (motors i vent)</option><option value="0">No</option></select></label>
+   <label>Xocs<select id="selCrash"><option value="real">Realistes (t'estavelles)</option><option value="arcade">Arcade (rebota)</option></select></label>
    <label>Línia entre aros<select id="selLine"><option value="1">Sí, mostra la traçada</option><option value="0">No</option></select></label>
    <label>Mode de vol<select id="selMode"><option value="angle">Angle (autoanivellat, màx. d'angle)</option><option value="acro">Acro (control total)</option></select></label>
    <label>Gravetat: <b id="gravVal">1.0×</b><input id="selGrav" type="range" min="0.5" max="2.5" step="0.1" value="1"></label>
@@ -197,23 +199,27 @@ function windowMat(rough=.55,metal=.25,style=0){const m=new THREE.MeshStandardMa
   vec2 cell=vec2(u/1.6,y/3.9);
  #elif WST==2
   vec2 cell=vec2(u/3.,y/3.3);
+ #elif WST==3
+  vec2 cell=vec2(u/.3,y);
  #else
   vec2 cell=vec2(u/3.2,y/3.9);
  #endif
   vec2 f=fract(cell);float hh=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*43758.55);vec3 gl=mix(vec3(.13,.19,.26),vec3(.42,.53,.63),hh);
  #if WST==1
   float w=step(.05,f.x)*step(.08,f.y)*(1.-step(.86,f.y));diffuseColor.rgb=mix(base*.45,gl*.8+base*.32,w);
+ #elif WST==3
+  diffuseColor.rgb=base*(.78+.3*smoothstep(.2,.5,f.x)*(1.-smoothstep(.5,.8,f.x)));
  #elif WST==2
   float w=step(.28,f.x)*(1.-step(.72,f.x))*step(.26,f.y)*(1.-step(.8,f.y));float sill=step(.2,f.y)*(1.-step(.26,f.y))*step(.24,f.x)*(1.-step(.76,f.x));
   float mortar=step(.86,fract(y*4.));diffuseColor.rgb=mix(base*(1.-.14*mortar),gl*.7,w);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.75,.68),sill);
  #else
   float w=step(.2,f.x)*step(.32,f.y);diffuseColor.rgb=mix(base*(.82+.12*step(.9,f.y)),gl*(.55+base*.55),w);
  #endif
-  if(y<4.6){float sf=step(.06,fract(u/5.))*step(.5,y)*(1.-step(3.7,y));diffuseColor.rgb=mix(diffuseColor.rgb*.55,vec3(.62,.52,.36)*(.7+.6*hh),sf);}
+  if(WST<3&&y<4.6){float sf=step(.06,fract(u/5.))*step(.5,y)*(1.-step(3.7,y));diffuseColor.rgb=mix(diffuseColor.rgb*.55,vec3(.62,.52,.36)*(.7+.6*hh),sf);}
  }`);};
  m.customProgramCacheKey=()=>'win'+style;m.envMap=envRT&&envRT.texture;m.envMapIntensity=style===1?1:.6;return m;}
 
-let gates=[],colliders=[],cones=[],course=[];
+let gates=[],colliders=[],cones=[],course=[],animFns=[];
 function segDist(px,pz,a,b){const dx=b[0]-a[0],dz=b[2]-a[2],l=dx*dx+dz*dz||1;let t=((px-a[0])*dx+(pz-a[2])*dz)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,pz-a[2]-t*dz);}
 let COURSES=[],CIRCS=[],circuitIdx=0,curLoop=false;
 function clearOfCourse(x,z,m){for(const c of COURSES)for(let i=0;i<c.length-1;i++)if(segDist(x,z,c[i],c[i+1])<m)return false;return Math.hypot(x,z+4)>m+6;}
@@ -463,6 +469,76 @@ const MAPS={
    rocks(pb,0xd9d2c2);
    for(let n=0;n<3000&&bo.length<150;n++){const i=Math.floor(R(0,GX.length)),z=R(-2000,-150),x=gcx(i,z)+(Math.random()<.5?-1:1)*R(11,20);if(!clearOfCourse(x,z,8))continue;const r=R(2,6);bo.push([x,groundAt(x,z)+r*.25,z,r,r*.75,r,R(0,6)]);}
    rocks(bo,0x8b8174);}},
+ bando:{name:'Fàbrica abandonada',sky:0xaeb8c0,fog:[90,560],tex:'asphalt',ground:0x5d5f5c,grid:null,hemi:[0xdfe6ec,0x4a4a44,1.9],sun:[0xfff0dc,2.1],glow:.9,
+  build(){
+   // the hall: 60 m wide (x ±30), 120 m long (z -20…-140), roof at 15 m, big doors at both ends, windows along the sides, holes in the roof
+   defCircuits([
+    {n:'Dins la nau',loop:true,p:[[0,5,-6],[0,5,-24],[-4,6,-45],[4,5,-62],[-4,6,-80],[4,5,-98],[0,6,-118],[0,5,-138],[0,7,-158],[30,9,-170],[50,10,-120],[50,10,-60],[38,8,-10],[16,6,8]]},
+    {n:'Xemeneia i forats del sostre',p:[[0,5,-24],[0,8,-46],[0,19,-60],[25,32,-55],[62,48,-44],[90,52,-64],[72,46,-88],[34,30,-104],[0,19,-110],[0,7,-126],[0,5,-142],[0,8,-168]]},
+    {n:'Contenidors i sitges',loop:true,p:ell(12,-100,-90,42,70,i=>3+(i%3)*2.5)}]);
+   const conc=dmat(0x8f8a80,'rock','rock',.95),rust=dmat(0x7a4a32,'rock','rock',.8),steel=mat(0x5b6168,.6,.6),brick=dmat(0x8a4b3a,'rock','rock',.95);
+   const W=[];
+   for(const sx of[-30,30]){W.push([sx,2.5,-80,1,5,120],[sx,12,-80,1,6,120]);for(let z=-20;z>=-140;z-=10)W.push([sx,7,z,1,4,1.6]);}
+   for(const z of[-20,-140]){W.push([-19,7.5,z,22,15,1],[19,7.5,z,22,15,1],[0,12.5,z,16,5,1]);}
+   boxes(W,conc,true);
+   const roof=[],beams=[],cols=[];
+   for(let x=-25;x<=25;x+=10)for(let z=-25;z>=-135;z-=10){const hole=(Math.abs(x)===5&&(z===-55||z===-65||z===-105||z===-115))||(Math.random()<.14&&Math.abs(x)>5);if(!hole)roof.push([x,15.2,z,9.8,.4,9.8]);}
+   for(let z=-30;z>=-130;z-=10)beams.push([0,14.3,z,60,.6,.4]);
+   for(const x of[-12,12])for(let z=-30;z>=-130;z-=20)cols.push([x,7.5,z,.7,15,.7]);
+   boxes(roof,rust,true);boxes(beams.concat(cols),steel,true);boxes([[-25,8,-80,2.5,.3,100]],steel,true);
+   // old brick block, chimneys, silos, pipes, crane
+   boxes([[-75,12,-30,40,24,26]],windowMat(.85,.02,2),true,[0x8a4b3a]);boxes([[-75,24.4,-30,41,.8,27]],conc,false);
+   const ch=(x,z,h,r)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.75,r,h,18,4),brick);m.position.set(x,h/2-.12,z);m.castShadow=true;world.add(m);
+    const ring=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r*.82,1.2,18),conc);ring.position.set(x,h-.6,z);world.add(ring);colliders.push(new THREE.Box3().setFromCenterAndSize(m.position,new THREE.Vector3(r*1.8,h,r*1.8)));};
+   ch(75,-65,60,3.6);ch(-45,-185,45,3);
+   for(const z of[-70,-90,-110]){const m=new THREE.Mesh(new THREE.CylinderGeometry(5,5,22,20),dmat(0xa7aba8,'rock','rock',.7));m.position.set(-100,11,z);world.add(m);
+    const c=new THREE.Mesh(new THREE.ConeGeometry(5.2,3,20),steel);c.position.set(-100,23.5,z);world.add(c);colliders.push(new THREE.Box3().setFromCenterAndSize(m.position,new THREE.Vector3(10,25,10)));}
+   const pipe=(x1,z1,x2,z2,y,r)=>{const L=Math.hypot(x2-x1,z2-z1),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,12),rust);m.position.set((x1+x2)/2,y,(z1+z2)/2);m.rotation.set(Math.PI/2,0,0);m.rotation.y=Math.atan2(x2-x1,z2-z1);world.add(m);};
+   pipe(30,-66,72,-66,6,.8);pipe(30,-62,72,-62,9,.5);pipe(-55,-30,-30,-30,7,.7);
+   boxes([[-172,13,-150,1.2,26,1.2],[-128,13,-150,1.2,26,1.2],[-150,26.5,-150,46,1.6,1.6],[-150,22,-150,3,4,2]],dmat(0xd6a22b,'rock','rock',.7),true);
+   const ct=[],cc=[],ccol=[0xb03a2e,0x2e6db0,0x2e8f4f,0xd68a1f,0x6b6f75,0x8a2f6b];
+   for(let n=0;n<400&&ct.length<46;n++){const x=R(-175,-45),z=R(-200,10);if(Math.abs(x+100)<10&&z<-60&&z>-120)continue;if(!clearOfCourse(x,z,7)||Math.hypot(x+75,z+30)<26||Math.hypot(x+150,z+150)<4)continue;
+    const st=1+Math.floor(Math.random()*3),ry=Math.random()<.5;for(let k=0;k<st;k++){ct.push(ry?[x,1.3+k*2.6,z,12,2.6,2.4]:[x,1.3+k*2.6,z,2.4,2.6,12]);cc.push(ccol[(n+k)%6]);}}
+   boxes(ct,windowMat(.7,.3,3),true,cc);
+   // rubble, weeds and small trees growing through the concrete, graffiti on the walls
+   const rb=[];for(let n=0;n<300&&rb.length<90;n++){const x=R(-60,90),z=R(-190,20);if(!clearOfCourse(x,z,4))continue;const r=R(.4,1.6);rb.push([x,r*.3,z,r,r*.6,r,R(0,6)]);}rocks(rb,0x8a857c);
+   const tr=[];for(let n=0;n<500&&tr.length<70;n++){const x=R(-200,160),z=R(-260,60);if(Math.abs(x)<36&&z<-14&&z>-146||!clearOfCourse(x,z,7))continue;tr.push([x,-.12,z,R(4,9)]);}forest(tr,'oak');
+   const words=['FPV','FUGA','SEND IT','RIP','DRONE','LOOP'],gc=['#ff3b7f','#23e6ff','#ffd23f','#7dff6b','#b36bff','#ff8a2a'];
+   for(let i=0;i<10;i++){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+    for(let k=0;k<4;k++){x.strokeStyle=gc[(i+k)%6];x.lineWidth=10+k*5;x.lineCap='round';x.beginPath();x.moveTo(R(0,512),R(0,256));for(let q=0;q<3;q++)x.bezierCurveTo(R(0,512),R(0,256),R(0,512),R(0,256),R(0,512),R(0,256));x.stroke();}
+    x.font='900 110px Impact,"Arial Black",sans-serif';x.lineWidth=10;x.strokeStyle='#111';x.fillStyle=gc[i%6];const w=words[i%6];x.strokeText(w,30,180);x.fillText(w,30,180);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(10,5),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2}));
+    const side=i%2?1:-1,z=-30-i*11;m.position.set(side*30.55,2.6,z);m.rotation.y=side*Math.PI/2;world.add(m);}}},
+ volca:{name:'Volcà i cràter de lava',sky:0xb9c3cc,fog:[350,3600],hemi:[0xe8e6e0,0x5a4a3a,1.9],sun:[0xffe8cc,2.5],glow:1.1,noGround:true,far:4200,ceil:2600,bound:2400,
+  build(){
+   const VX=0,VZ=-260,side=[[-900,-900,380,420],[1000,-300,300,300],[600,-1300,260,260]];
+   const fn=(x,z)=>{const r=Math.hypot(x-VX,z-VZ),a=Math.atan2(z-VZ,x-VX);
+    let h=60+fbm(x/700,z/700)*80+Math.pow(1-sstep(240,1500,r),1.6)*1050*(1+.08*Math.sin(a*5)+.05*Math.sin(a*11));
+    h-=420*(1-sstep(120,255,r));h+=(fbm(x/120,z/120)-.5)*40*(1-sstep(200,900,r))+(fbm(x/40,z/40)-.5)*6;
+    for(const [cx,cz,R0,H] of side){const rr=Math.hypot(x-cx,z-cz);h+=H*Math.pow(1-sstep(0,R0,rr),1.5)-120*(1-sstep(30,70,rr));}return h;};
+   const green=new THREE.Color(0x56703f),forestC=new THREE.Color(0x3c5632),scoria=new THREE.Color(0x6b4e3e),ash=new THREE.Color(0x3b3633),basalt=new THREE.Color(0x252322),burnt=new THREE.Color(0x5a2a1c);
+   buildTerrain(fn,-2400,-2600,4800,4400,13,(c,x,y,z,ny)=>{const r=Math.hypot(x-VX,z-VZ),a=Math.atan2(z-VZ,x-VX);
+    c.copy(green).lerp(forestC,fbm(x/220,z/220,3));c.lerp(scoria,sstep(260,560,y));c.lerp(ash,sstep(650,950,y));
+    const fl=Math.pow(1-Math.abs(2*fbm(a*3.2,r/260,3)-1),7)*(1-sstep(250,1300,r));c.lerp(basalt,fl*.9);if(r<240)c.lerp(burnt,.6);c.lerp(basalt,(1-sstep(.45,.75,ny))*.5);});
+   const fl=groundAt(VX,VZ),rim=(x,z,o)=>[x,groundAt(x,z)+o,z];
+   defCircuits([
+    {n:'Dins del cràter',loop:true,p:ell(10,VX,VZ,108,108,()=>0).map(([x,,z],i)=>[x,Math.max(groundAt(x,z)+25,fl+38+(i%3)*9),z])},
+    {n:'Descens del volcà',p:[rim(0,-30,14),[0,fl+55,-150],[0,fl+40,-260],[0,fl+60,-370],rim(0,-500,15),...ptsOf(10,k=>rim(Math.sin(k*.7)*40,-610-k*110,12))]},
+    {n:'Volta al volcà',loop:true,p:ell(16,VX,VZ,750,750,()=>0).map(([x,,z])=>rim(x,z,14))}]);
+   // lava lake that glows and lights the crater, rising smoke
+   const lt=TEX.rock.clone();lt.needsUpdate=true;lt.repeat.set(6,6);
+   const lavaMat=new THREE.MeshStandardMaterial({color:0x2a0a00,emissive:0xff4a10,emissiveIntensity:1.8,emissiveMap:lt,roughness:.6});
+   const lava=new THREE.Mesh(new THREE.CircleGeometry(130,48),lavaMat);lava.rotation.x=-Math.PI/2;lava.position.set(VX,fl+3,VZ);world.add(lava);
+   const pl=new THREE.PointLight(0xff5a1e,4,700,1.2);pl.position.set(VX,fl+40,VZ);world.add(pl);
+   const sm=[],N=26;for(let i=0;i<N;i++)sm.push([VX+R(-90,90),0,VZ+R(-90,90),R(25,55),R(18,35),R(25,55)]);
+   const smoke=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),new THREE.MeshStandardMaterial({color:0x8d8a86,transparent:true,opacity:.16,depthWrite:false,roughness:1}),N);world.add(smoke);
+   animFns.push(t=>{lavaMat.emissiveIntensity=1.6+.4*Math.sin(t*1.7);lt.offset.set(t*.004,t*.003);
+    sm.forEach((s,i)=>{const k=((t*.035+i/N)%1);dummy.position.set(s[0]+Math.sin(t*.2+i)*15*k+k*120,fl+120+k*800,s[2]-k*60);dummy.rotation.set(0,i,0);dummy.scale.set(s[3]*(1+k*2),s[4]*(1+k*2),s[5]*(1+k*2));dummy.updateMatrix();smoke.setMatrixAt(i,dummy.matrix);});smoke.instanceMatrix.needsUpdate=true;});
+   // forests on the lower slopes, scattered volcanic boulders
+   const tr=[],cr=[];for(let n=0;n<7000&&tr.length+cr.length<800;n++){const x=R(-2300,2300),z=R(-2500,1700),y=groundAt(x,z);if(y>460||groundNormal(x,z).y<.8||!clearOfCourse(x,z,12))continue;(n%3?tr:cr).push([x,y-.3,z,R(6,13)]);}
+   forest(tr,'pine');forest(cr,'oak');
+   const bo=[];for(let n=0;n<2000&&bo.length<200;n++){const a=R(0,6.28),r=R(260,1100),x=VX+Math.cos(a)*r,z=VZ+Math.sin(a)*r;if(!clearOfCourse(x,z,8))continue;const s=R(1.5,6);bo.push([x,groundAt(x,z)+s*.25,z,s,s*.7,s,R(0,6)]);}
+   rocks(bo,0x3d3836);}},
  nyc:{name:'Nova York (gratacels de 500 m)',sky:0xb7c9d9,fog:[150,1700],tex:'asphalt',ground:0x2b2e33,grid:null,hemi:[0xe6eef7,0x3a3f45,1.9],sun:[0xfff1dc,2.6],glow:1,far:2600,ceil:900,bound:2200,
   build(){
    // Manhattan-style grid: avenues every 90 m (x = 90k, 24 m road), streets every 45 m (z = -47.5-45m, 16 m road), 5 m sidewalks
@@ -582,7 +658,7 @@ let mapKey='prat', ground=null;
 function loadMap(key){
  mapKey=key;const M=MAPS[key];
  world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!shared.has(o.material))o.material.dispose();});
- world.clear();gates=[];colliders=[];cones=[];course=[];terrain=null;
+ world.clear();gates=[];colliders=[];cones=[];course=[];animFns=[];terrain=null;
  camera.far=M.far||1600;camera.updateProjectionMatrix();qFail=-1;qT=0;qGood=0;
  scene.background=new THREE.Color(M.sky);setSky(M);scene.fog.color.set(M.sky);scene.fog.near=M.fog[0];scene.fog.far=M.fog[1];
  hemi.color.set(M.hemi[0]);hemi.groundColor.set(M.hemi[1]);hemi.intensity=M.hemi[2];sun.color.set(M.sun[0]);sun.intensity=M.sun[1];
@@ -596,12 +672,14 @@ function loadMap(key){
 
 /* ---------- DRONES ---------- */
 const DRONES={
- freestyle:{name:'Freestyle 5" 6S',info:'Potent (relació empenta/pes ~7:1), punta ~200 km/h a fons. Resposta àgil. Bateria 6S, ~4 min.',cells:6,mins:4,thrust:70,cd:.02,lin:.05,vmax:62,angle:60,resp:22,scale:1,body:0x151c25,accent:0x25c9ed},
- racer:{name:'Racer 5" 6S (curses)',cells:6,mins:3,info:'Bèstia de curses (~10:1), punta ~250 km/h. Molt sensible: per a experts.',thrust:98,cd:.0175,lin:.04,vmax:72,angle:65,resp:30,scale:.85,body:0x2a0c0c,accent:0xff3b3b},
- whoop:{name:'Cinewhoop 3" 4S (suau)',cells:4,mins:5,info:'Lent i estable, frena sol per la resistència de l\'aire. Ideal per aprendre.',thrust:30,cd:.07,lin:.9,vmax:24,angle:30,resp:10,scale:.7,body:0x222222,accent:0xffc23b,ducts:true},
- lr7:{name:'Long Range 7" 6S',info:'Més gran i estable (~6:1), punta ~170 km/h, molta inèrcia i vol suau. Bateria 6S, ~10 min.',cells:6,mins:10,thrust:59,cd:.022,lin:.05,vmax:56,angle:55,resp:12,rateMul:.85,scale:1.3,body:0x1d232b,accent:0xff8a2a},
- x10:{name:'X-Class 10" 8S',info:'Bèstia de 10" a 8S (~4,5:1), punta ~165 km/h. Pesat: costa frenar i girar, però agafa molta velocitat. ~8 min.',cells:8,mins:8,thrust:44,cd:.017,lin:.08,vmax:54,angle:50,resp:6,rateMul:.7,scale:1.9,body:0x23272d,accent:0xb36bff},
- heavy:{name:'Cinelifter X8 6S (pesat)',cells:6,mins:7,info:'Pesat (~2,5:1), amb molta inèrcia: gira i respon a poc a poc.',thrust:25,cd:.03,lin:.15,vmax:36,angle:25,resp:3.5,scale:1.45,body:0x30363c,accent:0x9aff6b,x8:true},
+ freestyle:{snd:1,name:'Freestyle 5" 6S',info:'Potent (relació empenta/pes ~7:1), punta ~200 km/h a fons. Resposta àgil. Bateria 6S, ~4 min.',cells:6,mins:4,thrust:70,cd:.02,lin:.05,vmax:62,angle:60,resp:22,scale:1,body:0x151c25,accent:0x25c9ed},
+ racer:{snd:1.15,crashV:10,name:'Racer 5" 6S (curses)',cells:6,mins:3,info:'Bèstia de curses (~10:1), punta ~250 km/h. Molt sensible: per a experts.',thrust:98,cd:.0175,lin:.04,vmax:72,angle:65,resp:30,scale:.85,body:0x2a0c0c,accent:0xff3b3b},
+ whoop:{snd:1.7,crashV:12,name:'Cinewhoop 3" 4S (suau)',cells:4,mins:5,info:'Lent i estable, frena sol per la resistència de l\'aire. Ideal per aprendre.',thrust:30,cd:.07,lin:.9,vmax:24,angle:30,resp:10,scale:.7,body:0x222222,accent:0xffc23b,ducts:true},
+ tiny:{snd:2.4,crashV:14,wash:.6,name:'Tinywhoop 65 mm 1S',info:'Diminut i lleuger, amb protectors: ideal per volar dins la fàbrica. Lent (~3:1) i gairebé indestructible.',cells:1,mins:3,thrust:30,cd:.09,lin:1.4,vmax:14,angle:30,resp:14,rateMul:.95,scale:.32,body:0x111111,accent:0x4dd2ff,ducts:true},
+ tooth:{snd:1.45,crashV:11,name:'Toothpick 3" 4S',info:'Ultralleuger i molt àgil (~8:1), punta ~130 km/h. Freestyle de butxaca.',cells:4,mins:4,thrust:78,cd:.04,lin:.12,vmax:40,angle:55,resp:32,rateMul:1,scale:.6,body:0x202020,accent:0x7dff6b},
+ lr7:{snd:.8,crashV:8,name:'Long Range 7" 6S',info:'Més gran i estable (~6:1), punta ~170 km/h, molta inèrcia i vol suau. Bateria 6S, ~10 min.',cells:6,mins:10,thrust:59,cd:.022,lin:.05,vmax:56,angle:55,resp:12,rateMul:.85,scale:1.3,body:0x1d232b,accent:0xff8a2a},
+ x10:{snd:.55,crashV:7,name:'X-Class 10" 8S',info:'Bèstia de 10" a 8S (~4,5:1), punta ~165 km/h. Pesat: costa frenar i girar, però agafa molta velocitat. ~8 min.',cells:8,mins:8,thrust:44,cd:.017,lin:.08,vmax:54,angle:50,resp:6,rateMul:.7,scale:1.9,body:0x23272d,accent:0xb36bff},
+ heavy:{snd:.6,crashV:7,name:'Cinelifter X8 6S (pesat)',cells:6,mins:7,info:'Pesat (~2,5:1), amb molta inèrcia: gira i respon a poc a poc.',thrust:25,cd:.03,lin:.15,vmax:36,angle:25,resp:3.5,scale:1.45,body:0x30363c,accent:0x9aff6b,x8:true},
 };
 let droneKey='freestyle',D=DRONES.freestyle;
 const drone=new THREE.Group();scene.add(drone);const model=new THREE.Group();drone.add(model);
@@ -635,7 +713,7 @@ function drawVrHud(alt,spd,gas){const c=hud.ctx;c.clearRect(0,0,640,110);c.fillS
  c.fillStyle='#a8bed0';c.font='20px system-ui,Arial';c.fillText(`CAM ${camTilt}° · clic stick: menú`,330,88);hud.t.needsUpdate=true;}
 
 /* ---------- STATE ---------- */
-let qMode='auto', qLevel=2, qFail=-1, qT=0, qGood=0, qAvg=1/72, viewMode='dji', viewReady=false, flightT=0, battV=16.8, osdTimer=0, gravMul=1, gasMode='hover', mode='angle', camTilt=15, velocity=new THREE.Vector3(), throttle=.4, heading=0, aPitch=0, aRoll=0, angVel=new THREE.Vector3(), score=0, started=false, menuOpen=false, menuSel=0, hudTimer=0;
+let soundOn=true, crashMode='real', crashUntil=-1, qMode='auto', qLevel=2, qFail=-1, qT=0, qGood=0, qAvg=1/72, viewMode='dji', viewReady=false, flightT=0, battV=16.8, osdTimer=0, gravMul=1, gasMode='hover', mode='angle', camTilt=15, velocity=new THREE.Vector3(), throttle=.4, heading=0, aPitch=0, aRoll=0, angVel=new THREE.Vector3(), score=0, started=false, menuOpen=false, menuSel=0, hudTimer=0;
 const RATE_PRESETS={
  principiant:{name:'Principiant',rp:{rc:.8,sr:.45,ex:.2},y:{rc:.8,sr:.35,ex:.1}},
  freestyle:{name:'Freestyle',rp:{rc:1,sr:.7,ex:0},y:{rc:1,sr:.6,ex:0}},
@@ -647,7 +725,7 @@ let ratePreset='freestyle', RT=JSON.parse(JSON.stringify({rp:RATE_PRESETS.freest
 function bfRate(x,r){return bfRaw(x,r)*((typeof D!=='undefined'&&D.rateMul)||1);}
 function bfRaw(x,r){const ax=Math.abs(x);const f=x*ax*ax*ax*r.ex+x*(1-r.ex);let d=200*r.rc*f;d*=1/(1-Math.min(.98,Math.abs(f)*r.sr));return d*Math.PI/180;}
 const maxDeg=r=>Math.round(200*r.rc/(1-Math.min(.98,r.sr)));
-const save=()=>{try{localStorage.setItem('fpvSim',JSON.stringify({mapKey,droneKey,mode,camTilt,ratePreset,RT,gravMul,gasMode,viewMode,qMode,qLevel,gateSize,showLine,circuitIdx,v:3}));}catch(e){}};
+const save=()=>{try{localStorage.setItem('fpvSim',JSON.stringify({mapKey,droneKey,mode,camTilt,ratePreset,RT,gravMul,gasMode,viewMode,qMode,qLevel,gateSize,showLine,circuitIdx,soundOn,crashMode,v:3}));}catch(e){}};
 /* ---------- RACE: gates in order, lap timer, splits, best lap saved as a ghost ---------- */
 let raceT=0,raceNext=0,lapStart=-1,lapN=0,lastLap=null,bestRec=null,rec=[],recAcc=0,splits=[],ghostOn=false,ghostT0=0,pendingReset=-1,flashMsg='',flashCol='#fff',flashUntil=0;
 const fmtLap=t=>t==null?'--:--.--':String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0');
@@ -684,7 +762,27 @@ function updGhost(){if(!ghostOn||!bestRec||!bestRec.data){ghost.visible=false;re
  const d=bestRec.data,n=d.length/7,f=(raceT-ghostT0)*20;if(f>=n-1||f<0){ghost.visible=false;ghostOn=false;return;}
  const i=Math.floor(f),a=f-i,k=i*7,k2=k+7;ghost.position.set(d[k]+(d[k2]-d[k])*a,d[k+1]+(d[k2+1]-d[k+1])*a,d[k+2]+(d[k2+2]-d[k+2])*a);
  gq1.set(d[k+3],d[k+4],d[k+5],d[k+6]);gq2.set(d[k2+3],d[k2+4],d[k2+5],d[k2+6]);ghost.quaternion.slerpQuaternions(gq1,gq2,a);ghost.visible=true;}
-function reset(){drone.position.set(0,groundAt(0,5)+2.12,5);drone.quaternion.identity();velocity.set(0,0,0);angVel.set(0,0,0);heading=aPitch=aRoll=0;flightT=0;battV=D.cells*4.2;throttle=gasMode==='real'?0:Math.min(.95,9.81*gravMul/D.thrust);score=0;
+/* ---------- SOUND: motors (pitch follows throttle, per drone), wind by speed, crash thump ---------- */
+let AC=null,aMaster,aFilt,aMotor,aWind,aOsc=[];
+function initAudio(){if(AC){try{AC.resume();}catch(e){}return;}try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;return;}
+ aMaster=AC.createGain();aMaster.gain.value=0;aMaster.connect(AC.destination);
+ aFilt=AC.createBiquadFilter();aFilt.type='lowpass';aFilt.frequency.value=1500;aFilt.connect(aMaster);
+ aMotor=AC.createGain();aMotor.gain.value=0;aMotor.connect(aFilt);
+ for(const [type,mul,det,g] of [['sawtooth',1,0,.3],['sawtooth',1.012,9,.3],['triangle',2,0,.18],['square',.5,0,.08]]){const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.detune.value=det;gg.gain.value=g;o.connect(gg);gg.connect(aMotor);o.start();aOsc.push([o,mul]);}
+ const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AC.__noise=buf;
+ const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;
+ aWind=AC.createGain();aWind.gain.value=0;src.connect(bp);bp.connect(aWind);aWind.connect(aMaster);src.start();}
+function updAudio(){if(!AC)return;const t=AC.currentTime,on=started&&crashUntil<0&&!menuOpen,f=(55+throttle*240)*(D.snd||1);
+ for(const [o,mul] of aOsc)o.frequency.setTargetAtTime(Math.max(20,f*mul),t,.04);
+ aMotor.gain.setTargetAtTime(on?.05+throttle*.22:0,t,.06);aFilt.frequency.setTargetAtTime(700+throttle*3000,t,.06);
+ const sp=velocity.length();aWind.gain.setTargetAtTime(on?Math.min(.45,sp*sp/3000):0,t,.15);aMaster.gain.setTargetAtTime(soundOn?.55:0,t,.05);}
+function playCrash(){if(!AC||!soundOn)return;const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=AC.__noise;f.type='lowpass';f.frequency.value=900;
+ g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);s.connect(f);f.connect(g);g.connect(aMaster);s.start();s.stop(t+.7);}
+// crashes: hitting something harder than the drone can take stops it, cuts the video and sends you back to the start
+function impact(v){if(crashMode!=='real'||crashUntil>0||!started)return;if(v>(D.crashV||9)){crashUntil=raceT+1.7;throttle=0;velocity.multiplyScalar(.15);angVel.set((Math.random()-.5)*14,(Math.random()-.5)*8,(Math.random()-.5)*14);flash('XOCAT!','#ff4d4d',1.6);playCrash();}}
+function setSound(on){soundOn=!!on;$('#selSnd').value=soundOn?'1':'0';save();}
+function setCrash(m){crashMode=m==='arcade'?'arcade':'real';$('#selCrash').value=crashMode;save();}
+function reset(){crashUntil=-1;drone.position.set(0,groundAt(0,5)+2.12,5);drone.quaternion.identity();velocity.set(0,0,0);angVel.set(0,0,0);heading=aPitch=aRoll=0;flightT=0;battV=D.cells*4.2;throttle=gasMode==='real'?0:Math.min(.95,9.81*gravMul/D.thrust);score=0;
  resetRace();}
 const eul=new THREE.Euler(0,0,0,'YXZ');
 function setMode(m){
@@ -707,7 +805,7 @@ for(const k in MAPS)$('#selMap').add(new Option(MAPS[k].name,k));
 for(const k in DRONES)$('#selDrone').add(new Option(DRONES[k].name,k));
 $('#selMap').onchange=e=>setMap(e.target.value);$('#selCirc').onchange=e=>setCircuit(+e.target.value);$('#clrBest').onclick=()=>clearBest();$('#selDrone').onchange=e=>setDrone(e.target.value);
 $('#selMode').onchange=e=>setMode(e.target.value);
-$('#selView').onchange=e=>setView(e.target.value);$('#selQ').onchange=e=>setQ(e.target.value);$('#selGate').onchange=e=>setGate(+e.target.value);$('#selLine').onchange=e=>setLine(e.target.value==='1');
+$('#selView').onchange=e=>setView(e.target.value);$('#selQ').onchange=e=>setQ(e.target.value);$('#selGate').onchange=e=>setGate(+e.target.value);$('#selSnd').onchange=e=>setSound(e.target.value==='1');$('#selCrash').onchange=e=>setCrash(e.target.value);$('#selLine').onchange=e=>setLine(e.target.value==='1');
 $('#selGrav').oninput=e=>setGrav(e.target.value);$('#selGas').onchange=e=>setGas(e.target.value);
 for(const k in RATE_PRESETS)$('#selPreset').add(new Option(RATE_PRESETS[k].name,k));$('#selPreset').add(new Option('Personalitzat','custom'));
 $('#selPreset').onchange=e=>{if(e.target.value!=='custom')setPreset(e.target.value);};
@@ -720,7 +818,7 @@ buildDrone(DRONES[saved.droneKey]?saved.droneKey:'freestyle');$('#selDrone').val
 loadStage('Construint el mapa…',72);await nextFrame();
 circuitIdx=saved.circuitIdx|0;loadMap(MAPS[saved.mapKey]?saved.mapKey:'prat');$('#selMap').value=mapKey;
 setMode(saved.mode==='acro'?'acro':'angle');setTilt(saved.camTilt??15);
-const fresh=saved.v!==3;setGrav(fresh?1:(saved.gravMul??1));setGas(fresh||saved.gasMode==='real'?'real':'hover');setView(fresh?'dji':saved.viewMode);setQ(saved.qMode==='fixed'?String(saved.qLevel):'auto');setLine(saved.showLine!==false);$('#selGate').value=gateSize;
+const fresh=saved.v!==3;setGrav(fresh?1:(saved.gravMul??1));setGas(fresh||saved.gasMode==='real'?'real':'hover');setView(fresh?'dji':saved.viewMode);setQ(saved.qMode==='fixed'?String(saved.qLevel):'auto');setLine(saved.showLine!==false);setSound(saved.soundOn!==false);setCrash(saved.crashMode||'real');$('#selGate').value=gateSize;
 if(saved.RT&&saved.RT.rp&&saved.RT.y){RT=saved.RT;ratePreset=saved.ratePreset||'custom';syncRates();}else setPreset('freestyle');
 loadStage('Llest!',100);window.__loadReady();
 
@@ -744,6 +842,8 @@ const menuItems=[
  {t:()=>'Esborrar rècord ('+(bestRec?fmtLap(bestRec.t):'cap')+')',ok:()=>clearBest()},
  {t:()=>'Dron:  ◀ '+D.name+' ▶',lr:d=>setDrone(cycle(DRONES,droneKey,d))},
  {t:()=>'Aros:  ◀ '+GATE_SIZES[gateSize].n+' ('+String(GATE_SIZES[gateSize].r).replace('.',',')+' m) ▶',lr:d=>setGate((gateSize+d+4)%4)},
+ {t:()=>'So:  ◀ '+(soundOn?'Sí':'No')+' ▶',lr:()=>setSound(!soundOn)},
+ {t:()=>'Xocs:  ◀ '+(crashMode==='real'?'Realistes':'Arcade')+' ▶',lr:()=>setCrash(crashMode==='real'?'arcade':'real')},
  {t:()=>'Línia entre aros:  ◀ '+(showLine?'Sí':'No')+' ▶',lr:()=>setLine(!showLine)},
  {t:()=>'Mode:  ◀ '+(mode==='acro'?'Acro':'Angle')+' ▶',lr:()=>setMode(mode==='acro'?'angle':'acro')},
  {t:()=>'Càmera:  ◀ '+camTilt+'° ▶',lr:d=>setTilt(camTilt+d*5)},
@@ -840,20 +940,22 @@ function collide(){
  const p=drone.position,m=.35*D.scale;
  for(const b of (colGrid&&colGrid.get(Math.floor(p.x/40)*100003+Math.floor(p.z/40)))||NOCOL){tmpB.copy(b).expandByScalar(m);if(!tmpB.containsPoint(p))continue;
   const pen=[[p.x-tmpB.min.x,'x',-1],[tmpB.max.x-p.x,'x',1],[p.y-tmpB.min.y,'y',-1],[tmpB.max.y-p.y,'y',1],[p.z-tmpB.min.z,'z',-1],[tmpB.max.z-p.z,'z',1]].sort((a,b)=>a[0]-b[0])[0];
-  p[pen[1]]+=pen[0]*pen[2];velocity[pen[1]]*=-.25;velocity.multiplyScalar(.6);}
+  p[pen[1]]+=pen[0]*pen[2];impact(-velocity[pen[1]]*pen[2]);velocity[pen[1]]*=-.25;velocity.multiplyScalar(.6);}
  for(const c of cones){if(p.y>c.h)continue;const rr=c.r*(1-(p.y+.2)/c.h)+m,dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz);
-  if(d<rr&&d>.001){const nx=dx/d,nz=dz/d;p.x=c.x+nx*rr;p.z=c.z+nz*rr;const vn=velocity.x*nx+velocity.z*nz;if(vn<0){velocity.x-=1.25*vn*nx;velocity.z-=1.25*vn*nz;}velocity.multiplyScalar(.7);}}
+  if(d<rr&&d>.001){const nx=dx/d,nz=dz/d;p.x=c.x+nx*rr;p.z=c.z+nz*rr;const vn=velocity.x*nx+velocity.z*nz;impact(-vn);if(vn<0){velocity.x-=1.25*vn*nx;velocity.z-=1.25*vn*nz;}velocity.multiplyScalar(.7);}}
 }
 function update(dtAll){
- const inp=readInput();if(!inp)return;
+ const inp0=readInput();if(!inp0)return;
  for(let left=dtAll;left>1e-6;left-=1/90){const dt=Math.min(left,1/90);
+ if(crashUntil>0&&raceT>crashUntil){reset();break;}
+ const inp=crashUntil>0?{gas:-1,yaw:0,pitch:0,roll:0}:inp0;
  const G=9.81*gravMul,hover=Math.min(.95,G/D.thrust);
  // hover: stick centred holds altitude · real: centred = 0 % thrust, so it falls unless you give throttle
- const target=gasMode==='real'?Math.pow(Math.max(0,inp.gas),1.8):inp.gas>=0?hover+Math.pow(inp.gas,1.6)*(1-hover):hover*(1+inp.gas);
+ const target=crashUntil>0?0:gasMode==='real'?Math.pow(Math.max(0,inp.gas),1.8):inp.gas>=0?hover+Math.pow(inp.gas,1.6)*(1-hover):hover*(1+inp.gas);
  throttle+=(target-throttle)*Math.min(1,dt*Math.min(12,D.resp*.8));
  const k=1-Math.exp(-D.resp*dt);
  if(mode==='acro'){
-  tgt.set(-bfRate(inp.pitch,RT.rp),-bfRate(inp.yaw,RT.y),-bfRate(inp.roll,RT.rp));angVel.lerp(tgt,k);   // rotational inertia per drone
+  if(crashUntil<0){tgt.set(-bfRate(inp.pitch,RT.rp),-bfRate(inp.yaw,RT.y),-bfRate(inp.roll,RT.rp));angVel.lerp(tgt,k);}   // rotational inertia per drone
   dEul.set(angVel.x*dt,angVel.y*dt,angVel.z*dt,'YXZ');dq.setFromEuler(dEul);drone.quaternion.multiply(dq).normalize();
  }else{
   const A=THREE.MathUtils.degToRad(D.angle),kl=1-Math.exp(-D.resp*.4*dt);
@@ -861,6 +963,8 @@ function update(dtAll){
   aPitch+=(-inp.pitch*A-aPitch)*kl;aRoll+=(-inp.roll*A-aRoll)*kl;
   eul.set(aPitch,heading,aRoll,'YXZ');drone.quaternion.setFromEuler(eul);
  }
+ {const hs=Math.hypot(velocity.x,velocity.z),pw=Math.max(0,Math.min(1,(-velocity.y-3)/9))*Math.min(1,throttle*1.8)*(1-Math.min(1,hs/9))*(D.wash||1);
+  if(pw>0&&crashUntil<0){if(mode==='acro'){angVel.x+=(Math.random()-.5)*pw*40*dt;angVel.z+=(Math.random()-.5)*pw*40*dt;}else{aPitch+=(Math.random()-.5)*pw*12*dt;aRoll+=(Math.random()-.5)*pw*12*dt;}}}
  up.set(0,1,0).applyQuaternion(drone.quaternion);
  velocity.addScaledVector(up,throttle*D.thrust*dt);velocity.y-=G*dt;
  // quadratic air drag: strong sideways (limits top speed), much weaker vertically so it falls like a real quad (~140 km/h free fall on a 5")
@@ -871,15 +975,15 @@ function update(dtAll){
  const M=MAPS[mapKey],p=drone.position,floor=(terrain?groundAt(p.x,p.z)+.12:0)+.35*D.scale;
  if(p.y<floor){
   if(terrain){const n=groundNormal(p.x,p.z);p.addScaledVector(n,(floor-p.y)*n.y);const f2=groundAt(p.x,p.z)+.47*D.scale;if(p.y<f2)p.y=f2;
-   const vn=velocity.dot(n);if(vn<0)velocity.addScaledVector(n,-1.25*vn);velocity.multiplyScalar(.85);}
-  else{p.y=floor;velocity.y=Math.max(0,velocity.y)*.25;velocity.x*=.9;velocity.z*=.9;}}
+   const vn=velocity.dot(n);impact(-vn);if(vn<0)velocity.addScaledVector(n,-1.25*vn);velocity.multiplyScalar(.85);}
+  else{impact(-velocity.y);p.y=floor;velocity.y=Math.max(0,velocity.y)*.25;velocity.x*=.9;velocity.z*=.9;}}
  const ceil=M.ceil||120;if(p.y>ceil){p.y=ceil;velocity.y=Math.min(0,velocity.y);}
  if(Math.hypot(p.x,p.z)>(M.bound||1100))reset();
  collide();
  model.children.forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*(20+throttle*40)*o.userData.spin;});
  raceStep(dt);
  }
- updGhost();if(lapStart>=0)updRaceDom();
+ updGhost();updAudio();if(lapStart>=0)updRaceDom();
  flightT+=dtAll;battV=Math.max(D.cells*3.3,battV-dtAll*D.cells*.9/(D.mins*60)*(.4+throttle*1.5));
  const alt=drone.position.y.toFixed(1),spd=(velocity.length()*3.6).toFixed(0),gas=Math.round(throttle*100);
  $('#alt').textContent=alt;$('#spd').textContent=spd;$('#gas').textContent=gas;
@@ -972,7 +1076,7 @@ function drawOSD(alt,gas){
  c.textAlign='center';c.fillStyle='#fff';F(800,40);c.fillText(fmtLap(curLap()),W/2,112);F(600,22);c.globalAlpha=.9;c.fillText('MILLOR '+(bestRec?fmtLap(bestRec.t):'--:--.--')+(ghostOn?'   ·   FANTASMA':''),W/2,148);c.globalAlpha=1;
  if(raceT<flashUntil){F(900,46);c.fillStyle=flashCol;c.fillText(flashMsg,W/2,250);c.fillStyle='#fff';}
  if(sig<.25){c.textAlign='center';c.fillStyle='#ffcc00';F(700,30);c.fillText('Senyal feble',W/2,320);}
- osdTex.needsUpdate=true;scrMat.uniforms.uNoise.value=sig<.3?(.3-sig)/.3:0;
+ osdTex.needsUpdate=true;scrMat.uniforms.uNoise.value=crashUntil>0?.95:sig<.3?(.3-sig)/.3:0;
 }
 const clock=new THREE.Clock();
 /* ---------- VR INTRO: logo + 5 s countdown in the headset ---------- */
@@ -988,7 +1092,7 @@ function drawIntro(){const el=performance.now()-introT0,left=Math.max(0,Math.cei
  c.clearRect(0,0,512,170);c.textAlign='center';c.fillStyle='#fff';c.font='900 96px Inter,system-ui,Arial';c.fillText(left>0?left:'GO!',256,98);
  c.fillStyle='rgba(255,255,255,.18)';c.fillRect(56,128,400,10);const g=c.createLinearGradient(56,0,456,0);g.addColorStop(0,'#ff8a2a');g.addColorStop(1,'#5ec9ff');c.fillStyle=g;c.fillRect(56,128,400*Math.min(1,el/5000),10);
  cdTex.needsUpdate=true;}
-renderer.setAnimationLoop((t,frame)=>{const raw=clock.getDelta(),dt=Math.min(raw,.1);qAuto(raw);sky.position.copy(drone.position);
+renderer.setAnimationLoop((t,frame)=>{const raw=clock.getDelta(),dt=Math.min(raw,.1);for(const f of animFns)f(t/1000);qAuto(raw);sky.position.copy(drone.position);
  if(introActive){if(!renderer.xr.isPresenting)introActive=false;
   else if(performance.now()-introT0>5400){introActive=false;reset();clock.getDelta();started=true;}
   else{drawIntro();renderer.render(introScene,introCam);return;}}
@@ -1003,8 +1107,8 @@ renderer.setAnimationLoop((t,frame)=>{const raw=clock.getDelta(),dt=Math.min(raw
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(viewMode==='dji'&&!renderer.xr.isPresenting)fitDesktop();});
 viewReady=true;applyView();applyQuality();
-window.__fpv={view(x,y,z,rx,ry,rz){drone.position.set(x,y,z);drone.rotation.set(rx,ry,rz,'YXZ');velocity.set(0,0,0);},tp(x,y,z){drone.position.set(x,y,z);velocity.set(0,0,0);},gates(){return gates.map(g=>g.group.position.toArray())},get race(){return{raceNext,lapStart,lastLap,best:bestRec&&bestRec.t,ghost:ghost.visible,n:gates.length,circs:CIRCS.map(c=>c.n)}},get y(){return drone.position.y},get vy(){return velocity.y},get thr(){return throttle}};
-$('#desktop').onclick=()=>{started=false;reset();window.__intro(()=>{start.style.display='none';reset();clock.getDelta();started=true;});};
+window.__fpv={view(x,y,z,rx,ry,rz){drone.position.set(x,y,z);drone.rotation.set(rx,ry,rz,'YXZ');velocity.set(0,0,0);},tp(x,y,z){drone.position.set(x,y,z);velocity.set(0,0,0);},gates(){return gates.map(g=>g.group.position.toArray())},get race(){return{raceNext,lapStart,lastLap,best:bestRec&&bestRec.t,ghost:ghost.visible,n:gates.length,circs:CIRCS.map(c=>c.n)}},get y(){return drone.position.y},get pos(){return drone.position.toArray().map(v=>Math.round(v*10)/10)},get vy(){return velocity.y},get thr(){return throttle}};
+$('#desktop').onclick=()=>{initAudio();started=false;reset();window.__intro(()=>{start.style.display='none';reset();clock.getDelta();started=true;});};
 
 function setShadows(on){renderer.shadowMap.enabled=on;sun.castShadow=on;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
 (async()=>{
@@ -1013,7 +1117,7 @@ function setShadows(on){renderer.shadowMap.enabled=on;sun.castShadow=on;scene.tr
  try{if(!(await navigator.xr.isSessionSupported('immersive-vr')))notice.textContent='No s’ha detectat VR immersiva en aquest navegador (normal en un PC o mòbil).';}
  catch(e){notice.textContent='WebXR bloquejat en aquesta finestra ('+e.message+'). Obre la pàgina directament al navegador de les Pico 4.';}
 })();
-$('#vr').onclick=async()=>{
+$('#vr').onclick=async()=>{initAudio();
  try{
   if(!navigator.xr){notice.textContent='Aquest navegador no ofereix WebXR.';return;}
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
