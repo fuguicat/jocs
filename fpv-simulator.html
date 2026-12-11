@@ -10,6 +10,7 @@
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3}
 #bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;max-width:80vw;background:#071421bb;border:1px solid #6da6c455;border-radius:12px;padding:8px 16px;backdrop-filter:blur(8px);font-size:13px;white-space:nowrap}
 #bar b{color:#8ce5ff}#bar .m{font-weight:900;letter-spacing:.06em;color:#ffd58b}
+body.dji #bar,body.dji #cross,body.dji #help{display:none}body.dji #menuBtn{top:80px}
 #touch{display:none}body.touch #touch{display:block}body.touch #help{display:none}
 .joy{position:absolute;bottom:22px;width:150px;height:150px;border-radius:50%;background:#07142199;border:2px solid #7de4ff66;pointer-events:auto;touch-action:none}
 #joyL{left:22px}#joyR{right:22px}
@@ -80,7 +81,10 @@ details{margin-top:12px;border:1px solid #52758b66;border-radius:12px;padding:10
   <div class="opts">
    <label>Mapa<select id="selMap"></select></label>
    <label>Dron<select id="selDrone"></select></label>
+   <label>Vista<select id="selView"><option value="dji">Ulleres DJI Goggles 3 + O4 (OSD)</option><option value="immersive">Immersiva 3D</option></select></label>
    <label>Mode de vol<select id="selMode"><option value="angle">Angle (autoanivellat, màx. d'angle)</option><option value="acro">Acro (control total)</option></select></label>
+   <label>Gravetat: <b id="gravVal">1.0×</b><input id="selGrav" type="range" min="0.5" max="2.5" step="0.1" value="1"></label>
+   <label>Gas<select id="selGas"><option value="hover">Centre = flotar (fàcil)</option><option value="real">Centre = 0 % (real: cau si no dones gas)</option></select></label>
    <label>Inclinació de la càmera: <b id="tiltVal">15°</b><input id="selTilt" type="range" min="0" max="60" step="5" value="15"></label>
   </div>
   <div id="droneInfo"></div>
@@ -307,8 +311,8 @@ const MAPS={
    const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));wg.setIndex(ix);wg.computeVertexNormals();
    world.add(new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0xe3f6ff,emissive:0x9fd8ff,emissiveIntensity:.35,transparent:true,opacity:.85,side:THREE.DoubleSide})));
    // clouds to dive through
-   const cl=[];for(let k=0;k<40;k++)cl.push([R(-1800,1800),R(650,1350),R(-2200,-300),R(60,140),R(14,30),R(40,90),R(0,6)]);
-   const cm=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.72,depthWrite:false,roughness:1});instanced(new THREE.SphereGeometry(1,12,8),cm,cl);}},
+   const cl=[];for(let k=0;k<40;k++){const x=R(-1800,1800),y=R(650,1350),z=R(-2200,-300);for(let j=0;j<6;j++)cl.push([x+R(-90,90),y+R(-12,18),z+R(-60,60),R(45,95),R(22,40),R(40,80),R(0,6)]);}
+   const cm=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false,roughness:1,emissive:0xffffff,emissiveIntensity:.25});instanced(new THREE.IcosahedronGeometry(1,2),cm,cl);}},
  nyc:{name:'Nova York (gratacels de 500 m)',sky:0xb7c9d9,fog:[150,1700],ground:0x2f3338,grid:null,hemi:[0xe6eef7,0x3a3f45,1.9],sun:[0xfff1dc,2.6],glow:1,far:2600,ceil:900,bound:2200,
   build(){
    const list=[[0,8,-60],[0,14,-170],[0,22,-280],[0,16,-407.5],[70,15,-407.5],[180,20,-407.5],[180,30,-480],[180,80,-560],[180,160,-650],
@@ -379,8 +383,8 @@ function loadMap(key){
 
 /* ---------- DRONES ---------- */
 const DRONES={
- freestyle:{name:'Freestyle 5"',info:'Potent (relació empenta/pes ~7:1), punta ~145 km/h. Resposta àgil.',thrust:70,cd:.042,lin:.05,vmax:52,angle:45,resp:22,scale:1,body:0x151c25,accent:0x25c9ed},
- racer:{name:'Racer 5" (curses)',info:'Bèstia de curses (~10:1), punta ~190 km/h. Molt sensible: per a experts.',thrust:98,cd:.033,lin:.04,vmax:62,angle:55,resp:30,scale:.85,body:0x2a0c0c,accent:0xff3b3b},
+ freestyle:{name:'Freestyle 5"',info:'Potent (relació empenta/pes ~7:1), punta ~200 km/h a fons. Resposta àgil.',thrust:70,cd:.02,lin:.05,vmax:62,angle:60,resp:22,scale:1,body:0x151c25,accent:0x25c9ed},
+ racer:{name:'Racer 5" (curses)',info:'Bèstia de curses (~10:1), punta ~250 km/h. Molt sensible: per a experts.',thrust:98,cd:.0175,lin:.04,vmax:72,angle:65,resp:30,scale:.85,body:0x2a0c0c,accent:0xff3b3b},
  whoop:{name:'Cinewhoop 3" (suau)',info:'Lent i estable, frena sol per la resistència de l\'aire. Ideal per aprendre.',thrust:30,cd:.07,lin:.9,vmax:24,angle:30,resp:10,scale:.7,body:0x222222,accent:0xffc23b,ducts:true},
  heavy:{name:'Cinelifter X8 (pesat)',info:'Pesat (~2,5:1), amb molta inèrcia: gira i respon a poc a poc.',thrust:25,cd:.03,lin:.15,vmax:36,angle:25,resp:3.5,scale:1.45,body:0x30363c,accent:0x9aff6b,x8:true},
 };
@@ -400,7 +404,7 @@ function buildDrone(key){
   if(D.x8)add(new THREE.BoxGeometry(.55,.018,.075),D.accent,x,-.075,z).userData.spin=-1;
   if(D.ducts){const d=add(new THREE.TorusGeometry(.31,.035,6,24),D.accent,x,.06,z);d.rotation.x=Math.PI/2;}
  }
- model.scale.setScalar(D.scale);camOffset.set(0,.1,-.4).multiplyScalar(D.scale);
+ model.scale.setScalar(D.scale);camOffset.set(0,.12,-.56).multiplyScalar(D.scale);
  $('#droneInfo').textContent=D.info;reset();
 }
 
@@ -416,7 +420,7 @@ function drawVrHud(alt,spd,gas){const c=hud.ctx;c.clearRect(0,0,640,110);c.fillS
  c.fillStyle='#a8bed0';c.font='20px system-ui,Arial';c.fillText(`CAM ${camTilt}° · clic stick: menú`,330,88);hud.t.needsUpdate=true;}
 
 /* ---------- STATE ---------- */
-let mode='angle', camTilt=15, velocity=new THREE.Vector3(), throttle=.4, heading=0, aPitch=0, aRoll=0, angVel=new THREE.Vector3(), score=0, started=false, menuOpen=false, menuSel=0, hudTimer=0;
+let viewMode='dji', viewReady=false, flightT=0, battV=16.8, osdTimer=0, gravMul=1, gasMode='hover', mode='angle', camTilt=15, velocity=new THREE.Vector3(), throttle=.4, heading=0, aPitch=0, aRoll=0, angVel=new THREE.Vector3(), score=0, started=false, menuOpen=false, menuSel=0, hudTimer=0;
 const RATE_PRESETS={
  principiant:{name:'Principiant',rp:{rc:.8,sr:.45,ex:.2},y:{rc:.8,sr:.35,ex:.1}},
  freestyle:{name:'Freestyle',rp:{rc:1,sr:.7,ex:0},y:{rc:1,sr:.6,ex:0}},
@@ -427,14 +431,16 @@ let ratePreset='freestyle', RT=JSON.parse(JSON.stringify({rp:RATE_PRESETS.freest
 // Betaflight "Actual" style: expo → RC rate → super rate. Returns rad/s.
 function bfRate(x,r){const ax=Math.abs(x);const f=x*ax*ax*ax*r.ex+x*(1-r.ex);let d=200*r.rc*f;d*=1/(1-Math.min(.98,Math.abs(f)*r.sr));return d*Math.PI/180;}
 const maxDeg=r=>Math.round(200*r.rc/(1-Math.min(.98,r.sr)));
-const save=()=>{try{localStorage.setItem('fpvSim',JSON.stringify({mapKey,droneKey,mode,camTilt,ratePreset,RT}));}catch(e){}};
-function reset(){drone.position.set(0,groundAt(0,5)+2.12,5);drone.quaternion.identity();velocity.set(0,0,0);angVel.set(0,0,0);heading=aPitch=aRoll=0;throttle=9.81/D.thrust;score=0;
+const save=()=>{try{localStorage.setItem('fpvSim',JSON.stringify({mapKey,droneKey,mode,camTilt,ratePreset,RT,gravMul,gasMode,viewMode,v:3}));}catch(e){}};
+function reset(){drone.position.set(0,groundAt(0,5)+2.12,5);drone.quaternion.identity();velocity.set(0,0,0);angVel.set(0,0,0);heading=aPitch=aRoll=0;flightT=0;battV=16.8;throttle=gasMode==='real'?0:Math.min(.95,9.81*gravMul/D.thrust);score=0;
  gates.forEach(g=>{g.passed=false;g.ring.material=gateMat;});$('#gates').textContent='0 / '+gates.length;}
 const eul=new THREE.Euler(0,0,0,'YXZ');
 function setMode(m){
  if(m==='angle'&&mode!=='angle'){eul.setFromQuaternion(drone.quaternion,'YXZ');heading=eul.y;aPitch=THREE.MathUtils.clamp(eul.x,-1.4,1.4);aRoll=THREE.MathUtils.clamp(eul.z,-1.4,1.4);}
  mode=m;$('#mode').textContent=m==='acro'?'ACRO':'ANGLE';$('#selMode').value=m;hudTimer=0;save();
 }
+function setGrav(v){gravMul=Math.round(THREE.MathUtils.clamp(+v||1,.5,2.5)*10)/10;$('#selGrav').value=gravMul;$('#gravVal').textContent=gravMul.toFixed(1)+'×';hudTimer=0;save();}
+function setGas(m){gasMode=m;$('#selGas').value=m;save();}
 function setTilt(v){camTilt=THREE.MathUtils.clamp(Math.round(v/5)*5,0,60);$('#selTilt').value=camTilt;$('#tiltVal').textContent=camTilt+'°';$('#cam').textContent=camTilt;hudTimer=0;save();}
 function setMap(k){loadMap(k);$('#selMap').value=k;save();}
 function setDrone(k){buildDrone(k);$('#selDrone').value=k;save();}
@@ -448,6 +454,8 @@ for(const k in MAPS)$('#selMap').add(new Option(MAPS[k].name,k));
 for(const k in DRONES)$('#selDrone').add(new Option(DRONES[k].name,k));
 $('#selMap').onchange=e=>setMap(e.target.value);$('#selDrone').onchange=e=>setDrone(e.target.value);
 $('#selMode').onchange=e=>setMode(e.target.value);
+$('#selView').onchange=e=>setView(e.target.value);
+$('#selGrav').oninput=e=>setGrav(e.target.value);$('#selGas').onchange=e=>setGas(e.target.value);
 for(const k in RATE_PRESETS)$('#selPreset').add(new Option(RATE_PRESETS[k].name,k));$('#selPreset').add(new Option('Personalitzat','custom'));
 $('#selPreset').onchange=e=>{if(e.target.value!=='custom')setPreset(e.target.value);};
 for(const ax of['rp','y'])for(const f of['rc','sr','ex'])$('#r_'+ax+'_'+f).oninput=e=>{RT[ax][f]=+e.target.value;ratePreset='custom';syncRates();};$('#selTilt').oninput=e=>setTilt(+e.target.value);
@@ -458,6 +466,7 @@ buildDrone(DRONES[saved.droneKey]?saved.droneKey:'freestyle');$('#selDrone').val
 loadStage('Construint el mapa…',72);await nextFrame();
 loadMap(MAPS[saved.mapKey]?saved.mapKey:'prat');$('#selMap').value=mapKey;
 setMode(saved.mode==='acro'?'acro':'angle');setTilt(saved.camTilt??15);
+const fresh=saved.v!==3;setGrav(fresh?1:(saved.gravMul??1));setGas(fresh||saved.gasMode==='real'?'real':'hover');setView(fresh?'dji':saved.viewMode);
 if(saved.RT&&saved.RT.rp&&saved.RT.y){RT=saved.RT;ratePreset=saved.ratePreset||'custom';syncRates();}else setPreset('freestyle');
 loadStage('Llest!',100);
 setTimeout(()=>{const l=$('#loading');l.classList.add('hide');setTimeout(()=>l.remove(),700);},Math.max(400,1800-(performance.now()-window.__t0)));
@@ -481,6 +490,9 @@ const menuItems=[
  {t:()=>'Dron:  ◀ '+D.name+' ▶',lr:d=>setDrone(cycle(DRONES,droneKey,d))},
  {t:()=>'Mode:  ◀ '+(mode==='acro'?'Acro':'Angle')+' ▶',lr:()=>setMode(mode==='acro'?'angle':'acro')},
  {t:()=>'Càmera:  ◀ '+camTilt+'° ▶',lr:d=>setTilt(camTilt+d*5)},
+ {t:()=>'Gravetat:  ◀ '+gravMul.toFixed(1)+'× ▶',lr:d=>setGrav(gravMul+d*.1)},
+ {t:()=>'Vista:  ◀ '+(viewMode==='dji'?'Ulleres DJI':'Immersiva 3D')+' ▶',lr:()=>setView(viewMode==='dji'?'immersive':'dji')},
+ {t:()=>'Gas:  ◀ '+(gasMode==='real'?'Centre = 0 % (real)':'Centre = flotar')+' ▶',lr:()=>setGas(gasMode==='real'?'hover':'real')},
  {t:()=>'Rates:  ◀ '+(ratePreset==='custom'?'Personalitzat':RATE_PRESETS[ratePreset].name)+' ▶  '+maxDeg(RT.rp)+'°/s',lr:d=>setPreset(cycle(RATE_PRESETS,ratePreset,d))},
  {t:()=>'  RC Rate R/P:  ◀ '+RT.rp.rc.toFixed(2)+' ▶',lr:d=>tweakRate('rp','rc',d*.05)},
  {t:()=>'  Super Rate R/P:  ◀ '+RT.rp.sr.toFixed(2)+' ▶',lr:d=>tweakRate('rp','sr',d*.02)},
@@ -489,12 +501,12 @@ const menuItems=[
  {t:()=>'⏏  Tornar a l\'inici (sortir de VR)',ok:()=>renderer.xr.getSession()?.end()},
 ];
 function openMenu(){menuOpen=true;menuSel=0;vmenu.m.visible=true;hud.m.visible=false;drawMenu();}
-function closeMenu(){menuOpen=false;vmenu.m.visible=false;hud.m.visible=true;hudTimer=0;}
+function closeMenu(){menuOpen=false;vmenu.m.visible=false;hud.m.visible=viewMode!=='dji';hudTimer=0;osdTimer=0;}
 function drawMenu(){const c=vmenu.ctx;c.clearRect(0,0,640,1000);c.fillStyle='rgba(7,20,33,.92)';c.beginPath();c.roundRect(4,4,632,992,26);c.fill();
  c.strokeStyle='#5ec9ee88';c.lineWidth=3;c.stroke();
  c.fillStyle='#8ce5ff';c.font='900 34px system-ui,Arial';c.fillText('MENÚ',30,56);
- menuItems.forEach((it,i)=>{const y=80+i*64;if(i===menuSel){c.fillStyle='#7de4ff';c.beginPath();c.roundRect(20,y,600,54,14);c.fill();}
-  c.fillStyle=i===menuSel?'#04111c':'#eef6ff';c.font=(i===menuSel?'800 ':'600 ')+'25px system-ui,Arial';c.fillText(it.t(),36,y+36);});
+ menuItems.forEach((it,i)=>{const y=72+i*54;if(i===menuSel){c.fillStyle='#7de4ff';c.beginPath();c.roundRect(20,y,600,48,12);c.fill();}
+  c.fillStyle=i===menuSel?'#04111c':'#eef6ff';c.font=(i===menuSel?'800 ':'600 ')+'22px system-ui,Arial';c.fillText(it.t(),36,y+32);});
  c.fillStyle='#a8bed0';c.font='20px system-ui,Arial';c.fillText('Stick amunt/avall: triar · esquerra/dreta: canviar',30,940);c.fillText('A / X o gallet: acceptar · B / Y o clic stick: tancar',30,970);
  vmenu.t.needsUpdate=true;}
 
@@ -570,10 +582,12 @@ function collide(){
  for(const c of cones){if(p.y>c.h)continue;const rr=c.r*(1-(p.y+.2)/c.h)+m,dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz);
   if(d<rr&&d>.001){const nx=dx/d,nz=dz/d;p.x=c.x+nx*rr;p.z=c.z+nz*rr;const vn=velocity.x*nx+velocity.z*nz;if(vn<0){velocity.x-=1.25*vn*nx;velocity.z-=1.25*vn*nz;}velocity.multiplyScalar(.7);}}
 }
-function update(dt){
+function update(dtAll){
  const inp=readInput();if(!inp)return;
- const hover=9.81/D.thrust;
- const target=inp.gas>=0?hover+Math.pow(inp.gas,1.6)*(1-hover):hover*(1+inp.gas);
+ for(let left=dtAll;left>1e-6;left-=1/90){const dt=Math.min(left,1/90);
+ const G=9.81*gravMul,hover=Math.min(.95,G/D.thrust);
+ // hover: stick centred holds altitude · real: centred = 0 % thrust, so it falls unless you give throttle
+ const target=gasMode==='real'?Math.pow(Math.max(0,inp.gas),1.8):inp.gas>=0?hover+Math.pow(inp.gas,1.6)*(1-hover):hover*(1+inp.gas);
  throttle+=(target-throttle)*Math.min(1,dt*Math.min(12,D.resp*.8));
  const k=1-Math.exp(-D.resp*dt);
  if(mode==='acro'){
@@ -586,8 +600,9 @@ function update(dt){
   eul.set(aPitch,heading,aRoll,'YXZ');drone.quaternion.setFromEuler(eul);
  }
  up.set(0,1,0).applyQuaternion(drone.quaternion);
- velocity.addScaledVector(up,throttle*D.thrust*dt);velocity.y-=9.81*dt;
- const sp=velocity.length();velocity.multiplyScalar(Math.max(0,1-(D.cd*sp+D.lin)*dt));   // quadratic air drag
+ velocity.addScaledVector(up,throttle*D.thrust*dt);velocity.y-=G*dt;
+ // quadratic air drag: strong sideways (limits top speed), much weaker vertically so it falls like a real quad (~140 km/h free fall on a 5")
+ const sp=velocity.length(),kh=Math.max(0,1-(D.cd*sp+D.lin)*dt),kv=Math.max(0,1-(D.cd*.32*sp+D.lin*.5)*dt);velocity.x*=kh;velocity.z*=kh;velocity.y*=kv;
  if(velocity.length()>D.vmax)velocity.setLength(D.vmax);
  prevPos.copy(drone.position);
  drone.position.addScaledVector(velocity,dt);
@@ -601,9 +616,12 @@ function update(dt){
  collide();
  model.children.forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*(20+throttle*40)*o.userData.spin;});
  for(const g of gates){if(!g.passed&&segPt(prevPos,drone.position,g.group.position)<2.8){g.passed=true;g.ring.material=gateDoneMat;score++;$('#gates').textContent=score+' / '+gates.length;}}
+ }
+ flightT+=dtAll;battV=Math.max(13.2,battV-dtAll*(.0015+throttle*.011));
  const alt=drone.position.y.toFixed(1),spd=(velocity.length()*3.6).toFixed(0),gas=Math.round(throttle*100);
  $('#alt').textContent=alt;$('#spd').textContent=spd;$('#gas').textContent=gas;
- hudTimer-=dt;if(renderer.xr.isPresenting&&hudTimer<=0){hudTimer=.15;drawVrHud(alt,spd,gas);}
+ hudTimer-=dtAll;if(renderer.xr.isPresenting&&viewMode!=='dji'&&hudTimer<=0){hudTimer=.15;drawVrHud(alt,spd,gas);}
+ osdTimer-=dtAll;if(viewMode==='dji'&&osdTimer<=0){osdTimer=.1;drawOSD(alt,gas);}
 }
 
 /* ---------- CAMERA: fixed on the nose, adjustable uptilt, head movement cancelled ---------- */
@@ -618,9 +636,78 @@ function placeRig(frame){
  else{camera.position.set(0,0,0);camera.quaternion.identity();}
  fpvM.decompose(rig.position,rig.quaternion,rig.scale);
 }
+
+/* ---------- DJI-STYLE GOGGLES VIEW (Goggles 3 + O4 feed: 1080p/100fps, 155° lens, on a 16:9 screen + OSD) ---------- */
+const fpvCam=new THREE.PerspectiveCamera(102,16/9,.03,1600);
+const rt=new THREE.WebGLRenderTarget(1280,720,{samples:4});
+const scrMat=new THREE.ShaderMaterial({uniforms:{tMap:{value:rt.texture},uK:{value:.3},uNoise:{value:0},uTime:{value:0}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tMap;uniform float uK,uNoise,uTime;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 p=vUv-.5;vec2 q=p*vec2(1.7778,1.);float r2=dot(q,q)/1.0401;
+  vec2 s=.5+p*(1.-uK+uK*r2);
+  if(uNoise>0.){vec2 b=floor(s*vec2(64.,36.));if(h(b+floor(uTime*10.))<uNoise*.55)s=(b+.5)/vec2(64.,36.);}
+  float ca=.004*r2;vec3 c=vec3(texture2D(tMap,s+p*ca).r,texture2D(tMap,s).g,texture2D(tMap,s-p*ca).b);
+  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.2);c=(c-.5)*1.07+.5;
+  c*=mix(1.,smoothstep(1.3,.3,r2),.5);
+  if(uNoise>0.)c=mix(c,vec3(h(vUv*vec2(640.,360.)+fract(uTime))),uNoise*.3);
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
+  #include <colorspace_fragment>
+ }`});
+const gScene=new THREE.Scene();gScene.background=new THREE.Color(0x000000);
+const gCam=new THREE.PerspectiveCamera(70,1,.05,20);gScene.add(gCam);
+const scr=new THREE.Group();scr.add(new THREE.Mesh(new THREE.PlaneGeometry(16,9),scrMat));
+const osdC=document.createElement('canvas');osdC.width=1600;osdC.height=900;const osd=osdC.getContext('2d');
+const osdTex=new THREE.CanvasTexture(osdC);osdTex.colorSpace=THREE.SRGBColorSpace;
+const osdMesh=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({map:osdTex,transparent:true,depthTest:false}));osdMesh.position.z=.01;osdMesh.renderOrder=2;scr.add(osdMesh);
+const dScene=new THREE.Scene();dScene.background=new THREE.Color(0x000000);const oCam=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);
+function fitDesktop(){const a=innerWidth/innerHeight;oCam.left=-a;oCam.right=a;oCam.updateProjectionMatrix();scr.scale.setScalar(Math.min(2*a/16,2/9));scr.position.set(0,0,-1);}
+function applyView(){if(!viewReady)return;
+ const dji=viewMode==='dji',vr=renderer.xr.isPresenting;document.body.classList.toggle('dji',dji);
+ if(dji){gCam.add(vmenu.m);hud.m.visible=false;}else{camera.add(vmenu.m);hud.m.visible=vr&&!menuOpen;}
+ if(dji&&vr){gCam.add(scr);scr.scale.setScalar(1.9/16);scr.position.set(0,0,-2.2);}else if(dji){dScene.add(scr);fitDesktop();}
+ hudTimer=0;osdTimer=0;}
+function setView(v){viewMode=v==='immersive'?'immersive':'dji';$('#selView').value=viewMode;applyView();save();}
+const fmtT=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+function drawOSD(alt,gas){
+ const c=osd,W=1600,H=900,p=drone.position;c.clearRect(0,0,W,H);
+ const dist=Math.hypot(p.x,p.z-5);let sig=Math.max(0,Math.min(1,1-(dist-1500)/6500));
+ if(terrain){const h0=groundAt(0,5)+1.6;for(let i=1;i<12;i++){const t=i/12,x=p.x*t,z=5+(p.z-5)*t;if(groundAt(x,z)>h0+(p.y-h0)*t+2){sig*=.45;break;}}}
+ const mbps=(8+44*sig+Math.random()*2.5).toFixed(1),lat=Math.round(20+(1-sig)*35+Math.random()*3);
+ c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=7;c.fillStyle='#fff';c.strokeStyle='#fff';
+ const F=(w,s)=>c.font=`${w} ${s}px "Helvetica Neue",Arial,sans-serif`;
+ // top-left: flight mode + REC timer
+ c.textAlign='left';F(700,34);c.fillText(mode==='acro'?'M':'N',44,48);F(500,24);c.fillText(mode==='acro'?'ACRO':'ANGLE',84,50);
+ c.fillStyle='#ff3b30';c.beginPath();c.arc(232,48,9,0,7);c.fill();c.fillStyle='#fff';F(600,26);c.fillText(fmtT(flightT),250,50);
+ // top-centre: link bars, bitrate, latency
+ const bars=Math.ceil(sig*5);for(let i=0;i<5;i++){c.globalAlpha=i<bars?1:.3;c.fillRect(620+i*12,60-(10+i*6),8,10+i*6);}c.globalAlpha=1;
+ F(600,26);c.fillText(`${mbps}Mbps`,700,50);c.fillText(`${lat}ms`,850,50);F(500,20);c.globalAlpha=.8;c.fillText('O4 · 1080p/100',960,51);c.globalAlpha=1;
+ // top-right: drone battery + goggles battery
+ c.textAlign='right';F(700,30);c.fillStyle=battV<14.4?'#ff3b30':'#fff';c.fillText(battV.toFixed(1)+'V',W-170,50);c.fillStyle='#fff';
+ c.lineWidth=3;c.strokeRect(W-150,36,46,26);c.fillRect(W-104,43,4,12);c.fillRect(W-146,40,38*.87,18);F(600,24);c.fillText('87%',W-40,50);
+ // centre reticle
+ c.lineWidth=3;const cx=W/2,cy=H/2;c.beginPath();c.moveTo(cx-34,cy);c.lineTo(cx-12,cy);c.moveTo(cx+12,cy);c.lineTo(cx+34,cy);c.moveTo(cx,cy-12);c.lineTo(cx,cy-24);c.stroke();
+ // bottom-left: telemetry
+ const hs=Math.hypot(velocity.x,velocity.z).toFixed(1),vs=velocity.y.toFixed(1);
+ c.textAlign='left';F(600,28);c.fillText(`H ${alt}m`,44,H-52);c.fillText(`D ${Math.round(dist)}m`,250,H-52);c.fillText(`H.S ${hs}m/s`,440,H-52);c.fillText(`V.S ${vs}m/s`,680,H-52);
+ // bottom-right: throttle + gates
+ c.textAlign='right';c.fillText(`GAS ${gas}%`,W-260,H-52);c.fillText(`PORTES ${score}/${gates.length}`,W-44,H-52);
+ if(sig<.25){c.textAlign='center';c.fillStyle='#ffcc00';F(700,30);c.fillText('Senyal feble',W/2,150);}
+ osdTex.needsUpdate=true;scrMat.uniforms.uNoise.value=sig<.3?(.3-sig)/.3:0;
+}
 const clock=new THREE.Clock();
-renderer.setAnimationLoop((t,frame)=>{const dt=Math.min(clock.getDelta(),.035);if(started)update(dt);placeRig(frame);renderer.render(scene,camera);});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+renderer.setAnimationLoop((t,frame)=>{const dt=Math.min(clock.getDelta(),.1);if(started)update(dt);
+ if(viewMode!=='dji'){placeRig(frame);renderer.render(scene,camera);return;}
+ // render the drone camera into the "O4 video feed", then show it on the goggles screen
+ camPos.copy(camOffset).applyQuaternion(drone.quaternion).add(drone.position);
+ tiltQ.setFromAxisAngle(X,THREE.MathUtils.degToRad(camTilt));fpvCam.quaternion.copy(drone.quaternion).multiply(tiltQ);fpvCam.position.copy(camPos);
+ const prevRT=renderer.getRenderTarget();renderer.xr.enabled=false;renderer.setRenderTarget(rt);renderer.render(scene,fpvCam);renderer.setRenderTarget(prevRT);renderer.xr.enabled=true;
+ scrMat.uniforms.uTime.value=t/1000;
+ if(renderer.xr.isPresenting)renderer.render(gScene,gCam);else{if(!started&&osdTimer<=0){osdTimer=.5;drawOSD(drone.position.y.toFixed(1),Math.round(throttle*100));}renderer.render(dScene,oCam);}
+});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(viewMode==='dji'&&!renderer.xr.isPresenting)fitDesktop();});
+viewReady=true;applyView();
+window.__fpv={get y(){return drone.position.y},get vy(){return velocity.y},get thr(){return throttle}};
 $('#desktop').onclick=()=>{started=true;start.style.display='none';reset();};
 
 function setShadows(on){renderer.shadowMap.enabled=on;sun.castShadow=on;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
@@ -636,8 +723,8 @@ $('#vr').onclick=async()=>{
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
   setShadows(false);renderer.xr.setFoveation?.(1);
   await renderer.xr.setSession(session);
-  menuOpen=false;vmenu.m.visible=false;hud.m.visible=true;hudTimer=0;started=true;start.style.display='none';reset();
-  session.addEventListener('end',()=>{hud.m.visible=false;vmenu.m.visible=false;menuOpen=false;started=false;setShadows(true);$('#resume').style.display='none';start.style.display='grid';});
+  menuOpen=false;vmenu.m.visible=false;started=true;start.style.display='none';reset();applyView();
+  session.addEventListener('end',()=>{setTimeout(applyView,0);hud.m.visible=false;vmenu.m.visible=false;menuOpen=false;started=false;setShadows(true);$('#resume').style.display='none';start.style.display='grid';});
  }catch(e){notice.textContent='No s’ha pogut iniciar VR: '+e.message+' (cal HTTPS i permís WebXR).';}
 };
 }
