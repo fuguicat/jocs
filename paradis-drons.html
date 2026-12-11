@@ -54,6 +54,8 @@ main{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 12px}
 .who{display:flex;gap:12px;align-items:center}
 .ava{width:64px;height:64px;flex:none;background:var(--panel);border:2px solid var(--box);border-radius:10px;display:grid;place-items:center}
 .ava svg{width:56px;height:auto}
+.ava .dimg{width:58px;height:auto}
+.dimg{display:block;max-width:100%;height:auto}
 .who h2{font-size:clamp(30px,4vw,42px)}
 .who p{margin:2px 0 0;font:700 15px "Pixelify Sans",sans-serif;color:var(--cy)}
 .say p{margin:0 0 10px;max-width:62ch}
@@ -92,7 +94,7 @@ main{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 12px}
 .logo .b{display:block;font:700 clamp(48px,11vw,118px)/0.95 "Pixelify Sans",sans-serif;background:linear-gradient(#FFE066 10%,#FF9A2E 50%,#FF5A00 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3b1200;filter:drop-shadow(0 4px 0 #0B132B) drop-shadow(0 0 16px rgba(255,122,0,.7))}
 .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .crew button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:6px 10px;border-radius:10px;border:2px solid var(--box);background:var(--panel);font-weight:800}
-.crew svg{width:34px;flex:none}
+.crew svg,.crew .dimg{width:38px;flex:none}
 .rules{padding:0;margin:0;list-style:none;display:grid;gap:8px}
 .rules li{background:var(--panel);border:2px solid var(--box);border-radius:10px;padding:9px 12px 9px 44px;position:relative}
 .rules li::before{content:"";position:absolute;left:12px;top:12px;width:18px;height:18px;background:var(--ok);clip-path:polygon(0 50%,15% 35%,40% 60%,85% 10%,100% 25%,40% 90%)}
@@ -106,7 +108,7 @@ main{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 12px}
 .hot{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:14px max(3vw,14px) 12px}
 .hotin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;background:var(--panel);border:2px solid var(--box);border-radius:14px;padding:6px;box-shadow:0 0 18px rgba(0,229,255,.12)}
 .slot{position:relative;aspect-ratio:1;min-height:40px;border-radius:9px;border:2px solid var(--box);background:var(--card);display:grid;place-items:center;padding:3px}
-.slot svg{width:88%;height:auto}
+.slot svg,.slot .dimg{width:88%;height:auto}
 .slot.on{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 12px rgba(0,229,255,.6)}
 .slot.done::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:2px;background:var(--ok)}
 .foot{font-size:13px;opacity:.7;text-align:center;margin:8px 0 0}
@@ -131,7 +133,7 @@ const BIO={
  ciutat:{mt:"#2D1B69",sn:"#7C3AED",gr:["#64748B","#334155","#1E293B"],nm:"Ciutat"}
 };
 const CH=[
-{nom:"La Quadri",tipus:"Dron fotògraf",c:"#00E5FF",d:"#0891B2",kind:"foto",bio:"bosc",sky:["#1F3B82","#6D5BD0","#FFB86B"],props:"ruines",
+{nom:"La Quadri",tipus:"Dron fotògraf",c:"#00E5FF",d:"#0891B2",kind:"foto",img:"img/quadri.png?v=2",ar:1.868,bio:"bosc",sky:["#1F3B82","#6D5BD0","#FFB86B"],props:"ruines",
 text:["Hola! Sóc la Quadri i tinc quatre hèlixs. Faig fotos i vídeos des del cel: platges, castells, boscos i festes de poble.","A sota la panxa porto una càmera amb un braç especial, el gimbal, que la manté quieta encara que jo em mogui. Així les fotos no surten mogudes."],
 prob:"La meva bateria només dura uns 25 o 30 minuts. I quan bufa molt de vent, em costa moltíssim quedar-me quieta al mateix lloc.",
 fact:"Dues de les meves hèlixs giren en un sentit i les altres dues al revés. Si totes giressin igual, jo donaria voltes com una baldufa!",
@@ -146,8 +148,8 @@ text:["Hola, sóc l'Ala! No tinc hèlixs a dalt com els meus amics: tinc ales, c
 prob:"No em puc quedar quieta a l'aire: si paro, caic! I per aterrar necessito un camp ben llarg o un paracaigudes.",
 fact:"Les ales aguanten el dron a l'aire quan avança, igual que les ales d'una gavina que plana sense moure-les.",
 q:"Quin és el gran avantatge de l'Ala?",opts:["Pot volar molta més estona","Es pot quedar quieta a l'aire","No necessita bateria"],ok:0,hint:"Planejar gasta molt poca energia."},
-{nom:"La Gota",tipus:"Dron agrícola",c:"#A3E635",d:"#65A30D",kind:"gota",bio:"desert",sky:["#1F3B82","#22D3EE","#FDE68A"],props:"camp",
-text:["Hola! Sóc la Gota, tinc sis hèlixs i un dipòsit a la panxa. Ajudo els pagesos a cuidar els camps.","Amb una càmera especial miro de quin color són les plantes. Així sé quines tenen set o estan malaltes, i només ruixo on fa falta."],
+{nom:"La Gota",tipus:"Dron agrícola",c:"#A3E635",d:"#65A30D",kind:"gota",img:"img/gota.png",ar:1.758,bio:"desert",sky:["#1F3B82","#22D3EE","#FDE68A"],props:"camp",
+text:["Hola! Sóc la Gota. Tinc quatre braços amb dues hèlixs cadascun (vuit en total!) i uns dipòsits a la panxa. Ajudo els pagesos a cuidar els camps.","Amb una càmera especial miro de quin color són les plantes. Així sé quines tenen set o estan malaltes, i només ruixo on fa falta."],
 prob:"Si fa vent, les gotes volen on no toca. I he de vigilar molt les abelles, que són les meves companyes de feina!",
 fact:"Algunes càmeres veuen una llum que els nostres ulls no poden veure, i les plantes sanes la reflecteixen molt més que les malaltes.",
 q:"Per què la Gota ruixa només on fa falta?",opts:["Perquè li agrada mullar-se","Per gastar menys aigua i cuidar la natura","Per acabar abans i anar a jugar"],ok:1,hint:"Pensa en l'aigua i en les abelles."},
@@ -156,8 +158,8 @@ text:["Sóc en Socors i treballo amb els bombers i els equips de rescat de munta
 prob:"La boira, la pluja i la nit m'ho posen difícil. I entre muntanyes de vegades perdo el senyal amb el meu pilot.",
 fact:"Amb la càmera tèrmica, les persones i els animals es veuen com taques de colors calents, encara que estiguin amagats entre arbres.",
 q:"Què veu la càmera tèrmica d'en Socors?",opts:["Els colors de l'arc de Sant Martí","La calor de les persones i els animals","Els somnis de la gent"],ok:1,hint:"Tèrmica ve de calor."},
-{nom:"En Zum",tipus:"Dron de carreres FPV",c:"#A78BFA",d:"#7C3AED",kind:"zum",bio:"volca",sky:["#2D1B69","#7C3AED","#FB923C"],props:"pista",
-text:["Ziiiuuum! Sóc en Zum, el més ràpid del paradís. Puc anar a més de 100 quilòmetres per hora!","Porto una càmera al nas. El meu pilot es posa unes ulleres especials i veu exactament el que jo veig, com si anés a dins meu."],
+{nom:"En Zum",tipus:"Dron de carreres FPV",c:"#A78BFA",d:"#7C3AED",kind:"zum",img:"img/zum.png",ar:1.463,bio:"volca",sky:["#2D1B69","#7C3AED","#FB923C"],props:"pista",
+text:["Ziiiuuum! Sóc en Zum, el més ràpid del paradís. Puc anar a més de 100 quilòmetres per hora!","Porto una càmera ben agafada a dalt. El meu pilot es posa unes ulleres especials i veu exactament el que jo veig, com si anés a dins meu."],
 prob:"Em xoco moltíssim i se'm trenquen les hèlixs! A més, com que vaig tan ràpid, només puc volar en llocs tancats i preparats per a les curses.",
 fact:"FPV vol dir «First Person View», en català: vista en primera persona.",
 q:"Què vol dir FPV?",opts:["Volar Per Venir","Veure com si estiguessis dins del dron","Fer Pastissos Voladors"],ok:1,hint:"Pensa en les ulleres del pilot."},
@@ -224,6 +226,7 @@ function plane(ch,ox,oy,s){
   return o;
 }
 function drone(ch,x,y,s){
+  if(ch.img){const w=46*s,h=w/ch.ar;return `<image href="${ch.img}" x="${(x+16*s-w/2).toFixed(1)}" y="${(y+9*s-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="image-rendering:auto"/>`;}
   if(ch.kind==="ala")return plane(ch,x,y,s);
   return quad(ch,x,y,s);
 }
@@ -262,7 +265,8 @@ function scene(ch){
   o+=sky(ch.sky,ch.night,ch.nom.length)+clouds(ch.night,ch.nom.length+3)+mountains(b,ch.nom.length*.7);
   o+=ground(b,82,3,1,b.gr[0],b.gr[1])+props(ch,b)+ground(b,98,2,3,b.gr[0],b.gr[2],1);
   const big=ch.kind==="llum";
-  if(ch.kind==="zum")for(let i=0;i<4;i++)o+=R(40,46+i*5,18-i*3,1,"#F1F5F9",.8);
+  if(ch.kind==="zum")for(let i=0;i<4;i++)o+=R(30,40+i*6,18-i*3,1,"#F1F5F9",.8);
+  if(ch.kind==="gota")for(let i=0;i<22;i++)o+=R(78+(i*7)%40,66+(i*5)%22,1,2,"#22D3EE",.9);
   o+=`<g class="bob">${big?drone(ch,80,58,1):ch.kind==="ala"?drone(ch,60,30,2):drone(ch,64,26,2)}</g>`;
   return o+`</svg>`;
 }
@@ -289,7 +293,7 @@ function finalScene(){
   CH.forEach((c,i)=>{const x=8+i*26,y=i%2?20:44;o+=`<g class="bob">${drone(c,x,y,c.kind==="ala"?.7:.75)}</g>`;});
   return o+`</svg>`;
 }
-const ava=(c,w)=>`<svg class="pix" viewBox="${c.kind==="ala"?"0 0 36 14":"0 0 32 16"}" aria-hidden="true"${w?` width="${w}"`:""}>${drone(c,0,0,1)}</svg>`;
+const ava=(c,w)=>c.img?`<img src="${c.img}" alt="" class="dimg">`:`<svg class="pix" viewBox="${c.kind==="ala"?"0 0 36 14":"0 0 32 16"}" aria-hidden="true"${w?` width="${w}"`:""}>${drone(c,0,0,1)}</svg>`;
 const icon={bolt:`<svg class="pix" viewBox="0 0 8 10"><path d="M5 0H2L0 5h3L2 10l6-6H5z" fill="#00E5FF"/></svg>`,star:`<svg class="pix" viewBox="0 0 9 9"><path d="M4 0h1v3h4v1L7 6l1 3H7L4.5 7 2 9H1l1-3-2-2V3h4z" fill="#FACC15"/></svg>`,cover:`<svg class="pix" viewBox="0 0 10 10"><path d="M0 9h10v1H0zM1 5h8v4H1zM2 3h6v2H2zM4 1h2v2H4z" fill="#FF7A00"/><path d="M4 6h2v3H4z" fill="#0B132B"/></svg>`,cup:`<svg class="pix" viewBox="0 0 10 10"><path d="M2 0h6v5H2zM0 1h2v2H0zM8 1h2v2H8zM4 5h2v3H4zM2 8h6v2H2z" fill="#F59E0B"/></svg>`};
 function stats(){
   const n=Object.keys(st.ok).length,s=Object.values(st.ok).filter(v=>v===2).length;
