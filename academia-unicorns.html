@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<title>L&#39;Acadèmia dels Unicorns</title>
+<title>L'Acadèmia dels Unicorns</title>
 <meta name="claude:search" content="Joc de realitat virtual (WebXR) per a ulleres Pico on una nena aprèn a llegir i escriure amb la Lluna, una unicorn, en un prat pastel amb arc de Sant Martí. Es reventen bombolles amb lletres i síl·labes, es pinten lletres i noms a l'aire amb una vareta màgica, en lletra de pal, d'impremta o lligada, i es llegeixen paraules per triar el dibuix. Les estrelles guanyades compren mobles per a una habitació de princesa i la dificultat puja amb cada nivell.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,11 @@ canvas{display:block;touch-action:none}
 <style>
 #ov{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:max(16px,3vh) 16px;pointer-events:none;overflow:auto}
 #ov.off{display:none}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#hud[hidden]{display:none}
+#hud button{pointer-events:auto;min-height:44px;font-size:15px;padding:0 16px;color:var(--ink);background:rgba(255,255,255,.88);box-shadow:0 4px 0 #e2d4ff}
+#hud span{margin-left:auto;font-size:13px;background:rgba(255,255,255,.7);padding:4px 10px;border-radius:99px}
+@media (max-width:600px){#hud span{display:none}}
 .card{pointer-events:auto;width:min(580px,100%);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-radius:28px;padding:20px 22px 18px;box-shadow:0 18px 50px rgba(155,107,255,.28);border:3px solid #fff}
 h1{margin:0 0 6px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700;color:var(--lila);text-wrap:balance}
 .card p{margin:0 0 12px}
@@ -42,17 +47,18 @@ input{width:100%;font:500 16px Fredoka,system-ui,sans-serif;min-height:44px;padd
 .note{font-size:14px;margin-top:10px;opacity:.85}
 #msg{font-size:14px;color:#c2185b;margin-top:6px}
 </style>
+<div id="hud" hidden><button id="home" type="button">Inici</button><button id="fs" type="button">Pantalla completa</button><span>Toca per triar · arrossega per mirar al voltant</span></div>
 <div id="ov"><div class="card">
 <h1>L'Acadèmia dels Unicorns</h1>
 <p>Aprèn a llegir i a escriure fent màgia amb la Lluna, la unicorn. Cada joc es torna més difícil a mesura que guanyes nivells, i amb les estrelles decores la teva habitació.</p>
-<div class="row"><button id="vr" hidden>Entrar a la VR</button><button id="flat" class="alt">Jugar a la pantalla</button></div>
+<div class="row"><button id="vr" hidden>Entrar a la VR</button><button id="flat" class="alt">Jugar a l'ordinador, mòbil o tauleta</button></div>
 <div id="msg"></div>
 <div class="set">
 <label for="names">Noms per pintar a «El meu nom» (separats per comes)</label>
 <input id="names" autocomplete="off" placeholder="El nom de la nena, MAMA, PAPA">
 <div class="row"><button id="font" class="soft" type="button">Lletra: de pal</button><button id="reset" class="soft" type="button">Tornar a començar</button></div>
 </div>
-<div class="note">A les Pico: obre aquesta pàgina al navegador de les ulleres i prem «Entrar a la VR». Apunta amb la vareta i prem el gatell. Millor partides curtes, de 10 a 15 minuts.</div>
+<div class="note">A les Pico: obre aquesta pàgina al navegador de les ulleres i prem «Entrar a la VR». Apunta amb la vareta i prem el gatell. A l'ordinador, el mòbil o la tauleta: toca o clica per triar, arrossega el dit per pintar i per mirar al voltant. Al mòbil, millor en horitzontal. Millor partides curtes, de 10 a 15 minuts.</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -73,7 +79,8 @@ const lj=(k,d)=>{try{return JSON.parse(ls(k))??d}catch(e){return d}};
 let stars=+ls('uni-stars')||0,spent=+ls('uni-spent')||0,lv=Object.assign({b:1,t:1,r:1},lj('uni-lv',{})),owned=lj('uni-owned',[]),lst=ls('uni-lletra')||(ls('uni-cur')==='1'?'lli':'pal'),cursive=lst==='lli';
 const LS={pal:'de pal',imp:"d'impremta",lli:'lligada'},ORD=['pal','imp','lli'];
 function nextStyle(){lst=ORD[(ORD.indexOf(lst)+1)%3];cursive=lst==='lli';ls('uni-lletra',lst);fontLbl()}
-let names=(ls('uni-names')||'MAMA, PAPA');
+const DEFN=['PAPA','MAMA','MANEL','LIDIA','GAIA','SELENA'];let names=ls('uni-names')||DEFN.join(', ');
+{const have=names.split(',').map(x=>x.trim().toUpperCase());const add=DEFN.filter(n=>!have.includes(n));if(add.length){names=[...names.split(',').map(x=>x.trim()).filter(Boolean),...add].join(', ');ls('uni-names',names)}}
 const tx=s=>lst==='pal'?s.toUpperCase():s.toLowerCase(),txN=s=>lst==='pal'?s.toUpperCase():s.charAt(0).toUpperCase()+s.slice(1).toLowerCase(),ff=()=>cursive?CUR:FONT,wallet=()=>stars-spent;
 $('#names').value=names;$('#names').oninput=e=>{names=e.target.value;ls('uni-names',names)};
 const fontLbl=()=>$('#font').textContent='Lletra: '+LS[lst];fontLbl();
@@ -87,7 +94,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth
 renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');
 document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,200);
-function fit(){camera.aspect=innerWidth/innerHeight;camera.position.set(0,1.25,.4+Math.max(0,1-camera.aspect)*1.7);camera.lookAt(0,1.1,-1.5);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+let yaw=0,yawT=0;const camBase=new THREE.Vector3();
+function fit(){const a=innerWidth/innerHeight,tv=Math.tan(35*Math.PI/180);camera.aspect=a;camBase.set(0,1.3,-1.45+Math.max(1.05/(tv*Math.min(a,1.6)),.7/tv)+.05);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);aim()}
+function aim(){camera.position.copy(camBase);camera.lookAt(camBase.x+Math.sin(yaw)*5,1.27,camBase.z-Math.cos(yaw)*5)}
 fit();addEventListener('resize',fit);
 scene.add(new THREE.HemisphereLight(0xffffff,0xffc6e2,.95));
 const sun=new THREE.DirectionalLight(0xfff4e0,.55);sun.position.set(3,6,2);scene.add(sun);
@@ -183,7 +192,7 @@ const starMesh=()=>{const m=new THREE.Mesh(starGeo,new THREE.MeshStandardMateria
 
 /* ---------- jocs ---------- */
 let busy=false,tr=null,mode='menu';
-function clearStage(){busy=false;tr=null;stage.traverse(o=>{if(o.geometry&&o.geometry!==starGeo&&o.geometry!==pg)o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});stage.clear();for(let i=hits.length-1;i>=0;i--)if(!hits[i].userData.global)hits.splice(i,1)}
+function clearStage(){busy=false;tr=null;yawT=0;stage.traverse(o=>{if(o.geometry&&o.geometry!==starGeo&&o.geometry!==pg)o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});stage.clear();for(let i=hits.length-1;i>=0;i--)if(!hits[i].userData.global)hits.splice(i,1)}
 function levelUp(key){busy=true;yay();for(let i=0;i<5;i++)setTimeout(()=>burst(new THREE.Vector3((Math.random()-.5)*1.4,1.2+Math.random()*.4,-1.5),30,2),i*250);
  if(key){lv[key]++;ls('uni-lv',lv);say(`Nivell ${lv[key]}! Ets una campiona!`,`Fantàstic! Has pujat al nivell ${lv[key]}! Ets una campiona!`)}else say('Fantàstic! Ets una campiona!');setTimeout(menu,3400)}
 
@@ -276,11 +285,15 @@ function pickHit(s){const h=cast(s).intersectObjects(hits.filter(o=>o.visible),f
 function pick(s){const h=pickHit(s);return h?h.object:null}
 function select(s){if(!active(s))return;tone(660,.04,'sine',.03);const o=pick(s);if(o&&(!busy||o.userData.global))o.userData.onHit()}
 const cv=renderer.domElement,setM=e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)};
-cv.addEventListener('pointermove',setM);cv.addEventListener('pointerdown',e=>{setM(e);mouseSrc.pressing=true;select(mouseSrc)});addEventListener('pointerup',()=>mouseSrc.pressing=false);
+let drag=null;
+cv.addEventListener('pointerdown',e=>{setM(e);mouseSrc.pressing=true;if(renderer.xr.isPresenting)return;if(pick(mouseSrc))select(mouseSrc);else if(!tr||tr.done)drag={x:e.clientX,y0:yawT}});
+cv.addEventListener('pointermove',e=>{setM(e);if(drag)yawT=Math.max(-1.3,Math.min(1.3,drag.y0-(e.clientX-drag.x)*.006))});
+addEventListener('pointerup',()=>{mouseSrc.pressing=false;drag=null});addEventListener('pointercancel',()=>{mouseSrc.pressing=false;drag=null});
 
 /* ---------- bucle ---------- */
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(!renderer.xr.isPresenting){yaw+=(yawT-yaw)*.15;aim()}
  const hov=new Set();srcs.forEach(s=>{if(!active(s))return;const h=pickHit(s),o=h?h.object:null;if(o)hov.add(o);
   if(s.wand){let d=3;if(h)d=h.distance;else if(tr){const rr=ray.ray;if(Math.abs(rr.direction.z)>1e-4){const tt=(TZ-rr.origin.z)/rr.direction.z;if(tt>0&&tt<3)d=tt}}
    const u=s.wand.userData;u.ln.scale.z=Math.max(.01,d-.22);u.dot.position.z=-d;u.dot.visible=d<3;u.dot.scale.setScalar(h?1.5:1);u.ln.material.color.setHex(h?0xffe066:0xff7ab8);u.dot.material.color.setHex(h?0xffe066:0xffffff)}if(s.pressing&&tr)paint(cast(s))});
@@ -295,9 +308,11 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
 
 /* ---------- inici ---------- */
 let started=false;
-function start(){buildUI();$('#ov').classList.add('off');tone(1,.01,'sine',.001);if(started){menu();return}started=true;stars?menu():tutorial()}
+function start(){buildUI();$('#ov').classList.add('off');$('#hud').hidden=renderer.xr.isPresenting;tone(1,.01,'sine',.001);if(started){menu();return}started=true;stars?menu():tutorial()}
 $('#flat').onclick=start;
-$('#vr').onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(s);s.addEventListener('end',()=>{$('#ov').classList.remove('off');fit()});start()}
+$('#home').onclick=()=>{$('#ov').classList.remove('off');$('#hud').hidden=true;$('#names').value=names};
+$('#fs').onclick=()=>{try{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch(()=>{});}catch(e){}};
+$('#vr').onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(s);s.addEventListener('end',()=>{$('#ov').classList.remove('off');$('#hud').hidden=true;fit()});start();$('#hud').hidden=true}
  catch(e){$('#msg').textContent="No s'ha pogut obrir la VR aquí. Obre la pàgina a pantalla completa (fora del xat) al navegador de les Pico i torna-ho a provar."}};
 if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('#vr').hidden=false}).catch(()=>{});
 Promise.race([Promise.all([document.fonts.load('600 40px Fredoka'),document.fonts.load("400 40px 'Playwrite ES'"),document.fonts.load("700 40px 'Dancing Script'")]),new Promise(r=>setTimeout(r,3000))]).then(()=>{if(uiOk)return;buildUI();banner.userData.set('Hola! Sóc la Lluna')});
