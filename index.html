@@ -2,71 +2,304 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jocs de FugaTech</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12191a;--card:#1c2627;--ink:#eef0e6;--soft:#a9b4ac;--amber:#f2b45c}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#2a3a33 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.5 "Outfit",system-ui,sans-serif;min-height:100vh}
-main{max-width:1100px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px)}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
-.lead{color:var(--soft);margin:0 0 32px;font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-a.game{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border-radius:20px;padding:22px;min-height:170px;border:2px solid transparent;transition:transform .15s,border-color .15s}
-a.game:hover,a.game:focus-visible{border-color:var(--amber);transform:translateY(-2px);outline:none}
-.tag{font-size:13px;font-weight:600;color:var(--amber)}
-.name{font-size:24px;font-weight:600;line-height:1.15}
-.desc{color:var(--soft);font-size:15px}
-.go{margin-top:auto;font-weight:600;color:var(--amber)}
-.band{height:8px;border-radius:6px;margin-bottom:8px}
-footer{margin-top:40px;color:var(--soft);font-size:14px;opacity:.75}
-@media (prefers-reduced-motion:reduce){a.game{transition:none}}
+  :root{--bg:#0e1116;--card:#171c24;--line:#2a3240;--txt:#e8ecf2;--mut:#93a0b4;--acc:#5ad1a5;--acc2:#7aa7ff;--err:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:28px 18px}
+  h1{margin:0 0 6px;font-size:1.9rem}
+  p.intro{color:var(--mut);margin:0 0 22px;line-height:1.5}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .who{color:var(--mut)} .who b{color:var(--txt)}
+  button,.btn{font:inherit;border:1px solid var(--line);background:#202734;color:var(--txt);padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+  button.pri,.btn.pri{background:var(--acc);color:#06281c;border-color:var(--acc);font-weight:600}
+  button:hover,.btn:hover{filter:brightness(1.12)}
+  input[type=text],input[type=password]{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e13;color:var(--txt)}
+  label{display:block;margin:12px 0 6px;color:var(--mut);font-size:.92rem}
+  .login{max-width:360px;margin:8vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+  .login h1{font-size:1.5rem;text-align:center}
+  .login p{text-align:center;color:var(--mut);margin:0 0 8px}
+  .login button{width:100%;margin-top:18px;padding:12px}
+  .err{color:var(--err);min-height:1.3em;margin-top:10px;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card h3{margin:0;font-size:1.1rem}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:99px;background:#243042;color:var(--acc2)}
+  .tag.vr{background:#173a2f;color:var(--acc)}
+  .card p{margin:0;color:var(--mut);flex:1;line-height:1.45}
+  .card a{align-self:flex-start}
+  .empty{color:var(--mut);padding:20px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+  .admin{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .admin h2{margin:0 0 4px}
+  .admin .hint{color:var(--mut);margin:0 0 14px;font-size:.92rem;line-height:1.45}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:500}
+  .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:6px}
+  .chk label{margin:0;color:var(--txt);display:flex;gap:8px;align-items:center;font-size:.92rem}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  textarea{width:100%;min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;background:#0b0e13;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+  .small{font-size:.85rem;padding:5px 10px}
+  footer{text-align:center;color:var(--mut);padding:18px;font-size:.85rem}
+  .hidden{display:none!important}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Jocs de FugaTech</h1>
-  <p class="lead">Tria un joc. Els que diuen «VR» són per a les ulleres: obre'ls des del navegador de les Pico i prem «Entrar a VR».</p>
-  <div class="grid">
-    <a class="game" href="https://fuguicat.github.io/bosc-pedres-dretes/">
-      <div class="band" style="background:linear-gradient(90deg,#3f5130,#c9a27a)"></div>
-      <span class="tag">VR · Meditació</span><span class="name">El bosc de les pedres dretes</span>
-      <span class="desc">Posa pedres dretes en equilibri en un bosc, una pedrera, un rierol o una platja.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="academia-unicorns.html">
-      <div class="band" style="background:linear-gradient(90deg,#b98ae8,#f6b6d2)"></div>
-      <span class="tag">VR · Aprendre a llegir</span><span class="name">L'Acadèmia dels Unicorns</span>
-      <span class="desc">Aprèn a llegir i a escriure jugant amb unicorns.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="zona-controlada.html">
-      <div class="band" style="background:linear-gradient(90deg,#f2c14e,#3f4a3c)"></div>
-      <span class="tag">VR · Formació</span><span class="name">Zona controlada</span>
-      <span class="desc">Simulador de radioprotecció: manipula fonts radioactives vigilant la dosi, amb vestit NBQ.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="fpv-simulator.html">
-      <div class="band" style="background:linear-gradient(90deg,#2b4f7a,#e0644f)"></div>
-      <span class="tag">VR · Drons</span><span class="name">FPV FugaTech Simulator</span>
-      <span class="desc">Simulador de vol de drons FPV.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="survival-craft.html">
-      <div class="band" style="background:linear-gradient(90deg,#3d6b3a,#8fd18a)"></div>
-      <span class="tag">Supervivència</span><span class="name">Survival Craft</span>
-      <span class="desc">Sobreviu, construeix i automatitza amb robots.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="caverna-calamar.html">
-      <div class="band" style="background:linear-gradient(90deg,#3a2f4d,#d06a8a)"></div>
-      <span class="tag">Estratègia</span><span class="name">La Caverna del Calamar</span>
-      <span class="desc">Excava la caverna i defensa-la, sol o 1 contra 1.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="manel-lord.html">
-      <div class="band" style="background:linear-gradient(90deg,#6b4a2e,#d9b26a)"></div>
-      <span class="tag">Ciutat medieval</span><span class="name">Manel Lord</span>
-      <span class="desc">Construeix i fes créixer el teu poble medieval.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="taller-reparacions.html">
-      <div class="band" style="background:linear-gradient(90deg,#4a5866,#7cc8ff)"></div>
-      <span class="tag">Reparacions</span><span class="name">Taller de reparacions</span>
-      <span class="desc">Arregla drons, ordinadors i aparells electrònics.</span><span class="go">Jugar →</span></a>
-    <a class="game" href="paradis-drons.html">
-      <div class="band" style="background:linear-gradient(90deg,#4f86b3,#f2d45c)"></div>
-      <span class="tag">Per a nens</span><span class="name">El paradís dels drons</span>
-      <span class="desc">Un conte i joc il·lustrat sobre els drons.</span><span class="go">Jugar →</span></a>
-  </div>
-  <footer>Powered by FugaTech</footer>
+
+  <!-- PANTALLA D'ACCÉS -->
+  <section id="loginView" class="login">
+    <h1>Jocs de FugaTech</h1>
+    <p>Entra amb el teu usuari</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="u">Usuari</label>
+      <input id="u" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="p">Contrasenya</label>
+      <input id="p" type="password" autocomplete="current-password" required>
+      <button class="pri" type="submit">Entrar</button>
+      <div class="err" id="err"></div>
+    </form>
+  </section>
+
+  <!-- PANTALLA DE JOCS -->
+  <section id="gamesView" class="hidden">
+    <div class="bar">
+      <div>
+        <h1>Jocs de FugaTech</h1>
+        <div class="who">Hola, <b id="whoName"></b></div>
+      </div>
+      <button id="logout">Sortir</button>
+    </div>
+    <p class="intro">Els jocs marcats amb <b>VR</b> s'obren al navegador de les ulleres Pico: entra-hi i prem el botó «Entrar a VR».</p>
+    <div class="grid" id="grid"></div>
+
+    <!-- GESTIÓ (només administradors) -->
+    <section id="adminView" class="admin hidden">
+      <h2>Gestió d'usuaris</h2>
+      <p class="hint">Afegeix o edita usuaris i tria quins jocs pot veure cadascun. Els canvis es proven en aquest dispositiu; per fer-los oficials per a tothom, prem «Exporta la configuració» i enganxa el bloc a <code>index.html</code> (o demana-li a Claude que ho pugi a GitHub).</p>
+
+      <table>
+        <thead><tr><th>Usuari</th><th>Jocs</th><th></th></tr></thead>
+        <tbody id="userRows"></tbody>
+      </table>
+
+      <h3 id="formTitle" style="margin:22px 0 4px">Nou usuari</h3>
+      <div class="row">
+        <div><label for="nu">Usuari</label><input id="nu" type="text" autocapitalize="none" spellcheck="false"></div>
+        <div><label for="np">Contrasenya <span id="pwHint"></span></label><input id="np" type="text" autocapitalize="none" spellcheck="false"></div>
+      </div>
+      <label><input type="checkbox" id="nadmin"> Administrador (veu tots els jocs i la gestió)</label>
+      <label>Jocs que pot veure</label>
+      <div class="chk" id="gameChecks"></div>
+      <div class="actions">
+        <button class="pri" id="saveUser">Desa l'usuari</button>
+        <button id="clearForm">Neteja</button>
+        <button id="exportCfg">Exporta la configuració</button>
+        <button id="resetLocal">Descarta canvis locals</button>
+      </div>
+      <div class="err" id="adminMsg" style="text-align:left"></div>
+      <textarea id="exportBox" class="hidden" readonly></textarea>
+    </section>
+  </section>
+
 </main>
+<footer>Powered by FugaTech</footer>
+
+<script>
+/* ============ JOCS ============ */
+const GAMES = [
+  {id:"pedres",   title:"El bosc de les pedres dretes", tags:["VR","Meditació"], vr:true,  url:"https://fuguicat.github.io/bosc-pedres-dretes/", desc:"Apila pedres en equilibri al bosc, la pedrera, el riu o la platja."},
+  {id:"unicorns", title:"L'Acadèmia dels Unicorns",     tags:["VR","Aprendre a llegir"], vr:true, url:"academia-unicorns.html",  desc:"Aprèn a llegir i escriure jugant amb unicorns."},
+  {id:"zona",     title:"Zona controlada",              tags:["VR","Entrenament"], vr:true,  url:"zona-controlada.html",    desc:"Simulador de radioprotecció: manipula fonts radioactives vigilant la dosi, amb vestit NBQ."},
+  {id:"fpv",      title:"FPV Simulator",                tags:["VR","Drons"], vr:true,       url:"fpv-simulator.html",      desc:"Simulador de vol de drons FPV."},
+  {id:"survival", title:"Survival Craft",               tags:["Supervivència"], vr:false,   url:"survival-craft.html",     desc:"Sobreviu, construeix i automatitza amb robots."},
+  {id:"caverna",  title:"La Caverna del Calamar",       tags:["Estratègia"], vr:false,      url:"caverna-calamar.html",    desc:"Excava i defensa la caverna, sol o 1 contra 1."},
+  {id:"manel",    title:"Manel Lord",                   tags:["Ciutat medieval"], vr:false, url:"manel-lord.html",         desc:"Construeix i fes créixer un poble medieval."},
+  {id:"taller",   title:"Taller de reparacions",        tags:["Reparacions"], vr:false,     url:"taller-reparacions.html", desc:"Arregla drons, ordinadors i aparells electrònics."},
+  {id:"drons",    title:"El paradís dels drons",        tags:["Per a nens"], vr:false,      url:"paradis-drons.html",      desc:"Conte il·lustrat i joc sobre els drons."}
+];
+
+/* ============ USUARIS ============
+   hash = SHA-256 de "usuari:contrasenya"
+   games = llista d'id de jocs, o "*" per a tots
+   --- INICI CONFIG USUARIS --- */
+const USERS = {
+  "fugui": {"hash":"2de9ea97b6adad6ad1a8a7cef09c5de6e2bc32f18d9f503be4a44b8f20a8e8aa","admin":true,"games":"*"},
+  "gaia":  {"hash":"1cd9954ccd1efeeaa4b71d81e5035082e2bf1dc52da81b72f3c4061031af97a2","admin":false,"games":["unicorns","survival"]}
+};
+/* --- FI CONFIG USUARIS --- */
+
+/* ============ LÒGICA ============ */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, s){ try{ return (s?sessionStorage:localStorage).getItem(k) }catch(e){ return null } },
+  set(k, v, s){ try{ (s?sessionStorage:localStorage).setItem(k, v) }catch(e){} },
+  del(k, s){ try{ (s?sessionStorage:localStorage).removeItem(k) }catch(e){} }
+};
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function loadUsers(){
+  const local = store.get("fugatech_users_local");
+  if(local){ try{ return JSON.parse(local) }catch(e){} }
+  return JSON.parse(JSON.stringify(USERS));
+}
+let users = loadUsers();
+let current = null;
+
+function allowed(u){
+  if(!u) return [];
+  if(u.admin || u.games === "*") return GAMES;
+  return GAMES.filter(g => u.games.includes(g.id));
+}
+
+function showGames(name){
+  current = name;
+  const u = users[name];
+  $("loginView").classList.add("hidden");
+  $("gamesView").classList.remove("hidden");
+  $("whoName").textContent = name;
+  const list = allowed(u);
+  $("grid").innerHTML = list.length ? "" : '<div class="empty">Encara no tens cap joc assignat.</div>';
+  for(const g of list){
+    const c = document.createElement("div"); c.className = "card";
+    c.innerHTML = `<h3></h3><div class="tags"></div><p></p><a class="btn pri">Jugar →</a>`;
+    c.querySelector("h3").textContent = g.title;
+    c.querySelector("p").textContent = g.desc;
+    c.querySelector("a").href = g.url;
+    const t = c.querySelector(".tags");
+    g.tags.forEach(x => { const s=document.createElement("span"); s.className="tag"+(x==="VR"?" vr":""); s.textContent=x; t.appendChild(s); });
+    $("grid").appendChild(c);
+  }
+  $("adminView").classList.toggle("hidden", !u.admin);
+  if(u.admin) renderAdmin();
+}
+
+function logout(){
+  store.del("fugatech_session", true); store.del("fugatech_session");
+  current = null;
+  $("gamesView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  $("p").value = ""; $("err").textContent = "";
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("u").value.trim().toLowerCase();
+  const pass = $("p").value;
+  const u = users[name];
+  const h = await sha256(name + ":" + pass);
+  if(u && u.hash === h){
+    store.set("fugatech_session", JSON.stringify({name, hash:h}));
+    showGames(name);
+  } else {
+    $("err").textContent = "Usuari o contrasenya incorrectes";
+  }
+});
+$("logout").onclick = logout;
+
+/* ---------- Gestió ---------- */
+let editing = null;
+
+function renderAdmin(){
+  const tb = $("userRows"); tb.innerHTML = "";
+  Object.keys(users).sort().forEach(name => {
+    const u = users[name];
+    const games = (u.admin || u.games==="*") ? "Tots" : (allowed(u).map(g=>g.title).join(", ") || "—");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><b></b>${u.admin?' <span class="tag vr">admin</span>':''}</td><td></td><td style="white-space:nowrap"><button class="small ed">Edita</button> <button class="small del">Esborra</button></td>`;
+    tr.querySelector("b").textContent = name;
+    tr.children[1].textContent = games;
+    tr.querySelector(".ed").onclick = () => editUser(name);
+    tr.querySelector(".del").onclick = () => delUser(name);
+    tb.appendChild(tr);
+  });
+  const box = $("gameChecks");
+  if(!box.childElementCount){
+    GAMES.forEach(g => {
+      const l = document.createElement("label");
+      l.innerHTML = `<input type="checkbox" value="${g.id}"> <span></span>`;
+      l.querySelector("span").textContent = g.title;
+      box.appendChild(l);
+    });
+  }
+}
+
+function editUser(name){
+  editing = name;
+  const u = users[name];
+  $("formTitle").textContent = "Edita: " + name;
+  $("nu").value = name; $("nu").disabled = true;
+  $("np").value = ""; $("pwHint").textContent = "(deixa-la buida per no canviar-la)";
+  $("nadmin").checked = !!u.admin;
+  const set = u.games === "*" ? GAMES.map(g=>g.id) : u.games;
+  $("gameChecks").querySelectorAll("input").forEach(i => i.checked = set.includes(i.value));
+  $("adminMsg").textContent = "";
+  $("formTitle").scrollIntoView({behavior:"smooth"});
+}
+
+function clearForm(){
+  editing = null;
+  $("formTitle").textContent = "Nou usuari";
+  $("nu").value = ""; $("nu").disabled = false;
+  $("np").value = ""; $("pwHint").textContent = "";
+  $("nadmin").checked = false;
+  $("gameChecks").querySelectorAll("input").forEach(i => i.checked = false);
+}
+
+function persistLocal(){ store.set("fugatech_users_local", JSON.stringify(users)); }
+
+$("saveUser").onclick = async () => {
+  const name = (editing || $("nu").value.trim().toLowerCase());
+  const pass = $("np").value;
+  const msg = $("adminMsg"); msg.style.color = "var(--err)";
+  if(!/^[a-z0-9._-]{2,30}$/.test(name)){ msg.textContent = "L'usuari ha de tenir 2-30 lletres minúscules, números, punt, guió o guió baix."; return; }
+  if(!editing && users[name]){ msg.textContent = "Aquest usuari ja existeix. Prem «Edita» a la llista."; return; }
+  if(!editing && !pass){ msg.textContent = "Posa una contrasenya."; return; }
+  const admin = $("nadmin").checked;
+  const games = admin ? "*" : [...$("gameChecks").querySelectorAll("input:checked")].map(i=>i.value);
+  if(editing === current && !admin){ msg.textContent = "No et pots treure l'administració a tu mateix."; return; }
+  const hash = pass ? await sha256(name + ":" + pass) : users[name].hash;
+  users[name] = {hash, admin, games};
+  persistLocal(); clearForm(); renderAdmin();
+  msg.style.color = "var(--acc)"; msg.textContent = "Desat en aquest dispositiu. Exporta la configuració per publicar-ho.";
+};
+
+function delUser(name){
+  if(name === current){ $("adminMsg").textContent = "No et pots esborrar a tu mateix."; return; }
+  delete users[name]; persistLocal(); renderAdmin();
+  $("adminMsg").style.color = "var(--acc)"; $("adminMsg").textContent = "Usuari «" + name + "» esborrat en aquest dispositiu.";
+}
+
+$("clearForm").onclick = clearForm;
+$("exportCfg").onclick = () => {
+  const lines = Object.keys(users).sort().map(n => `  ${JSON.stringify(n)}: ${JSON.stringify(users[n])}`);
+  const out = "const USERS = {\n" + lines.join(",\n") + "\n};";
+  const box = $("exportBox"); box.value = out; box.classList.remove("hidden"); box.select();
+  try{ navigator.clipboard.writeText(out); $("adminMsg").style.color="var(--acc)"; $("adminMsg").textContent = "Copiat! Substitueix el bloc USERS de l'index.html per aquest."; }catch(e){}
+};
+$("resetLocal").onclick = () => {
+  store.del("fugatech_users_local"); users = loadUsers(); clearForm(); renderAdmin();
+  $("adminMsg").style.color="var(--acc)"; $("adminMsg").textContent = "Tornem a la configuració publicada.";
+};
+
+/* Sessió recordada */
+(function(){
+  const s = store.get("fugatech_session");
+  if(!s) return;
+  try{
+    const {name, hash} = JSON.parse(s);
+    if(users[name] && users[name].hash === hash) showGames(name);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
