@@ -2,126 +2,327 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FugaTech">
+<meta name="format-detection" content="telephone=no">
 <title>Jocs de FugaTech</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Cpath d='M20 46V18h24v7H28v5h13v7H28v9z' fill='%23061a12'/%3E%3C/svg%3E">
 <style>
-  :root{--bg:#0e1116;--card:#171c24;--line:#2a3240;--txt:#e8ecf2;--mut:#93a0b4;--acc:#5ad1a5;--acc2:#7aa7ff;--err:#ff6b6b}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column}
-  main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:28px 18px}
-  h1{margin:0 0 6px;font-size:1.9rem}
-  p.intro{color:var(--mut);margin:0 0 22px;line-height:1.5}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-  .who{color:var(--mut)} .who b{color:var(--txt)}
-  button,.btn{font:inherit;border:1px solid var(--line);background:#202734;color:var(--txt);padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
-  button.pri,.btn.pri{background:var(--acc);color:#06281c;border-color:var(--acc);font-weight:600}
-  button:hover,.btn:hover{filter:brightness(1.12)}
-  input[type=text],input[type=password]{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e13;color:var(--txt)}
-  label{display:block;margin:12px 0 6px;color:var(--mut);font-size:.92rem}
-  .login{max-width:360px;margin:8vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
-  .login h1{font-size:1.5rem;text-align:center}
-  .login p{text-align:center;color:var(--mut);margin:0 0 8px}
-  .login button{width:100%;margin-top:18px;padding:12px}
-  .err{color:var(--err);min-height:1.3em;margin-top:10px;text-align:center}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-  .card h3{margin:0;font-size:1.1rem}
-  .tags{display:flex;gap:6px;flex-wrap:wrap}
-  .tag{font-size:.75rem;padding:2px 8px;border-radius:99px;background:#243042;color:var(--acc2)}
-  .tag.vr{background:#173a2f;color:var(--acc)}
-  .card p{margin:0;color:var(--mut);flex:1;line-height:1.45}
-  .card a{align-self:flex-start}
-  .empty{color:var(--mut);padding:20px;border:1px dashed var(--line);border-radius:12px;text-align:center}
-  .admin{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-  .admin h2{margin:0 0 4px}
-  .admin .hint{color:var(--mut);margin:0 0 14px;font-size:.92rem;line-height:1.45}
-  table{width:100%;border-collapse:collapse;font-size:.93rem}
-  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--mut);font-weight:500}
-  .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:6px}
-  .chk label{margin:0;color:var(--txt);display:flex;gap:8px;align-items:center;font-size:.92rem}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  textarea{width:100%;min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;background:#0b0e13;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
-  .small{font-size:.85rem;padding:5px 10px}
-  footer{text-align:center;color:var(--mut);padding:18px;font-size:.85rem}
+  :root{
+    --bg:#0a0d14; --bg2:#0f1420; --panel:#121826; --panel2:#161e2e; --line:#232c3d; --line2:#2e3a50;
+    --txt:#e9edf5; --mut:#8a96ab; --mut2:#64708a;
+    --acc:#10b981; --acc-ink:#04140d; --acc-soft:rgba(16,185,129,.12);
+    --blue:#6ea8ff; --blue-soft:rgba(110,168,255,.12);
+    --err:#f87171; --err-soft:rgba(248,113,113,.1);
+    --r:14px; --r-sm:10px;
+    --shadow:0 10px 30px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.03) inset;
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.5;color:var(--txt);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(16,185,129,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(110,168,255,.08), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    -webkit-tap-highlight-color:transparent;
+  }
+  a{color:inherit}
   .hidden{display:none!important}
-  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- Botons i camps ---------- */
+  .btn{
+    font:inherit;font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:44px;padding:0 18px;border-radius:var(--r-sm);border:1px solid var(--line2);
+    background:var(--panel2);color:var(--txt);cursor:pointer;text-decoration:none;
+    transition:background .15s,border-color .15s,transform .05s,filter .15s;touch-action:manipulation;user-select:none;-webkit-user-select:none
+  }
+  .btn:hover{border-color:#3b4963;background:#1a2336}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible,.field:focus-visible,.user-chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+  .btn.pri:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+  .btn.ghost:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:.85rem}
+  .btn.danger:hover{border-color:var(--err);color:var(--err)}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .field{
+    font:inherit;font-size:16px; /* 16px evita el zoom d'iOS */
+    width:100%;min-height:48px;padding:0 14px;border-radius:var(--r-sm);
+    border:1px solid var(--line2);background:#0b1019;color:var(--txt);transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none
+  }
+  .field:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);outline:none}
+  .lbl{display:block;font-size:.82rem;font-weight:600;color:var(--mut);margin:16px 0 6px;letter-spacing:.02em}
+
+  /* ---------- Marca ---------- */
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#10b981,#0ea5a4);display:grid;place-items:center;color:var(--acc-ink);font-weight:800;font-size:1.15rem;flex:none;box-shadow:0 6px 18px rgba(16,185,129,.25)}
+  .brand-name{font-weight:700;letter-spacing:.01em}
+  .brand-name small{display:block;font-weight:500;color:var(--mut);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+
+  /* ---------- Accés ---------- */
+  .auth-wrap{flex:1;display:grid;place-items:center;padding:calc(24px + var(--safe-t)) calc(18px + var(--safe-r)) calc(24px + var(--safe-b)) calc(18px + var(--safe-l))}
+  .auth{width:100%;max-width:420px}
+  .auth-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:30px 26px;box-shadow:var(--shadow)}
+  .auth .brand{justify-content:center;margin-bottom:22px}
+  .welcome{text-align:center;margin:0 0 6px;font-size:1.35rem;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+  .welcome em{font-style:normal;background:linear-gradient(90deg,#34d399,#6ea8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{text-align:center;color:var(--mut);margin:0 0 22px;font-size:.95rem}
+  .auth .btn.pri{width:100%;margin-top:20px;min-height:50px;font-size:1rem}
+  .msg{min-height:1.4em;margin-top:12px;font-size:.9rem;text-align:center}
+  .msg.err{color:var(--err)} .msg.ok{color:var(--acc)}
+  .auth-foot{text-align:center;color:var(--mut2);font-size:.8rem;margin-top:18px}
+
+  .known-title{font-size:.82rem;font-weight:600;color:var(--mut);letter-spacing:.02em;margin:0 0 10px}
+  .known{display:grid;gap:10px}
+  .user-chip{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px 8px 10px;
+    border-radius:12px;border:1px solid var(--line2);background:#0f1522;color:var(--txt);cursor:pointer;font:inherit;text-align:left;
+    transition:border-color .15s,background .15s;touch-action:manipulation
+  }
+  .user-chip:hover{border-color:var(--acc);background:#111a28}
+  .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;text-transform:uppercase}
+  .user-chip .nm{flex:1;font-weight:600;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .user-chip .forget{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mut2);font-size:1.2rem;line-height:1}
+  .user-chip .forget:hover{background:rgba(255,255,255,.06);color:var(--err)}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--mut2);font-size:.8rem;margin:18px 0 4px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .selected{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#0f1522;border:1px solid var(--line2)}
+  .selected .nm{flex:1;font-weight:600}
+  .pw-wrap{position:relative}
+  .pw-wrap .field{padding-right:52px}
+  .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:transparent;color:var(--mut);cursor:pointer;border-radius:8px;display:grid;place-items:center}
+  .pw-eye:hover{color:var(--txt)}
+
+  /* ---------- App ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:10;backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);
+    background:rgba(10,13,20,.78);border-bottom:1px solid var(--line);
+    padding:calc(10px + var(--safe-t)) calc(18px + var(--safe-r)) 10px calc(18px + var(--safe-l))
+  }
+  .topbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .me{display:flex;align-items:center;gap:10px}
+  .me .avatar{width:34px;height:34px;font-size:.9rem}
+  .me .nm{font-weight:600;font-size:.92rem}
+  .me .role{font-size:.75rem;color:var(--mut)}
+  .tabs{display:flex;gap:4px;background:#0d1220;border:1px solid var(--line);padding:4px;border-radius:12px}
+  .tab{font:inherit;font-size:.9rem;font-weight:600;border:0;background:transparent;color:var(--mut);padding:0 14px;min-height:36px;border-radius:9px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--panel2);color:var(--txt);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+
+  main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:26px calc(18px + var(--safe-r)) calc(30px + var(--safe-b)) calc(18px + var(--safe-l))}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+  .hero h1{margin:0;font-size:clamp(1.4rem,2.6vw,2rem);letter-spacing:-.02em;line-height:1.2}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,#34d399,#6ea8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:6px 0 0;color:var(--mut);max-width:640px}
+  .search{position:relative;width:100%;max-width:300px}
+  .search .field{padding-left:40px;min-height:44px}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut2)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{
+    position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s
+  }
+  .card:hover{border-color:#34445e;transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card-top{height:92px;position:relative;display:flex;align-items:flex-end;padding:14px 16px}
+  .card-top .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.5rem;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+  .card-top .vr{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18)}
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{margin:0;font-size:1.05rem;letter-spacing:-.01em}
+  .card .cat{font-size:.78rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .card p{margin:2px 0 10px;color:var(--mut);font-size:.92rem;flex:1}
+  .card .btn{align-self:stretch}
+  .empty{color:var(--mut);padding:36px 20px;border:1px dashed var(--line2);border-radius:var(--r);text-align:center;grid-column:1/-1}
+
+  /* ---------- Gestió ---------- */
+  .admin-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .panel h2{margin:0 0 4px;font-size:1.1rem}
+  .panel .hint{color:var(--mut);margin:0 0 14px;font-size:.88rem}
+  .ulist{display:grid;gap:8px}
+  .urow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1522}
+  .urow .info{flex:1;min-width:0}
+  .urow .nm{font-weight:600;display:flex;align-items:center;gap:8px}
+  .urow .gm{font-size:.82rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--acc-soft);color:var(--acc)}
+  .urow .acts{display:flex;gap:6px;flex:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .opt{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#0f1522;cursor:pointer;font-size:.9rem}
+  .opt input{width:18px;height:18px;accent-color:var(--acc);flex:none;margin:0}
+  .opt.wide{grid-column:1/-1;margin-top:14px}
+  .acts-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  textarea.field{min-height:170px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.5;margin-top:12px;resize:vertical}
+  .msg.left{text-align:left}
+
+  footer{text-align:center;color:var(--mut2);font-size:.8rem;padding:14px 18px calc(16px + var(--safe-b))}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:860px){ .admin-grid{grid-template-columns:1fr} }
+  @media (max-width:600px){
+    .me .txt{display:none}
+    .hero{align-items:stretch} .search{max-width:none}
+    .grid{grid-template-columns:1fr;gap:12px}
+    .card-top{height:76px}
+    .row2,.chk{grid-template-columns:1fr}
+    .auth-card{padding:24px 18px;border-radius:18px}
+    .welcome{font-size:1.2rem}
+    .urow{flex-wrap:wrap} .urow .acts{width:100%} .urow .acts .btn{flex:1}
+  }
+  @media (max-width:380px){ .brand-name small{display:none} .tab{padding:0 10px} }
+  @media (hover:none){ .card:hover{transform:none;box-shadow:none} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
 <body>
-<main>
 
-  <!-- PANTALLA D'ACCÉS -->
-  <section id="loginView" class="login">
-    <h1>Jocs de FugaTech</h1>
-    <p>Entra amb el teu usuari</p>
-    <form id="loginForm" autocomplete="on">
-      <label for="u">Usuari</label>
-      <input id="u" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-      <label for="p">Contrasenya</label>
-      <input id="p" type="password" autocomplete="current-password" required>
-      <button class="pri" type="submit">Entrar</button>
-      <div class="err" id="err"></div>
-    </form>
-  </section>
-
-  <!-- PANTALLA DE JOCS -->
-  <section id="gamesView" class="hidden">
-    <div class="bar">
-      <div>
-        <h1>Jocs de FugaTech</h1>
-        <div class="who">Hola, <b id="whoName"></b></div>
+<!-- ================= ACCÉS ================= -->
+<div id="authView" class="auth-wrap">
+  <div class="auth">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="logo">F</div>
+        <div class="brand-name">FugaTech<small>Technology made tangible</small></div>
       </div>
-      <button id="logout">Sortir</button>
+      <h1 class="welcome">Benvingut al gran univers <em>tecnològic i de creixement</em> FugaTech</h1>
+      <p class="sub" id="authSub">Inicia la sessió per accedir als teus jocs</p>
+
+      <!-- Usuaris recordats -->
+      <div id="knownBox" class="hidden">
+        <p class="known-title">Continua com a</p>
+        <div class="known" id="knownList"></div>
+        <div class="divider">o bé</div>
+        <button class="btn ghost" id="otherUser" type="button" style="width:100%">Entra amb un altre usuari</button>
+      </div>
+
+      <!-- Formulari -->
+      <form id="loginForm" class="hidden" autocomplete="on" novalidate>
+        <div id="selBox" class="selected hidden">
+          <div class="avatar" id="selAv"></div>
+          <div class="nm" id="selName"></div>
+          <button class="btn ghost sm" type="button" id="changeUser">Canvia</button>
+        </div>
+        <div id="userField">
+          <label class="lbl" for="u">Usuari</label>
+          <input class="field" id="u" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text">
+        </div>
+        <label class="lbl" for="p">Contrasenya</label>
+        <div class="pw-wrap">
+          <input class="field" id="p" name="password" type="password" autocomplete="current-password">
+          <button class="pw-eye" type="button" id="eye" aria-label="Mostra la contrasenya">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <button class="btn pri" type="submit" id="loginBtn">Entrar</button>
+        <div class="msg err" id="err" role="alert" aria-live="polite"></div>
+      </form>
     </div>
-    <p class="intro">Els jocs marcats amb <b>VR</b> s'obren al navegador de les ulleres Pico: entra-hi i prem el botó «Entrar a VR».</p>
-    <div class="grid" id="grid"></div>
+    <div class="auth-foot">© <span id="yr"></span> FugaTech · Catalunya</div>
+  </div>
+</div>
 
-    <!-- GESTIÓ (només administradors) -->
-    <section id="adminView" class="admin hidden">
-      <h2>Gestió d'usuaris</h2>
-      <p class="hint">Afegeix o edita usuaris i tria quins jocs pot veure cadascun. Els canvis es proven en aquest dispositiu; per fer-los oficials per a tothom, prem «Exporta la configuració» i enganxa el bloc a <code>index.html</code> (o demana-li a Claude que ho pugi a GitHub).</p>
-
-      <table>
-        <thead><tr><th>Usuari</th><th>Jocs</th><th></th></tr></thead>
-        <tbody id="userRows"></tbody>
-      </table>
-
-      <h3 id="formTitle" style="margin:22px 0 4px">Nou usuari</h3>
-      <div class="row">
-        <div><label for="nu">Usuari</label><input id="nu" type="text" autocapitalize="none" spellcheck="false"></div>
-        <div><label for="np">Contrasenya <span id="pwHint"></span></label><input id="np" type="text" autocapitalize="none" spellcheck="false"></div>
+<!-- ================= APP ================= -->
+<div id="appView" class="hidden" style="display:flex;flex-direction:column;flex:1">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="logo">F</div>
+        <div class="brand-name">FugaTech<small>Jocs</small></div>
       </div>
-      <label><input type="checkbox" id="nadmin"> Administrador (veu tots els jocs i la gestió)</label>
-      <label>Jocs que pot veure</label>
-      <div class="chk" id="gameChecks"></div>
-      <div class="actions">
-        <button class="pri" id="saveUser">Desa l'usuari</button>
-        <button id="clearForm">Neteja</button>
-        <button id="exportCfg">Exporta la configuració</button>
-        <button id="resetLocal">Descarta canvis locals</button>
+      <nav class="tabs hidden" id="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="games">Jocs</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="admin">Gestió</button>
+      </nav>
+      <div class="me">
+        <div class="avatar" id="meAv"></div>
+        <div class="txt"><div class="nm" id="meName"></div><div class="role" id="meRole"></div></div>
+        <button class="btn sm" id="logout" title="Tanca la sessió">Surt</button>
       </div>
-      <div class="err" id="adminMsg" style="text-align:left"></div>
-      <textarea id="exportBox" class="hidden" readonly></textarea>
+    </div>
+  </header>
+
+  <main>
+    <!-- Jocs -->
+    <section id="gamesTab">
+      <div class="hero">
+        <div>
+          <h1>Benvingut al gran univers <em>tecnològic i de creixement</em> FugaTech</h1>
+          <p>Els jocs marcats amb <b>VR</b> s'obren al navegador de les ulleres Pico: entra-hi i prem «Entrar a VR».</p>
+        </div>
+        <label class="search">
+          <span class="sr">Cerca un joc</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="field" id="q" type="search" placeholder="Cerca un joc…" autocomplete="off">
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
     </section>
-  </section>
 
-</main>
-<footer>Powered by FugaTech</footer>
+    <!-- Gestió -->
+    <section id="adminTab" class="hidden">
+      <div class="hero">
+        <div>
+          <h1>Gestió d'usuaris</h1>
+          <p>Crea usuaris i decideix quins jocs pot veure cadascun. Els canvis es proven en aquest dispositiu; per publicar-los per a tothom, exporta la configuració.</p>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div class="panel">
+          <h2>Usuaris</h2>
+          <p class="hint" id="userCount"></p>
+          <div class="ulist" id="userRows"></div>
+          <div class="acts-row">
+            <button class="btn" id="exportCfg">Exporta la configuració</button>
+            <button class="btn ghost" id="resetLocal">Descarta canvis locals</button>
+          </div>
+          <textarea class="field hidden" id="exportBox" readonly></textarea>
+        </div>
+        <div class="panel">
+          <h2 id="formTitle">Nou usuari</h2>
+          <p class="hint" id="formHint">Omple les dades i marca els jocs permesos.</p>
+          <div class="row2">
+            <div><label class="lbl" for="nu" style="margin-top:0">Usuari</label><input class="field" id="nu" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+            <div><label class="lbl" for="np" style="margin-top:0">Contrasenya</label><input class="field" id="np" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <label class="opt wide"><input type="checkbox" id="nadmin"> Administrador · veu tots els jocs i la gestió</label>
+          <label class="lbl">Jocs permesos</label>
+          <div class="chk" id="gameChecks"></div>
+          <div class="acts-row">
+            <button class="btn pri" id="saveUser">Desa l'usuari</button>
+            <button class="btn ghost" id="clearForm">Neteja</button>
+          </div>
+          <div class="msg left" id="adminMsg" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Powered by FugaTech · Technology made tangible</footer>
+</div>
 
 <script>
 /* ============ JOCS ============ */
 const GAMES = [
-  {id:"pedres",   title:"El bosc de les pedres dretes", tags:["VR","Meditació"], vr:true,  url:"https://fuguicat.github.io/bosc-pedres-dretes/", desc:"Apila pedres en equilibri al bosc, la pedrera, el riu o la platja."},
-  {id:"unicorns", title:"L'Acadèmia dels Unicorns",     tags:["VR","Aprendre a llegir"], vr:true, url:"academia-unicorns.html",  desc:"Aprèn a llegir i escriure jugant amb unicorns."},
-  {id:"zona",     title:"Zona controlada",              tags:["VR","Entrenament"], vr:true,  url:"zona-controlada.html",    desc:"Simulador de radioprotecció: manipula fonts radioactives vigilant la dosi, amb vestit NBQ."},
-  {id:"fpv",      title:"FPV Simulator",                tags:["VR","Drons"], vr:true,       url:"fpv-simulator.html",      desc:"Simulador de vol de drons FPV."},
-  {id:"survival", title:"Survival Craft",               tags:["Supervivència"], vr:false,   url:"survival-craft.html",     desc:"Sobreviu, construeix i automatitza amb robots."},
-  {id:"caverna",  title:"La Caverna del Calamar",       tags:["Estratègia"], vr:false,      url:"caverna-calamar.html",    desc:"Excava i defensa la caverna, sol o 1 contra 1."},
-  {id:"manel",    title:"Manel Lord",                   tags:["Ciutat medieval"], vr:false, url:"manel-lord.html",         desc:"Construeix i fes créixer un poble medieval."},
-  {id:"taller",   title:"Taller de reparacions",        tags:["Reparacions"], vr:false,     url:"taller-reparacions.html", desc:"Arregla drons, ordinadors i aparells electrònics."},
-  {id:"drons",    title:"El paradís dels drons",        tags:["Per a nens"], vr:false,      url:"paradis-drons.html",      desc:"Conte il·lustrat i joc sobre els drons."}
+  {id:"pedres",   title:"El bosc de les pedres dretes", cat:"Meditació",        vr:true,  icon:"🪨", c:["#14532d","#0f766e"], url:"https://fuguicat.github.io/bosc-pedres-dretes/", desc:"Apila pedres en equilibri al bosc, la pedrera, el riu o la platja."},
+  {id:"unicorns", title:"L'Acadèmia dels Unicorns",     cat:"Aprendre a llegir", vr:true,  icon:"🦄", c:["#86198f","#6d28d9"], url:"academia-unicorns.html",  desc:"Aprèn a llegir i escriure jugant amb unicorns."},
+  {id:"zona",     title:"Zona controlada",              cat:"Entrenament",      vr:true,  icon:"☢️", c:["#854d0e","#b45309"], url:"zona-controlada.html",    desc:"Simulador de radioprotecció: manipula fonts radioactives vigilant la dosi, amb vestit NBQ."},
+  {id:"fpv",      title:"FPV Simulator",                cat:"Drons",            vr:true,  icon:"🛸", c:["#1e3a8a","#0369a1"], url:"fpv-simulator.html",      desc:"Simulador de vol de drons FPV."},
+  {id:"survival", title:"Survival Craft",               cat:"Supervivència",    vr:false, icon:"🤖", c:["#3f6212","#166534"], url:"survival-craft.html",     desc:"Sobreviu, construeix i automatitza amb robots."},
+  {id:"caverna",  title:"La Caverna del Calamar",       cat:"Estratègia",       vr:false, icon:"🦑", c:["#7f1d1d","#9f1239"], url:"caverna-calamar.html",    desc:"Excava i defensa la caverna, sol o 1 contra 1."},
+  {id:"manel",    title:"Manel Lord",                   cat:"Ciutat medieval",  vr:false, icon:"🏰", c:["#78350f","#57534e"], url:"manel-lord.html",         desc:"Construeix i fes créixer un poble medieval."},
+  {id:"taller",   title:"Taller de reparacions",        cat:"Reparacions",      vr:false, icon:"🔧", c:["#334155","#0e7490"], url:"taller-reparacions.html", desc:"Arregla drons, ordinadors i aparells electrònics."},
+  {id:"drons",    title:"El paradís dels drons",        cat:"Per a nens",       vr:false, icon:"🚁", c:["#0c4a6e","#4338ca"], url:"paradis-drons.html",      desc:"Conte il·lustrat i joc sobre els drons."}
 ];
 
 /* ============ USUARIS ============
@@ -134,171 +335,285 @@ const USERS = {
 };
 /* --- FI CONFIG USUARIS --- */
 
-/* ============ LÒGICA ============ */
+/* ============ UTILITATS ============ */
 const $ = id => document.getElementById(id);
+const K = {users:"fugatech_users_local", known:"fugatech_known_users", session:"fugatech_session"};
 const store = {
-  get(k, s){ try{ return (s?sessionStorage:localStorage).getItem(k) }catch(e){ return null } },
-  set(k, v, s){ try{ (s?sessionStorage:localStorage).setItem(k, v) }catch(e){} },
-  del(k, s){ try{ (s?sessionStorage:localStorage).removeItem(k) }catch(e){} }
+  get(k,s){ try{ return (s?sessionStorage:localStorage).getItem(k) }catch(e){ return null } },
+  set(k,v,s){ try{ (s?sessionStorage:localStorage).setItem(k,v) }catch(e){} },
+  del(k,s){ try{ (s?sessionStorage:localStorage).removeItem(k) }catch(e){} }
 };
+const COLORS = ["#10b981","#6366f1","#ec4899","#f59e0b","#06b6d4","#8b5cf6","#ef4444","#22c55e"];
+function colorFor(n){ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return COLORS[h%COLORS.length]; }
+function avatar(el,n){ el.textContent=(n[0]||"?"); el.style.background=colorFor(n); }
 
+/* SHA-256: Web Crypto si existeix; si no (navegadors antics / http), versió JS */
 async function sha256(text){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(window.crypto && crypto.subtle && window.isSecureContext!==false){
+    try{
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }catch(e){}
+  }
+  return sha256js(text);
+}
+function sha256js(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  const bytes = unescape(encodeURIComponent(ascii)); const words=[]; const bl=bytes.length*8;
+  const K=[],H=[]; let p=0;
+  for(let c=2;p<64;c++){let pr=true;for(let d=2;d*d<=c;d++)if(c%d===0){pr=false;break}
+    if(pr){ if(p<8)H[p]=(Math.pow(c,.5)*4294967296)|0; K[p++]=(Math.pow(c,1/3)*4294967296)|0; } }
+  let s=bytes+"\x80"; while(s.length%64-56)s+="\x00";
+  for(let i=0;i<s.length;i++) words[i>>2]|=s.charCodeAt(i)<<((3-i)%4)*8;
+  words[words.length]=((bl/4294967296)|0); words[words.length]=bl;
+  let h=H.slice(0);
+  for(let j=0;j<words.length;){
+    const w=words.slice(j,j+=16); const old=h.slice(0); h=h.slice(0,8);
+    for(let i=0;i<64;i++){
+      const w15=w[i-15],w2=w[i-2],a=h[0],e=h[4];
+      const t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^(~e&h[6]))+K[i]+
+        (w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+      h=[(t1+t2)|0].concat(h); h[4]=(h[4]+t1)|0; h.length=8;
+    }
+    for(let i=0;i<8;i++) h[i]=(h[i]+old[i])|0;
+  }
+  return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
 }
 
 function loadUsers(){
-  const local = store.get("fugatech_users_local");
-  if(local){ try{ return JSON.parse(local) }catch(e){} }
+  const l = store.get(K.users);
+  if(l){ try{ return JSON.parse(l) }catch(e){} }
   return JSON.parse(JSON.stringify(USERS));
 }
 let users = loadUsers();
 let current = null;
+let selected = null;   // usuari recordat triat
 
+/* ---- Usuaris recordats (només després d'entrar correctament) ---- */
+function getKnown(){ try{ const a=JSON.parse(store.get(K.known)||"[]"); return Array.isArray(a)?a.filter(n=>users[n]):[] }catch(e){ return [] } }
+function rememberUser(n){ const a=getKnown().filter(x=>x!==n); a.unshift(n); store.set(K.known, JSON.stringify(a.slice(0,6))); }
+function forgetUser(n){ store.set(K.known, JSON.stringify(getKnown().filter(x=>x!==n))); }
+
+/* ============ PANTALLA D'ACCÉS ============ */
+function renderAuth(){
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  $("err").textContent = ""; $("p").value = "";
+  const known = getKnown();
+  if(selected){
+    $("knownBox").classList.add("hidden");
+    $("loginForm").classList.remove("hidden");
+    $("selBox").classList.remove("hidden");
+    $("userField").classList.add("hidden");
+    $("selName").textContent = selected; avatar($("selAv"), selected);
+    $("u").value = selected;
+    $("authSub").textContent = "Introdueix la contrasenya per continuar";
+    setTimeout(()=>$("p").focus(), 50);
+  } else if(known.length){
+    $("knownBox").classList.remove("hidden");
+    $("loginForm").classList.add("hidden");
+    $("authSub").textContent = "Tria el teu usuari";
+    const list = $("knownList"); list.innerHTML = "";
+    known.forEach(n=>{
+      const b = document.createElement("div");
+      b.className="user-chip"; b.setAttribute("role","button"); b.tabIndex=0;
+      b.innerHTML = `<div class="avatar"></div><div class="nm"></div><span class="forget" role="button" tabindex="0" aria-label="Oblida aquest usuari" title="Oblida aquest usuari">×</span>`;
+      avatar(b.querySelector(".avatar"), n); b.querySelector(".nm").textContent = n;
+      const pick = ()=>{ selected=n; renderAuth(); };
+      b.addEventListener("click", e=>{ if(e.target.closest(".forget")) return; pick(); });
+      b.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ") && !e.target.closest(".forget")){ e.preventDefault(); pick(); }});
+      const f = b.querySelector(".forget");
+      const doForget = e=>{ e.stopPropagation(); forgetUser(n); renderAuth(); };
+      f.addEventListener("click", doForget);
+      f.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); doForget(e); }});
+      list.appendChild(b);
+    });
+  } else {
+    $("knownBox").classList.add("hidden");
+    $("loginForm").classList.remove("hidden");
+    $("selBox").classList.add("hidden");
+    $("userField").classList.remove("hidden");
+    $("u").value = "";
+    $("authSub").textContent = "Inicia la sessió per accedir als teus jocs";
+  }
+}
+$("otherUser").onclick = ()=>{
+  selected=null;
+  $("knownBox").classList.add("hidden"); $("loginForm").classList.remove("hidden");
+  $("selBox").classList.add("hidden"); $("userField").classList.remove("hidden");
+  $("u").value=""; $("authSub").textContent="Inicia la sessió amb el teu usuari";
+  setTimeout(()=>$("u").focus(),50);
+};
+$("changeUser").onclick = ()=>{ selected=null; renderAuth(); };
+$("eye").onclick = ()=>{ const p=$("p"); const show=p.type==="password"; p.type=show?"text":"password"; $("eye").setAttribute("aria-label", show?"Amaga la contrasenya":"Mostra la contrasenya"); };
+
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const name = (selected || $("u").value).trim().toLowerCase();
+  const pass = $("p").value;
+  if(!name || !pass){ $("err").textContent = "Escriu l'usuari i la contrasenya."; return; }
+  $("loginBtn").disabled = true;
+  const h = await sha256(name + ":" + pass);
+  $("loginBtn").disabled = false;
+  const u = users[name];
+  if(u && u.hash === h){
+    rememberUser(name);                       // només es recorda si ha entrat bé
+    store.set(K.session, JSON.stringify({name, hash:h}), true);
+    selected = null;
+    enterApp(name);
+  } else {
+    $("err").textContent = "Usuari o contrasenya incorrectes.";
+    $("p").value = ""; $("p").focus();
+  }
+});
+
+/* ============ APP ============ */
 function allowed(u){
   if(!u) return [];
-  if(u.admin || u.games === "*") return GAMES;
-  return GAMES.filter(g => u.games.includes(g.id));
+  if(u.admin || u.games==="*") return GAMES;
+  return GAMES.filter(g=>u.games.includes(g.id));
 }
-
-function showGames(name){
+function enterApp(name){
   current = name;
   const u = users[name];
-  $("loginView").classList.add("hidden");
-  $("gamesView").classList.remove("hidden");
-  $("whoName").textContent = name;
-  const list = allowed(u);
-  $("grid").innerHTML = list.length ? "" : '<div class="empty">Encara no tens cap joc assignat.</div>';
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("meName").textContent = name; avatar($("meAv"), name);
+  $("meRole").textContent = u.admin ? "Administrador" : "Jugador";
+  $("tabs").classList.toggle("hidden", !u.admin);
+  $("q").value = "";
+  showTab("games");
+  renderGames();
+  if(u.admin) renderAdmin();
+  window.scrollTo(0,0);
+}
+function renderGames(){
+  const q = $("q").value.trim().toLowerCase();
+  const list = allowed(users[current]).filter(g=>!q || (g.title+" "+g.cat+" "+g.desc).toLowerCase().includes(q));
+  const grid = $("grid"); grid.innerHTML = "";
+  if(!list.length){ grid.innerHTML = `<div class="empty">${q?"Cap joc coincideix amb la cerca.":"Encara no tens cap joc assignat. Parla amb l'administrador."}</div>`; return; }
   for(const g of list){
-    const c = document.createElement("div"); c.className = "card";
-    c.innerHTML = `<h3></h3><div class="tags"></div><p></p><a class="btn pri">Jugar →</a>`;
+    const c = document.createElement("article"); c.className="card";
+    c.innerHTML = `<div class="card-top"><div class="ic"></div>${g.vr?'<span class="vr">VR</span>':''}</div>
+      <div class="card-body"><span class="cat"></span><h3></h3><p></p><a class="btn pri">Jugar</a></div>`;
+    c.querySelector(".card-top").style.background = `linear-gradient(135deg,${g.c[0]},${g.c[1]})`;
+    c.querySelector(".ic").textContent = g.icon;
+    c.querySelector(".cat").textContent = g.cat;
     c.querySelector("h3").textContent = g.title;
     c.querySelector("p").textContent = g.desc;
     c.querySelector("a").href = g.url;
-    const t = c.querySelector(".tags");
-    g.tags.forEach(x => { const s=document.createElement("span"); s.className="tag"+(x==="VR"?" vr":""); s.textContent=x; t.appendChild(s); });
-    $("grid").appendChild(c);
+    grid.appendChild(c);
   }
-  $("adminView").classList.toggle("hidden", !u.admin);
-  if(u.admin) renderAdmin();
 }
+$("q").addEventListener("input", renderGames);
 
-function logout(){
-  store.del("fugatech_session", true); store.del("fugatech_session");
-  current = null;
-  $("gamesView").classList.add("hidden");
-  $("loginView").classList.remove("hidden");
-  $("p").value = ""; $("err").textContent = "";
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t ? "true":"false"));
+  $("gamesTab").classList.toggle("hidden", t!=="games");
+  $("adminTab").classList.toggle("hidden", t!=="admin");
 }
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const name = $("u").value.trim().toLowerCase();
-  const pass = $("p").value;
-  const u = users[name];
-  const h = await sha256(name + ":" + pass);
-  if(u && u.hash === h){
-    store.set("fugatech_session", JSON.stringify({name, hash:h}));
-    showGames(name);
-  } else {
-    $("err").textContent = "Usuari o contrasenya incorrectes";
-  }
-});
-$("logout").onclick = logout;
+$("logout").onclick = ()=>{
+  store.del(K.session, true); store.del(K.session);
+  current = null; selected = null;
+  renderAuth();
+};
 
-/* ---------- Gestió ---------- */
+/* ============ GESTIÓ ============ */
 let editing = null;
+function msg(t, ok){ const m=$("adminMsg"); m.textContent=t; m.className="msg left "+(ok?"ok":"err"); }
 
 function renderAdmin(){
-  const tb = $("userRows"); tb.innerHTML = "";
-  Object.keys(users).sort().forEach(name => {
-    const u = users[name];
-    const games = (u.admin || u.games==="*") ? "Tots" : (allowed(u).map(g=>g.title).join(", ") || "—");
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td><b></b>${u.admin?' <span class="tag vr">admin</span>':''}</td><td></td><td style="white-space:nowrap"><button class="small ed">Edita</button> <button class="small del">Esborra</button></td>`;
-    tr.querySelector("b").textContent = name;
-    tr.children[1].textContent = games;
-    tr.querySelector(".ed").onclick = () => editUser(name);
-    tr.querySelector(".del").onclick = () => delUser(name);
-    tb.appendChild(tr);
+  const names = Object.keys(users).sort();
+  $("userCount").textContent = names.length + (names.length===1?" usuari":" usuaris");
+  const box = $("userRows"); box.innerHTML = "";
+  names.forEach(n=>{
+    const u = users[n];
+    const games = (u.admin||u.games==="*") ? "Tots els jocs" : (allowed(u).map(g=>g.title).join(" · ") || "Cap joc");
+    const r = document.createElement("div"); r.className="urow";
+    r.innerHTML = `<div class="avatar"></div><div class="info"><div class="nm"><span></span>${u.admin?'<span class="badge">Admin</span>':''}</div><div class="gm"></div></div>
+      <div class="acts"><button class="btn sm ed">Edita</button><button class="btn sm danger del">Esborra</button></div>`;
+    avatar(r.querySelector(".avatar"), n);
+    r.querySelector(".nm span").textContent = n;
+    r.querySelector(".gm").textContent = games; r.querySelector(".gm").title = games;
+    r.querySelector(".ed").onclick = ()=>editUser(n);
+    r.querySelector(".del").onclick = ()=>delUser(n);
+    box.appendChild(r);
   });
-  const box = $("gameChecks");
-  if(!box.childElementCount){
-    GAMES.forEach(g => {
-      const l = document.createElement("label");
-      l.innerHTML = `<input type="checkbox" value="${g.id}"> <span></span>`;
-      l.querySelector("span").textContent = g.title;
-      box.appendChild(l);
+  const ch = $("gameChecks");
+  if(!ch.childElementCount){
+    GAMES.forEach(g=>{
+      const l = document.createElement("label"); l.className="opt";
+      l.innerHTML = `<input type="checkbox" value="${g.id}"><span></span>`;
+      l.querySelector("span").textContent = g.icon + " " + g.title;
+      ch.appendChild(l);
     });
   }
 }
-
-function editUser(name){
-  editing = name;
-  const u = users[name];
-  $("formTitle").textContent = "Edita: " + name;
-  $("nu").value = name; $("nu").disabled = true;
-  $("np").value = ""; $("pwHint").textContent = "(deixa-la buida per no canviar-la)";
+function editUser(n){
+  editing = n; const u = users[n];
+  $("formTitle").textContent = "Edita: " + n;
+  $("formHint").textContent = "Deixa la contrasenya buida per no canviar-la.";
+  $("nu").value = n; $("nu").disabled = true; $("np").value = "";
   $("nadmin").checked = !!u.admin;
-  const set = u.games === "*" ? GAMES.map(g=>g.id) : u.games;
-  $("gameChecks").querySelectorAll("input").forEach(i => i.checked = set.includes(i.value));
-  $("adminMsg").textContent = "";
-  $("formTitle").scrollIntoView({behavior:"smooth"});
+  const set = u.games==="*" ? GAMES.map(g=>g.id) : u.games;
+  $("gameChecks").querySelectorAll("input").forEach(i=>i.checked=set.includes(i.value));
+  msg("");
+  $("formTitle").scrollIntoView({behavior:"smooth", block:"start"});
 }
-
 function clearForm(){
   editing = null;
   $("formTitle").textContent = "Nou usuari";
-  $("nu").value = ""; $("nu").disabled = false;
-  $("np").value = ""; $("pwHint").textContent = "";
-  $("nadmin").checked = false;
-  $("gameChecks").querySelectorAll("input").forEach(i => i.checked = false);
+  $("formHint").textContent = "Omple les dades i marca els jocs permesos.";
+  $("nu").value=""; $("nu").disabled=false; $("np").value=""; $("nadmin").checked=false;
+  $("gameChecks").querySelectorAll("input").forEach(i=>i.checked=false);
 }
+function persist(){ store.set(K.users, JSON.stringify(users)); }
 
-function persistLocal(){ store.set("fugatech_users_local", JSON.stringify(users)); }
-
-$("saveUser").onclick = async () => {
-  const name = (editing || $("nu").value.trim().toLowerCase());
+$("saveUser").onclick = async ()=>{
+  const n = editing || $("nu").value.trim().toLowerCase();
   const pass = $("np").value;
-  const msg = $("adminMsg"); msg.style.color = "var(--err)";
-  if(!/^[a-z0-9._-]{2,30}$/.test(name)){ msg.textContent = "L'usuari ha de tenir 2-30 lletres minúscules, números, punt, guió o guió baix."; return; }
-  if(!editing && users[name]){ msg.textContent = "Aquest usuari ja existeix. Prem «Edita» a la llista."; return; }
-  if(!editing && !pass){ msg.textContent = "Posa una contrasenya."; return; }
+  if(!/^[a-z0-9._-]{2,30}$/.test(n)) return msg("L'usuari ha de tenir entre 2 i 30 caràcters: lletres minúscules, números, punt o guions.");
+  if(!editing && users[n]) return msg("Aquest usuari ja existeix. Fes servir «Edita».");
+  if(!editing && !pass) return msg("Cal una contrasenya.");
   const admin = $("nadmin").checked;
+  if(editing===current && !admin) return msg("No et pots treure l'administració a tu mateix.");
   const games = admin ? "*" : [...$("gameChecks").querySelectorAll("input:checked")].map(i=>i.value);
-  if(editing === current && !admin){ msg.textContent = "No et pots treure l'administració a tu mateix."; return; }
-  const hash = pass ? await sha256(name + ":" + pass) : users[name].hash;
-  users[name] = {hash, admin, games};
-  persistLocal(); clearForm(); renderAdmin();
-  msg.style.color = "var(--acc)"; msg.textContent = "Desat en aquest dispositiu. Exporta la configuració per publicar-ho.";
+  const hash = pass ? await sha256(n+":"+pass) : users[n].hash;
+  users[n] = {hash, admin, games};
+  persist(); clearForm(); renderAdmin();
+  msg("Desat en aquest dispositiu. Exporta la configuració per publicar-ho.", true);
 };
-
-function delUser(name){
-  if(name === current){ $("adminMsg").textContent = "No et pots esborrar a tu mateix."; return; }
-  delete users[name]; persistLocal(); renderAdmin();
-  $("adminMsg").style.color = "var(--acc)"; $("adminMsg").textContent = "Usuari «" + name + "» esborrat en aquest dispositiu.";
+function delUser(n){
+  if(n===current) return msg("No et pots esborrar a tu mateix.");
+  if(!confirm("Vols esborrar l'usuari «"+n+"»?")) return;
+  delete users[n]; forgetUser(n); persist(); renderAdmin();
+  if(editing===n) clearForm();
+  msg("Usuari «"+n+"» esborrat en aquest dispositiu.", true);
 }
-
 $("clearForm").onclick = clearForm;
-$("exportCfg").onclick = () => {
-  const lines = Object.keys(users).sort().map(n => `  ${JSON.stringify(n)}: ${JSON.stringify(users[n])}`);
+$("exportCfg").onclick = async ()=>{
+  const lines = Object.keys(users).sort().map(n=>`  ${JSON.stringify(n)}: ${JSON.stringify(users[n])}`);
   const out = "const USERS = {\n" + lines.join(",\n") + "\n};";
-  const box = $("exportBox"); box.value = out; box.classList.remove("hidden"); box.select();
-  try{ navigator.clipboard.writeText(out); $("adminMsg").style.color="var(--acc)"; $("adminMsg").textContent = "Copiat! Substitueix el bloc USERS de l'index.html per aquest."; }catch(e){}
+  const box = $("exportBox"); box.value = out; box.classList.remove("hidden");
+  try{ await navigator.clipboard.writeText(out); msg("Configuració copiada. Substitueix el bloc USERS de l'index.html o passa-la a Claude.", true); }
+  catch(e){ box.focus(); box.select(); msg("Selecciona el text i copia'l manualment.", true); }
 };
-$("resetLocal").onclick = () => {
-  store.del("fugatech_users_local"); users = loadUsers(); clearForm(); renderAdmin();
-  $("adminMsg").style.color="var(--acc)"; $("adminMsg").textContent = "Tornem a la configuració publicada.";
+$("resetLocal").onclick = ()=>{
+  store.del(K.users); users = loadUsers(); clearForm(); renderAdmin();
+  msg("Tornem a la configuració publicada.", true);
 };
 
-/* Sessió recordada */
-(function(){
-  const s = store.get("fugatech_session");
-  if(!s) return;
-  try{
-    const {name, hash} = JSON.parse(s);
-    if(users[name] && users[name].hash === hash) showGames(name);
-  }catch(e){}
+/* ============ INICI ============ */
+$("yr").textContent = new Date().getFullYear();
+(function init(){
+  const s = store.get(K.session, true);
+  if(s){
+    try{ const {name,hash}=JSON.parse(s); if(users[name] && users[name].hash===hash) return enterApp(name); }catch(e){}
+  }
+  renderAuth();
 })();
 </script>
 </body>
