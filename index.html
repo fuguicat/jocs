@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0d14">
@@ -505,7 +506,7 @@ function renderGames(){
     c.querySelector(".cat").textContent = g.cat;
     c.querySelector("h3").textContent = g.title;
     c.querySelector("p").textContent = g.desc;
-    c.querySelector("a").href = g.url;
+    c.querySelector("a").href = g.url + (g.url.includes("?") ? "&" : "?") + "v=" + Date.now();
     grid.appendChild(c);
   }
 }
