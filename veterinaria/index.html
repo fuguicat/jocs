@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gaia la veterinària</title>
+<style>
+:root{--bg:#fff4e0;--card:#fff;--text:#4a3320;--accent:#ff7aa8;--bar:#e8dccb;--ok:#7ad36b;--blue:#5aa9ff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#2a2030;--card:#3b2f45;--text:#fbeedd;--bar:#54465f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Trebuchet MS",system-ui,sans-serif;text-align:center;min-height:100vh;user-select:none;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font-family:inherit;color:inherit}
+img{-webkit-user-drag:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<!-- INICI -->
+<style>
+#intro{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#intro .in{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#intro .hero{width:min(94vw,520px);border-radius:22px;box-shadow:0 6px 0 var(--bar);display:block}
+#intro .t{font-size:2.3rem;font-weight:bold;color:var(--accent);line-height:1.05;margin:14px 0 2px}
+#intro .sub{font-size:1.1rem;margin-bottom:14px}
+#play{font-size:1.9rem;padding:14px 46px;border:0;border-radius:28px;background:var(--accent);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+#play:active{transform:translateY(4px)}
+.fugi{margin-top:18px;font-size:.95rem;opacity:.85}
+.fg{background:linear-gradient(90deg,#8b5cf6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="intro"><div class="in">
+  <img class="hero" src="img/escena.webp" alt="Gaia i el seu pare davant la clínica">
+  <div class="t">Gaia la veterinària</div>
+  <div class="sub">Clínica Pota Feliç</div>
+  <button id="play" data-k="Enter">▶ Jugar</button>
+  <div class="fugi">⚡ Powered by <span class="fg">FugaTech</span></div>
+</div></div>
+
+<!-- JOC -->
+<style id="gamecss">
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:1.1rem;font-weight:bold;gap:6px}
+.hl{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.15}
+#gav{height:54px;width:auto;max-width:70px;object-fit:contain}
+header small{display:block;font-size:.78rem;font-weight:normal;opacity:.8}
+.ib{font-size:1.3rem;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);box-shadow:0 3px 0 var(--bar);cursor:pointer;padding:0}
+#lv{margin:0 16px 8px}
+.bar{height:16px;background:var(--bar);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .5s;border-radius:10px}
+#room{background:var(--card);margin:0 12px;border-radius:28px;padding:12px 8px 16px;box-shadow:0 4px 0 var(--bar)}
+#name{font-size:1.4rem;font-weight:bold}
+#petwrap{position:relative;display:inline-block}
+#pet{font-size:6.2rem;line-height:1.1;cursor:pointer;display:inline-block}
+#pet.bounce{animation:b .5s}
+#pet.shake{animation:s .4s}
+#badge{position:absolute;right:-14px;top:-4px;font-size:2.2rem}
+@keyframes b{40%{transform:scale(1.25) rotate(-6deg)}70%{transform:scale(.95) rotate(5deg)}}
+@keyframes s{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#win{display:none;height:130px;width:auto;margin:2px auto 0;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+#talk{display:flex;align-items:center;gap:6px;margin:6px 4px 8px;text-align:left}
+#pav{height:84px;width:auto;max-width:96px;object-fit:contain;flex:none}
+#bub{flex:1;background:var(--bar);border-radius:18px;padding:10px 10px;font-size:1.05rem;line-height:1.25;position:relative;display:flex;align-items:center;gap:6px;min-height:58px}
+#bub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--bar);border-left:0}
+#mt{flex:1}
+#say{font-size:1.2rem;border:0;background:var(--card);border-radius:50%;width:34px;height:34px;cursor:pointer;flex:none;padding:0}
+#sym{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 4px}
+.s{width:104px;border-radius:20px;background:var(--bar);padding:8px 4px;font-size:.85rem;line-height:1.15;min-height:96px;border:3px solid transparent}
+.s b{display:block;font-size:2.4rem;line-height:1.1}
+.s.hid{background:repeating-linear-gradient(45deg,var(--bar),var(--bar) 10px,transparent 10px,transparent 20px);cursor:pointer;animation:pulse 1.4s infinite}
+.s.ok{opacity:.55;border-color:var(--ok)}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#exam{display:none;font-size:1.3rem;padding:12px 26px;border:0;border-radius:20px;background:var(--blue);color:#fff;font-weight:bold;cursor:pointer;margin-top:12px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 8px 8px}
+.tool{font-size:2.2rem;width:80px;height:88px;border-radius:22px;border:4px solid transparent;background:var(--card);box-shadow:0 4px 0 var(--bar);cursor:pointer}
+.tool small{display:block;font-size:.75rem;font-weight:bold}
+.tool:active{transform:translateY(3px)}
+.tool.hint{animation:wig .6s infinite;border-color:#ffc400}
+.tool.new{border-color:var(--accent)}
+@keyframes wig{25%{transform:rotate(-8deg) scale(1.1)}75%{transform:rotate(8deg) scale(1.1)}}
+#again{display:none;font-size:1.4rem;padding:14px 30px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:bold;cursor:pointer;margin:10px 0;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+footer{margin:16px 0 12px;font-size:.85rem;opacity:.8}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.cf{position:absolute;top:-30px;font-size:1.8rem;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* història */
+#story{display:none;position:fixed;inset:0;z-index:60;background:rgba(30,20,40,.82);align-items:center;justify-content:center;padding:14px}
+#sc{background:var(--card);border-radius:26px;width:min(94vw,460px);padding:18px 16px 16px;box-shadow:0 8px 30px rgba(0,0,0,.4);max-height:96vh;overflow:auto}
+#simg{display:block;margin:0 auto;max-height:34vh;max-width:100%;width:auto;border-radius:16px;animation:pop .45s}
+#sw{font-weight:bold;color:var(--accent);margin-top:10px;font-size:1.05rem;min-height:1.3rem}
+#st{font-size:1.2rem;line-height:1.3;margin:4px 0 12px;min-height:5.2rem}
+#dots{font-size:.8rem;letter-spacing:4px;opacity:.7;margin-bottom:8px}
+#snext{font-size:1.3rem;padding:12px 34px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+/* àlbum */
+#album{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#album h2{margin:4px 0 2px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px auto;max-width:460px}
+.cr{background:var(--card);border-radius:16px;padding:8px 2px;font-size:.75rem;box-shadow:0 3px 0 var(--bar)}
+.cr b{display:block;font-size:2.4rem;line-height:1.1}
+.cr.no b{filter:grayscale(1) brightness(.4);opacity:.35}
+#close{font-size:1.2rem;padding:12px 30px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-weight:bold;cursor:pointer}
+
+/* ===== MIDES: mòbil (base) compacte ===== */
+#app{max-width:560px;margin:0 auto}
+header{padding:6px 10px;font-size:1rem}
+#gav{height:42px;max-width:56px}
+.ib{width:34px;height:34px;font-size:1.05rem}
+#lv{margin:0 12px 6px}.bar{height:12px}
+#room{margin:0 8px;padding:8px 6px 10px;border-radius:22px}
+#name{font-size:1.15rem}
+#pet{font-size:4.6rem}
+#badge{font-size:1.7rem;right:-10px}
+#win{height:96px}
+#talk{margin:2px 2px 6px}
+#pav{height:60px;max-width:70px}
+#bub{font-size:.92rem;padding:7px 8px;min-height:46px;border-radius:14px}
+#say{width:28px;height:28px;font-size:1rem}
+.s{width:84px;min-height:74px;font-size:.72rem;padding:5px 3px;border-radius:15px}
+.s b{font-size:1.9rem}
+#sym{gap:6px}
+#exam{font-size:1rem;padding:8px 18px;margin-top:8px;border-radius:15px}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 6px 4px}
+.tool{width:60px;height:64px;font-size:1.6rem;border-radius:16px;border-width:3px}
+.tool small{font-size:.6rem}
+#again{font-size:1.1rem;padding:10px 24px;margin:8px 0;border-radius:18px}
+footer{margin:8px 0 8px;font-size:.75rem}
+#intro .hero{width:min(94vw,460px)}
+#intro .t{font-size:1.9rem}
+#play{font-size:1.5rem;padding:11px 36px}
+#sc{padding:14px 12px}
+#simg{max-height:30vh}
+#st{font-size:1.05rem;min-height:4.2rem}
+#snext{font-size:1.1rem;padding:10px 28px}
+/* mòbil baix */
+@media (max-height:680px){
+  #pet{font-size:3.6rem}#win{height:74px}#pav{height:50px}.s{min-height:62px}.s b{font-size:1.6rem}
+  .tool{height:56px;width:56px;font-size:1.4rem}#sym{gap:4px}#gav{height:36px}
+}
+/* tauleta */
+@media (min-width:600px){
+  #app{max-width:700px}
+  header{font-size:1.2rem;padding:10px 14px}#gav{height:56px;max-width:74px}
+  .ib{width:42px;height:42px;font-size:1.3rem}
+  #room{margin:0 12px;padding:14px 10px}
+  #pet{font-size:6.2rem}#win{height:130px}#pav{height:84px;max-width:96px}
+  #bub{font-size:1.1rem;padding:10px}
+  .s{width:110px;min-height:96px;font-size:.88rem}.s b{font-size:2.5rem}
+  .tool{width:84px;height:90px;font-size:2.2rem}.tool small{font-size:.78rem}
+  #exam{font-size:1.25rem;padding:12px 26px}
+  #again{font-size:1.35rem;padding:14px 30px}
+  #sc{width:min(94vw,540px)}#st{font-size:1.25rem}
+}
+/* ordinador: ample, pantalla gran */
+@media (min-width:900px){
+  #app{max-width:1240px;padding:0 24px}
+  header{font-size:1.55rem;padding:14px 4px}#gav{height:84px;max-width:110px}
+  header small{font-size:1rem}
+  .ib{width:56px;height:56px;font-size:1.8rem}
+  #lv{margin:0 4px 16px}.bar{height:20px}
+  #game{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+  #room{margin:0;padding:24px 20px 28px;border-radius:34px}
+  #name{font-size:2rem}
+  #pet{font-size:10.5rem}#badge{font-size:3.4rem;right:-30px}
+  #win{height:200px}
+  #talk{margin:10px 8px 16px}
+  #pav{height:130px;max-width:150px}
+  #bub{font-size:1.45rem;padding:18px 20px;min-height:84px;border-radius:24px}
+  #say{width:44px;height:44px;font-size:1.5rem}
+  #sym{gap:14px}
+  .s{width:160px;min-height:140px;font-size:1.1rem;padding:12px 6px;border-radius:26px}.s b{font-size:3.8rem}
+  #exam{font-size:1.6rem;padding:16px 38px;margin-top:20px;border-radius:26px}
+  #side{background:var(--card);border-radius:34px;padding:22px;box-shadow:0 4px 0 var(--bar);min-height:220px}
+  #tools{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0}
+  .tool{width:100%;height:132px;font-size:3.4rem;border-radius:28px;border-width:4px}
+  .tool small{font-size:1.05rem}
+  #again{font-size:1.8rem;padding:20px 44px;margin:6px auto}
+  footer{font-size:1rem;margin:26px 0 20px}
+  #intro .hero{width:min(80vw,860px);max-height:56vh;object-fit:cover}
+  #intro .t{font-size:3.4rem}#intro .sub{font-size:1.5rem}
+  #play{font-size:2.2rem;padding:18px 64px}
+  #sc{width:min(80vw,680px);padding:26px}#simg{max-height:42vh}
+  #sw{font-size:1.3rem}#st{font-size:1.55rem;min-height:6.5rem}#snext{font-size:1.6rem;padding:14px 46px}
+  #grid{grid-template-columns:repeat(8,1fr);max-width:980px;gap:14px}
+  .cr{font-size:.95rem;padding:12px 4px}.cr b{font-size:3.2rem}
+  #album h2{font-size:2.2rem}#close{font-size:1.5rem;padding:14px 40px}
+}
+/* ===== BOTIGA I QUIRÒFAN ===== */
+#lv{display:flex;align-items:center;gap:10px}
+#lv .bar{flex:1}
+#score{font-weight:bold;white-space:nowrap;font-size:1.05rem}
+@media (min-width:900px){#score{font-size:1.6rem}}
+#shop,#op{display:none;position:fixed;inset:0;overflow:auto;background:var(--bg);padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#shop{z-index:52}#op{z-index:54}
+.oph{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:900px;margin:0 auto 8px;font-weight:bold;font-size:clamp(1.05rem,2.2vw,1.6rem)}
+#shopnote{font-size:clamp(.85rem,1.4vw,1.1rem);opacity:.85;margin:4px auto 10px;max-width:700px}
+#pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:900px;margin:8px auto}
+@media (min-width:700px){#pgrid{grid-template-columns:repeat(4,1fr);gap:14px}}
+@media (min-width:1000px){#pgrid{grid-template-columns:repeat(6,1fr)}}
+.pc{background:var(--card);border-radius:18px;padding:8px 4px 10px;box-shadow:0 3px 0 var(--bar)}
+.pc b{display:block;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.1}
+.pn{font-weight:bold;font-size:clamp(.8rem,1.4vw,1.05rem);display:block}
+.pp{display:block;font-size:clamp(.72rem,1.3vw,1rem);margin:2px 0 6px}
+.buy{border:0;border-radius:14px;background:var(--ok);color:#fff;font-weight:bold;padding:6px 12px;font-size:clamp(.8rem,1.4vw,1rem);cursor:pointer}
+.buy.no{background:var(--bar);color:var(--text);opacity:.7}.buy.op{background:var(--blue)}
+.pc.own{outline:3px solid var(--ok)}
+#toast{display:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:#fff;font-weight:bold;padding:12px 18px;border-radius:18px;z-index:80;max-width:90vw;font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#opbox{max-width:900px;margin:0 auto;background:var(--card);border-radius:26px;padding:10px 8px 14px;box-shadow:0 4px 0 var(--bar);text-align:center}
+#opname{font-weight:bold;font-size:clamp(1.1rem,2.4vw,1.8rem)}
+#oppetwrap{position:relative;display:inline-block}
+#oppet{font-size:clamp(3.6rem,14vh,8.5rem);line-height:1.1;display:inline-block}
+#oppet.shake{animation:s .4s}#oppet.bounce{animation:b .5s}
+#opbadge{position:absolute;right:-14px;top:-2px;font-size:clamp(1.6rem,4vh,2.6rem)}
+#opx{display:none;background:var(--bar);border-radius:16px;padding:6px 14px;margin:4px auto;max-width:360px;font-size:clamp(1rem,2vw,1.3rem);animation:pop .4s}
+#opx b{font-size:1.6em;vertical-align:middle}
+#optalk{display:flex;align-items:center;gap:6px;margin:6px 2px;text-align:left}
+#opav{height:clamp(52px,12vh,110px);width:auto;flex:none}
+#opbub{flex:1;background:var(--bar);border-radius:16px;padding:8px 10px;font-size:clamp(.92rem,1.8vw,1.35rem);display:flex;align-items:center;gap:6px;position:relative;min-height:46px;line-height:1.25}
+#opbub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--bar);border-left:0}
+#opmt{flex:1}
+#opsay{font-size:1.1rem;border:0;background:var(--card);border-radius:50%;width:32px;height:32px;cursor:pointer;flex:none;padding:0}
+#opsteps{display:flex;justify-content:center;gap:clamp(4px,1vw,12px);margin:8px 0;flex-wrap:wrap}
+.ch{width:clamp(40px,6vw,64px);height:clamp(40px,6vw,64px);border-radius:14px;background:var(--bar);display:flex;align-items:center;justify-content:center;font-size:clamp(1.3rem,3vw,2.2rem);opacity:.5}
+.ch.done{opacity:.85;background:#cdeec7}
+.ch.cur{opacity:1;outline:4px solid #ffc400;animation:pulse 1.2s infinite}
+#optools{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.2vw,14px);margin:12px auto 6px;max-width:700px}
+#optools .tool{width:clamp(62px,9vw,120px);height:clamp(66px,9vw,126px);font-size:clamp(1.6rem,3.4vw,3.2rem)}
+#optools .tool small{font-size:clamp(.6rem,1.1vw,.95rem)}
+#opdone{display:none;margin-top:8px}
+#opwin{height:clamp(90px,20vh,170px);width:auto;animation:pop .5s}
+#opdone button{font-size:clamp(1rem,2vw,1.4rem);padding:10px 20px;border:0;border-radius:18px;background:var(--accent);color:#fff;font-weight:bold;cursor:pointer;margin:6px 4px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#opdone #opshop{background:var(--blue)}
+@media (hover:hover) and (pointer:fine){#opagain::after,#opshop::after{content:"  [" attr(data-k) "]";font-size:.6em;opacity:.85;font-weight:normal}}
+/* ordinador amb poca alçada */
+@media (min-width:900px) and (max-height:860px){
+  header{padding:8px 4px}#gav{height:64px}.ib{width:46px;height:46px;font-size:1.5rem}
+  #lv{margin-bottom:10px}
+  #room{padding:14px 16px 16px}#name{font-size:1.6rem}
+  #pet{font-size:7.5rem}#win{height:140px}#pav{height:96px}
+  #talk{margin:4px 8px 10px}#bub{font-size:1.25rem;padding:12px 16px;min-height:66px}
+  .s{width:140px;min-height:112px}.s b{font-size:3rem}
+  #exam{margin-top:12px;padding:12px 32px;font-size:1.4rem}
+  .tool{height:112px;font-size:3rem}
+  footer{margin:12px 0 10px}
+}
+/* indicador de tecles: només amb ratolí/teclat */
+@media (hover:hover) and (pointer:fine){
+  .tool,.ib{position:relative}
+  .tool::after,.ib::after{content:attr(data-k);position:absolute;top:-7px;right:-7px;background:var(--accent);color:#fff;font:bold .8rem system-ui,sans-serif;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  #exam::after,#again::after,#snext::after,#play::after,#close::after{content:"  [" attr(data-k) "]";font-size:.55em;opacity:.85;font-weight:normal}
+}
+</style>
+<div id="app">
+<header>
+  <div class="hl"><img id="gav" src="img/s06.png" alt="Gaia"><div><span id="lvl">Nivell 1</span><small id="rank">Ajudant</small></div></div>
+  <span><button class="ib" data-k="Esc" id="menuBtn" aria-label="Menú" title="Menú">🏠</button> <button class="ib" data-k="T" id="shopBtn" aria-label="Botiga" title="Botiga">🛒</button> <button class="ib" data-k="H" id="storyBtn" aria-label="Història">📖</button> <button class="ib" data-k="A" id="albBtn" aria-label="Àlbum de cromos">📒</button> <button class="ib" data-k="S" id="sndBtn" aria-label="So">🔊</button></span>
+</header>
+<div id="lv"><span id="score">⭐ 0</span><div class="bar"><i id="lbar"></i></div></div>
+<div id="game">
+<div id="room">
+  <div id="name"></div>
+  <div id="petwrap"><div id="pet"></div><span id="badge"></span></div>
+  <div><img id="win" alt=""></div>
+  <div id="talk"><img id="pav" src="img/s04.png" alt="Papa"><div id="bub"><span id="mt"></span><button id="say" aria-label="Escolta">🗣️</button></div></div>
+  <div id="sym"></div>
+  <button id="exam" data-k="L">🩺 Mira'l!</button>
+</div>
+<div id="side">
+<div id="tools"></div>
+<button id="again" data-k="Espai">Següent animal ➡️</button>
+</div>
+</div>
+<footer>⚡ Powered by <span class="fg">FugaTech</span></footer>
+</div>
+
+<div id="story"><div id="sc">
+  <img id="simg" alt="">
+  <div id="sw"></div>
+  <div id="st"></div>
+  <div id="dots"></div>
+  <button id="snext" data-k="Enter">Continua ▶</button>
+</div></div>
+
+<div id="album">
+  <h2>📒 El meu àlbum</h2>
+  <div id="cnt"></div>
+  <div id="grid"></div>
+  <button id="close" data-k="Esc">Tornar al joc</button>
+</div>
+<div id="shop">
+  <div class="oph"><button class="ib" id="shopClose" data-k="Esc" aria-label="Tornar">⬅️</button><b>🛒 Botiga d'animals</b><span id="wal">⭐ 0</span></div>
+  <div id="shopnote">Gasta les estrelles per comprar animals nous i opera'ls al quiròfan per guanyar-ne més!</div>
+  <div id="pgrid"></div>
+</div>
+<div id="op">
+  <div class="oph"><button class="ib" id="opBack" data-k="Esc" aria-label="Tornar">⬅️</button><b>🏥 Quiròfan</b><span id="opstar">⭐ 0</span></div>
+  <div id="opbox">
+    <div id="opname"></div>
+    <div id="oppetwrap"><div id="oppet"></div><span id="opbadge"></span></div>
+    <div id="opx"></div>
+    <div id="optalk"><img id="opav" src="img/s04.png" alt="Papa"><div id="opbub"><span id="opmt"></span><button id="opsay" aria-label="Escolta">🗣️</button></div></div>
+    <div id="opsteps"></div>
+    <div id="opdone"><img id="opwin" alt=""><div><button id="opagain" data-k="Espai">🔁 Operar un altre cop</button> <button id="opshop" data-k="Esc">🛒 Botiga</button></div></div>
+  </div>
+  <div id="optools"></div>
+</div>
+<div id="toast"></div>
+<div id="conf"></div>
+
+<script>
+var animals=[["🐶","Lluna"],["🐱","Mimi"],["🐰","Floc"],["🐴","Estrella"],["🐹","Nou"],["🐢","Tortuga"],["🐷","Rosa"],["🦜","Lloro"],["🐑","Bruna"],["🐼","Bambú"],["🦊","Rovell"],["🐘","Dumbo"],["🦁","Lleó"],["🐸","Granota"],["🐵","Mico"],["🐻","Ós"]];
+var tools={m:["🍎","Menjar"],b:["🛁","Rentar"],v:["🩹","Bena"],p:["💊","Pastilla"],e:["🩼","Escaiola"],o:["🧴","Pomada"],d:["🪥","Dents"],i:["💉","Vacuna"]};
+var P=[
+{t:"m",i:"🍽️",s:"Té gana",L:1},{t:"b",i:"🟤",s:"Està brut",L:1},
+{t:"v",i:"🩸",s:"Té un tall",L:2},{t:"p",i:"🌡️",s:"Té febre",L:2},
+{t:"e",i:"🦴",s:"Pota trencada",L:3},{t:"o",i:"🪲",s:"Té puces",L:3},
+{t:"d",i:"🦷",s:"Mal de dents",L:4},{t:"i",i:"🤧",s:"Tos i moc",L:4}];
+var order=["m","b","v","p","e","o","d","i"];
+var ranks=["Ajudant","Veterinària","Doctora","Especialista","Súper veterinària"];
+/* HISTÒRIA: i = número de dibuix (img/sNN.png) o "escena" */
+var PRO=[
+{i:"escena",w:"",t:"A les muntanyes hi ha un poble amb una clínica molt especial: la Clínica Pota Feliç. Avui hi comença una nova veterinària... la Gaia!"},
+{i:23,w:"Gaia",t:"Tinc la farmaciola a punt! Els animals del poble m'esperen."},
+{i:22,w:"Papa",t:"Jo sóc el teu ajudant. Apuntaré tot el que passi i et donaré pistes quan et facin falta."},
+{i:4,w:"Papa",t:"Mira, ja arriba el primer pacient! Toca l'eina que necessita per curar-lo."}];
+var CH={
+2:[{i:19,w:"Gaia",t:"Ja sóc veterinària! Aquesta nit ha fet tempesta i han arribat animals amb talls i febre."},{i:0,w:"Papa",t:"Molt bé, Gaia! Et deixo les benes i les pastilles. Tens eines noves!"}],
+3:[{i:21,w:"Gaia",t:"Ara sóc doctora! Mira la radiografia: a la granja hi ha ossos trencats i puces."},{i:3,w:"Papa",t:"Compte: alguns problemes s'amaguen. Toca el botó Mira'l per descobrir què té cada animal. Tens l'escaiola i la pomada!"}],
+4:[{i:20,w:"Papa",t:"Ha arribat l'hivern i tot el poble té tos i mal de queixal. Jo preparo les vacunes!"},{i:18,w:"Gaia",t:"I jo cuidaré les dents. Som un equip genial, Papa!"}],
+5:[{i:13,w:"Papa",t:"Ho has aconseguit! Tot el poble està content i els animals ja no tenen por del veterinari."},{i:12,w:"Gaia",t:"Ara sóc una súper veterinària! Però cada dia arriben animals nous... Seguim?"}]};
+var ALB=[{i:5,w:"Papa",t:"Àlbum complet! Tots els animals del poble són amics teus!"},{i:12,w:"Gaia",t:"Els vull a tots a la clínica! Gràcies, Papa!"}];
+function chapter(l){return CH[l]||[{i:[13,12,17,14][l%4],w:"Papa",t:"Nivell "+l+"! Estic molt orgullós de tu, Gaia!"}]}
+
+var KEYS={m:"M",b:"R",v:"B",p:"P",e:"E",o:"O",d:"D",i:"V"},KEYMAP={};for(var kk in KEYS)KEYMAP[KEYS[kk].toLowerCase()]=kk;
+var spent=0,pets={},level=1,score=0,got={},seen=false,cur,probs,shown,errs,done,voiceOn=true,hintT=null,wasIdx=0,AC=null;
+function $(i){return document.getElementById(i)}
+function spr(n){return n==="escena"?"img/escena.webp":"img/s"+(n<10?"0":"")+n+".png"}
+try{var sv=JSON.parse(localStorage.getItem("gaiavet")||"null");if(sv){level=sv.level||1;score=sv.score||0;got=sv.got||{};seen=!!sv.seen;spent=sv.spent||0;pets=sv.pets||{}}}catch(e){}
+function save(){try{localStorage.setItem("gaiavet",JSON.stringify({level:level,score:score,got:got,seen:seen,spent:spent,pets:pets}))}catch(e){}}
+function need(l){return 40*l*(l+1)/2}
+function prev(l){return l<=1?0:need(l-1)}
+function nProb(){return level<3?1:level<5?2:level<7?3:4}
+function ucount(l){return l<2?2:l<3?4:l<4?6:8}
+function unlocked(){return order.slice(0,ucount(level))}
+/* so i veu */
+function tone(f,d,at,type){try{if(!voiceOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+at);o.stop(AC.currentTime+at+d)}catch(e){}}
+function snd(k){if(k=="ok"){tone(660,.15,0);tone(880,.2,.12)}else if(k=="bad"){tone(220,.25,0,"triangle")}else if(k=="win"){[523,659,784,1047].forEach(function(f,i){tone(f,.25,i*.14)})}else if(k=="lvl"){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.3,i*.12)})}else if(k=="tap"){tone(500,.08,0)}}
+function speak(t){try{if(!voiceOn||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ca-ES";u.rate=.9;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function plain(t){return t.replace(/[^\wÀ-ÿ ,.!?'·-]/g,"")}
+function setMsg(t){$("mt").textContent=t;speak(plain(t))}
+function papa(n){$("pav").src=spr(n)}
+function gaia(n){$("gav").src=spr(n)}
+function bounce(){var p=$("pet");p.classList.remove("bounce","shake");void p.offsetWidth;p.classList.add("bounce")}
+function shake(){var p=$("pet");p.classList.remove("bounce","shake");void p.offsetWidth;p.classList.add("shake")}
+function confetti(){var c=$("conf"),e=["🎉","⭐","💖","✨","🎈","🌟"];for(var i=0;i<28;i++){var s=document.createElement("span");s.className="cf";s.textContent=e[i%e.length];s.style.left=Math.random()*95+"%";s.style.animationDelay=Math.random()*.7+"s";c.appendChild(s)}setTimeout(function(){c.innerHTML=""},3200)}
+function hud(){$("lvl").textContent="Nivell "+level;$("rank").textContent=ranks[Math.min(level,5)-1];$("score").textContent="⭐ "+(score-spent);$("lbar").style.width=Math.max(0,Math.min(100,100*(score-prev(level))/(need(level)-prev(level))))+"%"}
+/* història */
+var sq=[],si=0,sdone=null;
+function showStory(list,cb){sq=list;si=0;sdone=cb||null;$("story").style.display="flex";drawStory()}
+function drawStory(){
+  var s=sq[si];$("simg").src=spr(s.i);$("sw").textContent=s.w;$("st").textContent=s.t;
+  var d="";for(var k=0;k<sq.length;k++)d+=k==si?"●":"○";$("dots").textContent=d;
+  $("snext").textContent=si==sq.length-1?"Som-hi! ▶":"Continua ▶";
+  speak(plain(s.t));
+}
+$("snext").onclick=function(){snd("tap");if(si<sq.length-1){si++;drawStory()}else{$("story").style.display="none";try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}var f=sdone;sdone=null;if(f)f()}};
+function allStory(){var l=PRO.slice();for(var k=2;k<=level;k++)l=l.concat(chapter(k));return l}
+/* pistes */
+function resetHint(){clearTimeout(hintT);clearHint();if(done)return;hintT=setTimeout(showHint,errs>=2?800:9000)}
+function clearHint(){var b=document.querySelectorAll(".tool.hint");for(var i=0;i<b.length;i++)b[i].classList.remove("hint")}
+function showHint(){if(done)return;for(var i=0;i<probs.length;i++){if(!probs[i].ok&&i<shown){var b=$("t_"+probs[i].t);if(b)b.classList.add("hint");papa(2);return}}
+  if(shown<probs.length){$("exam").style.outline="4px solid #ffc400";papa(2)}}
+/* joc */
+function render(){
+  var h="";
+  for(var i=0;i<probs.length;i++){var q=probs[i];
+    if(q.ok)h+="<div class='s ok'><b>✅</b>"+q.s+"</div>";
+    else if(i<shown)h+="<div class='s'><b>"+q.i+"</b>"+q.s+"</div>";
+    else h+="<div class='s hid' onclick='examine()'><b>❓</b>Què té?</div>";}
+  $("sym").innerHTML=h;
+}
+function buildTools(){
+  var u=unlocked(),h="";
+  for(var i=0;i<u.length;i++){var k=u[i],nw=(wasIdx>0&&i>=wasIdx)?" new":"";
+    h+="<button class='tool"+nw+"' id='t_"+k+"' data-k='"+KEYS[k]+"' onclick=\"use('"+k+"')\">"+tools[k][0]+"<small>"+tools[k][1]+"</small></button>"}
+  $("tools").innerHTML=h;
+}
+function next(){
+  cur=animals[Math.floor(Math.random()*animals.length)];
+  var pool=P.filter(function(q){return q.L<=level});
+  pool.sort(function(){return Math.random()-.5});
+  probs=pool.slice(0,nProb()).map(function(q){return{t:q.t,i:q.i,s:q.s,ok:false}});
+  shown=level<3?probs.length:0;errs=0;done=false;
+  $("pet").textContent=cur[0];$("badge").textContent="🤒";$("name").textContent=cur[1];
+  $("win").style.display="none";$("again").style.display="none";$("tools").style.display="";
+  $("exam").style.display=shown<probs.length?"inline-block":"none";$("exam").style.outline="";
+  buildTools();wasIdx=0;hud();render();gaia(6);
+  if(shown){papa(4);setMsg("Mira, un pacient! Ajuda "+cur[1]+", Gaia!")}else{papa(3);setMsg("Què té "+cur[1]+"? Toca el botó per mirar-lo!")}
+  resetHint();
+}
+function examine(){
+  if(done||shown>=probs.length)return;
+  snd("tap");shown++;bounce();$("exam").style.outline="";gaia(10);papa(2);
+  setMsg("Ho veig! "+probs[shown-1].s+".");
+  if(shown>=probs.length)$("exam").style.display="none";
+  render();resetHint();
+}
+function tryLevel(){if(score>=need(level)){level++;wasIdx=ucount(level)>ucount(level-1)?ucount(level-1):0;return chapter(level)}return[]}
+function winSprite(e){var m={"🐶":[14,16],"🐱":[15,19],"🐰":[17]},a=m[e]||[13,12];return a[Math.floor(Math.random()*a.length)]}
+function use(k){
+  if(done)return;snd("tap");
+  var f=-1;for(var i=0;i<shown;i++)if(!probs[i].ok&&probs[i].t==k){f=i;break}
+  if(f<0){errs++;snd("bad");shake();gaia(9);papa(3);
+    setMsg(shown<probs.length?"Això no ajuda... Prova de mirar-lo!":"Això no el cura. Prova una altra cosa!");resetHint();return}
+  probs[f].ok=true;bounce();snd("ok");gaia(8);papa(0);
+  var pts=10+5*(level-1);score+=pts;setMsg("Ben fet! Més "+pts+" estrelles!");
+  render();
+  if(probs.every(function(q){return q.ok})){
+    done=true;var bonus=errs?0:10;score+=bonus;
+    $("badge").textContent="💖";gaia(7);papa(1);
+    var nuevo=!got[cur[0]];got[cur[0]]=1;
+    setMsg(cur[1]+" està curat!"+(bonus?" Cap error: bonus!":"")+(nuevo?" Cromo nou!":""));
+    $("win").src=spr(winSprite(cur[0]));$("win").style.display="block";
+    snd("win");confetti();
+    $("tools").style.display="none";$("exam").style.display="none";$("again").style.display="inline-block";
+    var q=[],up=false;
+    var lc=tryLevel();if(lc.length){up=true;q=q.concat(lc)}
+    var all=0;for(var a=0;a<animals.length;a++)if(got[animals[a][0]])all++;
+    if(nuevo&&all==animals.length)q=q.concat(ALB);
+    if(q.length){setTimeout(function(){if(up)snd("lvl");showStory(q,hud)},1800)}
+  }
+  hud();save();if(!done)resetHint();else clearTimeout(hintT);
+}
+/* àlbum i botons */
+function openAlbum(){
+  var h="",n=0;for(var i=0;i<animals.length;i++){var o=got[animals[i][0]];if(o)n++;h+="<div class='cr"+(o?"":" no")+"'><b>"+animals[i][0]+"</b>"+(o?animals[i][1]:"?")+"</div>"}
+  $("grid").innerHTML=h;$("cnt").textContent=n+" de "+animals.length+" cromos";$("album").style.display="block";
+}
+$("albBtn").onclick=openAlbum;
+$("close").onclick=function(){$("album").style.display="none"};
+$("storyBtn").onclick=function(){snd("tap");showStory(allStory())};
+$("sndBtn").onclick=function(){voiceOn=!voiceOn;$("sndBtn").textContent=voiceOn?"🔊":"🔇";try{if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()}catch(e){}};
+$("say").onclick=function(){var was=voiceOn;voiceOn=true;speak(plain($("mt").textContent));voiceOn=was};
+$("exam").onclick=examine;
+$("pet").onclick=function(){bounce();snd("tap")};
+$("again").onclick=function(){snd("tap");next()};
+$("play").onclick=function(){
+  $("intro").style.display="none";snd("ok");
+  if(cur){resetHint();return}
+  if(!seen){seen=true;save();showStory(PRO,next)}else next();
+};
+function menu(){
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  clearTimeout(hintT);save();
+  $("play").textContent=cur?"▶ Continua":"▶ Jugar";
+  $("intro").style.display="";snd("tap");
+}
+$("menuBtn").onclick=menu;
+hud();
+
+/* ===== BOTIGA ===== */
+var SHOP=[{e:"🐧",n:"Pingüí",p:40},{e:"🦔",n:"Eriçó",p:40},{e:"🐨",n:"Coala",p:50},{e:"🦩",n:"Flamenc",p:50},{e:"🦒",n:"Girafa",p:60},{e:"🦓",n:"Zebra",p:60},{e:"🦦",n:"Llúdriga",p:70},{e:"🐙",n:"Pop",p:90},{e:"🦖",n:"Dinosaure",p:120},{e:"🦈",n:"Tauró",p:130},{e:"🦄",n:"Unicorn",p:150},{e:"🐉",n:"Drac",p:200}];
+function wallet(){return score-spent}
+function toast(t){var x=$("toast");x.textContent=t;x.style.display="block";clearTimeout(x._t);x._t=setTimeout(function(){x.style.display="none"},2400)}
+function renderShop(){
+  var h="";
+  for(var i=0;i<SHOP.length;i++){var a=SHOP[i],o=pets[a.e];
+    h+="<div class='pc"+(o?" own":"")+"'><b>"+a.e+"</b><span class='pn'>"+a.n+"</span>"+
+      (o?"<span class='pp'>✅ Teu"+(o.ops?" · "+o.ops+" 🏥":"")+"</span><button class='buy op' onclick='startOp("+i+")'>🏥 Operar</button>"
+        :"<span class='pp'>⭐ "+a.p+"</span><button class='buy"+(wallet()>=a.p?"":" no")+"' onclick='buy("+i+")'>Comprar</button>")+"</div>";
+  }
+  $("pgrid").innerHTML=h;$("wal").textContent="⭐ "+wallet();
+}
+function openShop(){renderShop();$("shop").style.display="block";snd("tap")}
+function buy(i){
+  var a=SHOP[i];if(pets[a.e])return;
+  if(wallet()<a.p){snd("bad");toast("Et falten "+(a.p-wallet())+" estrelles. Cura més animals!");return}
+  spent+=a.p;pets[a.e]={ops:0};save();hud();snd("win");confetti();renderShop();toast("Has comprat "+a.n+"! Ja el pots operar.");
+}
+/* ===== QUIRÒFAN ===== */
+var OT={r:["🩻","Radiografia"],n:["🧼","Netejar"],a:["💤","Adormir"],p:["🥢","Pinces"],c:["🪡","Cosir"],b:["🩹","Bena"],m:["🍎","Menjar"],q:["💊","Pastilla"]};
+var OSTEPS=["r","n","a","p","c","b"];
+var OBJ=[["una pilota","⚽"],["un mitjó","🧦"],["una moneda","🪙"],["un osset de peluix","🧸"],["un caramel","🍬"],["una clau","🔑"]];
+var op=null,opHintT=null;
+function opMsg(t){$("opmt").textContent=t;speak(plain(t))}
+function opAnim(c){var p=$("oppet");p.classList.remove("bounce","shake");void p.offsetWidth;p.classList.add(c)}
+function clearOpHint(){var b=document.querySelectorAll("#optools .tool.hint");for(var i=0;i<b.length;i++)b[i].classList.remove("hint")}
+function opHint(fast){clearTimeout(opHintT);clearOpHint();opHintT=setTimeout(function(){if(op&&!op.done){var b=$("ot_"+OSTEPS[op.idx]);if(b)b.classList.add("hint")}},fast?500:9000)}
+function renderSteps(){
+  var h="";for(var i=0;i<OSTEPS.length;i++){var c=i<op.idx?"done":i==op.idx&&!op.done?"cur":"";h+="<span class='ch "+c+"'>"+(i<op.idx?"✅":OT[OSTEPS[i]][0])+"</span>"}
+  $("opsteps").innerHTML=h;
+}
+function startOp(i){
+  var a=SHOP[i];
+  op={i:i,idx:0,errs:0,done:false,obj:OBJ[Math.floor(Math.random()*OBJ.length)]};
+  var keys=["r","n","a","p","c","b","m","q"].sort(function(){return Math.random()-.5}),h="";
+  for(var k=0;k<keys.length;k++){var t=keys[k];h+="<button class='tool' id='ot_"+t+"' data-k='"+t.toUpperCase()+"' onclick=\"opUse('"+t+"')\">"+OT[t][0]+"<small>"+OT[t][1]+"</small></button>"}
+  $("optools").innerHTML=h;$("optools").style.display="";
+  $("opname").textContent=a.n;$("oppet").textContent=a.e;$("opbadge").textContent="🤢";
+  $("opx").style.display="none";$("opdone").style.display="none";$("opav").src=spr(4);
+  $("opstar").textContent="⭐ "+wallet();renderSteps();
+  $("op").style.display="block";snd("tap");
+  opMsg("Ai, "+a.n+" té mal de panxa! Primer, fes-li una radiografia.");
+  opHint(false);
+}
+function opUse(k){
+  if(!op||op.done)return;snd("tap");
+  var want=OSTEPS[op.idx];
+  if(k!==want){op.errs++;snd("bad");opAnim("shake");$("opav").src=spr(3);
+    opMsg(k==="m"||k==="q"?"Això no serveix per operar!":"Encara no toca. Mira el pas que brilla!");opHint(true);return}
+  op.idx++;snd("ok");opAnim("bounce");$("opav").src=spr(0);
+  var o=op.obj,m="";
+  if(want==="r"){$("opx").innerHTML="🩻 Té dins: <b>"+o[1]+"</b>";$("opx").style.display="block";m="Ha empassat "+o[0]+"! Ara neteja-ho tot per estar nets."}
+  else if(want==="n")m="Molt net! Ara l'adormim perquè no senti res.";
+  else if(want==="a"){$("opbadge").textContent="😴";m="Dorm com un angelet. Treu-li "+o[0]+" amb les pinces, amb molta cura."}
+  else if(want==="p"){$("opx").innerHTML="Fora! <b>"+o[1]+"</b> ✅";m="Ho has tret! Ara cus el petit tall amb fil i agulla."}
+  else if(want==="c")m="Quina costura més bonica! Posa-li una bena perquè es curi.";
+  if(want==="b"){opFinish();return}
+  renderSteps();opMsg(m);opHint(false);
+}
+function opFinish(){
+  op.done=true;clearTimeout(opHintT);clearOpHint();
+  var a=SHOP[op.i],r=25+(op.errs?0:15);
+  score+=r;pets[a.e].ops=(pets[a.e].ops||0)+1;save();hud();
+  $("opbadge").textContent="💖";$("opav").src=spr(1);renderSteps();
+  $("opstar").textContent="⭐ "+wallet();
+  opMsg("Operació feta! Més "+r+" estrelles!"+(op.errs?"":" Cap error: bonus!"));
+  $("opwin").src=spr([13,12][Math.floor(Math.random()*2)]);
+  $("optools").style.display="none";$("opdone").style.display="block";
+  snd("win");confetti();
+  var lc=tryLevel();if(lc.length)setTimeout(function(){snd("lvl");showStory(lc,hud)},1800);
+}
+function closeOp(){
+  op=null;clearTimeout(opHintT);$("op").style.display="none";
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  if($("shop").style.display==="block")renderShop();
+}
+$("shopBtn").onclick=openShop;
+$("shopClose").onclick=function(){$("shop").style.display="none";snd("tap")};
+$("opBack").onclick=closeOp;
+$("opshop").onclick=closeOp;
+$("opagain").onclick=function(){if(op)startOp(op.i)};
+$("opsay").onclick=function(){var was=voiceOn;voiceOn=true;speak(plain($("opmt").textContent));voiceOn=was};
+
+/* teclat */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b)b.blur()});
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key.length==1?e.key.toLowerCase():e.key,go=(k==="Enter"||k===" ");
+  if($("intro").style.display!=="none"){if(go){e.preventDefault();$("play").click()}return}
+  if($("story").style.display==="flex"){if(go||k==="ArrowRight"){e.preventDefault();$("snext").click()}return}
+  if($("album").style.display==="block"){if(k==="Escape"||k==="a"||go){e.preventDefault();$("close").click()}return}
+  if($("op").style.display==="block"){
+    if(k==="Escape"){e.preventDefault();closeOp();return}
+    if(e.repeat)return;
+    if(op&&op.done){if(go){e.preventDefault();startOp(op.i)}return}
+    if(OT[k]&&$("ot_"+k))opUse(k);
+    return}
+  if($("shop").style.display==="block"){if(k==="Escape"||k==="t"){e.preventDefault();$("shopClose").click()}return}
+  if(e.repeat)return;
+  if(k==="Escape"){menu();return}
+  if(k==="t"){openShop();return}
+  if(go){e.preventDefault();if(done)$("again").click();else if(shown<probs.length)examine();return}
+  if(k==="l"){examine();return}
+  if(k==="a"){openAlbum();return}
+  if(k==="h"){$("storyBtn").click();return}
+  if(k==="s"){$("sndBtn").click();return}
+  var t=KEYMAP[k];if(t&&!done&&$("t_"+t))use(t);
+});
+</script>
+</body>
+</html>
