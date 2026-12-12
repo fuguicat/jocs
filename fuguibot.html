@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FuguiBot — demo</title>
+<meta name="claude:search" content="Demo interactiva del FuguiBot, un bot de trading de bitcoin, amb un panell fosc amb accents taronja. Barra lateral, gràfic d'espelmes amb compres i vendes marcades, panell de control del bot, rendiment del compte, distribució del portfolio, operacions obertes i activitat en temps real, tot calculat sobre preus simulats. Es poden canviar l'estratègia, el mercat i els límits de risc.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de control nocturna, precisa, de trader
+   IDEA: el terminal de trading del FuguiBot — tot es mou a temps real
+   PICTURE: gràfic d'espelmes gran amb etiquetes COMPRA/VENDA i línies de la graella
+   COLOUR+TYPE: negre #0b0d10, panells #12151a, taronja #ff7a1a, verd #22c55e, vermell #ef4444; Inter
+   LAYOUT: barra lateral fixa, barra superior, KPI, gràfic + panell del bot, tres targetes, dues taules */
+:root{color-scheme:dark;--bg:#0b0d10;--pn:#12151a;--pn2:#171b21;--ln:#242a32;--tx:#eef1f5;--mu:#8a93a0;--or:#ff7a1a;--or2:#f7931a;--up:#22c55e;--dn:#ef4444;--bl:#3b82f6;--vi:#8b5cf6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}
+.num{font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.pn{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:flex;overflow:auto;padding:24px 0;background:radial-gradient(1200px 600px at 50% 110%,#3a1a05 0%,#0b0d10 60%);overflow:hidden;transition:opacity .6s,visibility .6s}
+#splash.out{opacity:0;visibility:hidden}
+#splash svg.bg{position:absolute;inset:auto 0 0 0;width:100%;height:55%;opacity:.55;pointer-events:none}
+.sp{position:relative;width:min(560px,90vw);margin:auto;text-align:center}
+.sp .wm{display:inline-block;font-size:clamp(40px,9vw,76px);letter-spacing:.06em}
+.sp .wm span{display:inline-block;animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 34px #ff7a1acc;transform:translateY(-2px)}}
+.sp .sub{font-size:12px;letter-spacing:.42em;color:var(--mu);margin-top:10px}
+.ld{margin:44px auto 0;width:min(320px,70vw)}
+.bar{height:4px;border-radius:9px;background:#1d232b;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3c,#ff5a00);box-shadow:0 0 12px #ff7a1a;transition:width .35s}
+.ld p{margin:12px 0 0;font-size:13px;color:var(--mu);min-height:20px}
+.ld p b{color:var(--tx);font-weight:600}
+.intro{display:none;margin-top:30px;text-align:left;background:linear-gradient(180deg,#171b21ee,#12151aee);border:1px solid var(--ln);border-radius:18px;padding:24px 24px 20px;box-shadow:0 20px 60px #0008;animation:up .5s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.intro h2{margin:0 0 6px;font-size:22px}
+.intro>p{margin:0 0 14px;color:#c3cad3;font-size:15px}
+.intro ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.intro li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:14px;color:#d3d9e0}
+.intro li b{color:var(--tx)}
+.intro li i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#2a1606;color:var(--or);font-style:normal;font-weight:800}
+.intro small{display:block;color:var(--mu);font-size:12px;margin-bottom:16px}
+.go{width:100%;height:48px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(180deg,#ff8a2a,#e5620a);box-shadow:0 6px 24px #ff7a1a55}
+.go:hover{filter:brightness(1.08)}
+.gob{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go.alt{background:#0f1317;border:1px solid #ff7a1a88;color:var(--or);box-shadow:none}@media(max-width:480px){.gob{grid-template-columns:1fr}}
+.sp.done .ld{display:none}.sp.done .intro{display:block}
+</style>
+<div id="splash" role="dialog" aria-modal="true" aria-label="FuguiBot">
+ <svg class="bg" id="smesh" preserveAspectRatio="none"></svg>
+ <div class="sp" id="sp">
+  <b class="wm">FUGUI<span>₿</span>OT</b>
+  <div class="sub">TRADING BOT</div>
+  <div class="ld"><div class="bar"><i id="sbar"></i></div><p id="stxt">Carregant…</p></div>
+  <div class="intro">
+   <h2>Hola, sóc el FuguiBot 👋</h2>
+   <p>Un bot que compra i ven bitcoin per tu, seguint unes regles clares i sense emocions.</p>
+   <ul>
+    <li><i>₿</i><span><b>Opero amb el preu real</b> del BTC, en directe o amb dades reals del mercat, però aquí amb diners ficticis.</span></li>
+    <li><i>≡</i><span><b>Dues estratègies:</b> la graella compra en les baixades i ven en les pujades; el DCA compra una mica cada dia.</span></li>
+    <li><i>⛨</i><span><b>Límits de risc:</b> si perdo massa en un dia em pauso, i si la caiguda és gran ho venc tot i m'aturo.</span></li>
+    <li><i>▶</i><span><b>Tu manes:</b> pausa'm, atura'm, canvia l'estratègia o prova què passa amb una caiguda sobtada.</span></li>
+   </ul>
+   <small id="smode">Cap resultat garanteix guanys futurs. Practica aquí abans d'arriscar diners reals.</small>
+   <div class="gob"><button class="go" id="gobtn">Començar</button><button class="go alt" id="tourbtn">Fer el tutorial · 1 min</button></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--ln);background:#0d1014;display:flex;flex-direction:column;overflow:hidden}
+.logo{display:flex;align-items:center;gap:10px;padding:20px 18px 22px}
+.wm{display:block;font-size:22px;font-weight:800;letter-spacing:.05em;line-height:1;background:linear-gradient(180deg,#fff,#c9d0d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm span{background:linear-gradient(180deg,#ffb04a,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.08em;text-shadow:0 0 18px #ff7a1a55}
+.logo small{display:block;font-size:9.5px;letter-spacing:.32em;color:var(--mu);margin-top:4px}
+.nav{display:grid;gap:3px;padding:0 10px;position:relative;z-index:1}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#c9d0d9;text-decoration:none;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.nav a svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.nav a:hover{background:#151a20}
+.nav a.on{background:linear-gradient(90deg,#3a1d08,#24140a);border-color:#ff7a1a88;color:#fff;box-shadow:0 0 18px #ff7a1a22}
+.nav a.on svg{color:var(--or)}
+.mesh{position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--ln)}
+ .logo{padding:10px 12px}.logo small{display:none}.wm{font-size:16px}
+ .nav{display:flex;width:100%;overflow-x:auto;padding:0 8px 8px;scrollbar-width:none}.nav a{padding:7px 10px;font-size:13px}.nav a span{display:none}.mesh{display:none}}
+</style>
+<div class="app">
+<aside class="side">
+ <div class="logo"><div><b class="wm">FUGUI<span>₿</span>OT</b><small>TRADING BOT · DEMO</small></div></div>
+ <nav class="nav" id="nav">
+  <a class="on" data-go="top"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+  <a data-go="s-chart"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg><span>Trading en viu</span></a>
+  <a data-go="s-bot"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18c6 0 2-12 8-12"/></svg><span>Estratègies</span></a>
+  <a data-go="s-bot"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg><span>Bot &amp; Automatització</span></a>
+  <a data-go="s-risk"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Gestió del risc</span></a>
+  <a data-go="s-hist"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg><span>Historial d'operacions</span></a>
+  <a data-go="s-perf"><svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V12M19 20V6M3 20h18"/></svg><span>Analítica</span></a>
+  <a data-go="s-act"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span>Alertes</span></a>
+  <a data-go="academy"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg><span>Acadèmia d'estratègies</span></a>
+  <a data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg><span>Ajuda i tutorial</span></a>
+  <a data-go="cfg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configuració</span></a>
+ </nav>
+ <svg class="mesh" id="mesh" preserveAspectRatio="none"></svg>
+</aside>
+<div class="main" id="top">
+
+<style>
+.topb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px 0}
+.chipb{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:12px}
+.ex b{font-size:17px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up)}
+.acc{font-size:13px;color:#d3d9e0}.acc b{font-weight:600}
+.grp{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#0f1317;border:1px solid var(--ln)}
+.grp button{height:30px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--mu);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.grp button:hover{color:var(--tx)}.grp button:disabled{cursor:not-allowed}
+.grp button[aria-pressed=true]{background:linear-gradient(180deg,#ff8a2a,#e5620a);color:#fff;box-shadow:0 0 12px #ff7a1a44}
+.grp .lbl{align-self:center;padding:0 6px 0 8px;font-size:11px;color:var(--mu)}
+.grp button.red{color:#ff6b6b}.grp button.gr{color:#4ade80}
+@media(max-width:1560px){.hide1{display:none!important}}
+.clk{margin-left:auto;font-size:12.5px;color:var(--mu);display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:#1d232b;display:grid;place-items:center;font-weight:700;color:var(--or)}
+.play{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:#161b21;cursor:pointer;color:var(--or);font-size:12px}
+</style>
+<div class="topb">
+ <div class="chipb pn ex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f3ba2f" stroke-width="2"><path d="M4 9h14l-3-3M20 15H6l3 3"/></svg><b>Kraken</b><span class="dot"></span><span class="acc" id="srcl">Històric real</span></div>
+ <div class="chipb pn acc hide1">Compte: <b>Spot · USDT</b></div>
+ <div class="grp" id="speed"><span class="lbl">Velocitat</span><button data-v="2">1×</button><button data-v="8" aria-pressed="true">4×</button><button data-v="30">15×</button><button data-v="120">60×</button></div>
+ <div class="grp" id="scen"><span class="lbl">Mercat</span><button data-v="side" aria-pressed="true">Lateral</button><button data-v="bull">Alcista</button><button data-v="bear">Baixista</button><button data-v="wild">Volàtil</button></div>
+ <div class="grp" id="dgrp"><span class="lbl">Dades</span><button id="drt" title="Preu de BTC en directe (Binance o Coinbase)">● Temps real</button><button id="dhist" aria-pressed="true" title="120 hores reals de BTC/USD de Kraken">Històric real</button><button id="dsim">Simulades</button><button id="dreal" title="Carrega un CSV de preus reals de BTC (ts,open,high,low,close,volume)">CSV…</button></div><input type="file" id="csv" accept=".csv,text/csv" hidden>
+ <div class="grp" id="simg"><span class="lbl">Simular</span><button class="red" id="crash">−12 %</button><button class="gr" id="pump">+10 %</button></div>
+ <div class="clk"><button class="play" id="play" aria-label="Pausar simulació">❚❚</button><span id="clock" class="num">Dia 1 · 00:00</span><span class="av">F</span></div>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:14px 18px 0}
+.kp{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.kp svg{width:30px;height:30px;flex:none;stroke:#c9d0d9;fill:none;stroke-width:1.6}
+.kp .l{font-size:12px;color:#c3cad3}.kp .v{font-size:clamp(16px,1.6vw,21px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kp .v small{font-size:11px;font-weight:600;margin-left:3px}
+@media(max-width:1300px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kp svg{display:none}}
+</style>
+<div class="kpis">
+ <div class="pn kp"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg><div><div class="l">Capital total</div><div class="v" id="k_eq">—</div></div></div>
+ <div class="pn kp"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><div><div class="l">Benefici net</div><div class="v" id="k_pnl">—</div></div></div>
+ <div class="pn kp"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><div><div class="l">Rendiment</div><div class="v" id="k_ret">—</div></div></div>
+ <div class="pn kp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><div class="l">Rendiment (24 h)</div><div class="v" id="k_24">—</div></div></div>
+ <div class="pn kp"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><div><div class="l">Operacions (24 h)</div><div class="v" id="k_ops">—</div></div></div>
+ <div class="pn kp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l8-8M17 4h3v3"/></svg><div><div class="l">Taxa d'èxit</div><div class="v" id="k_win">—</div></div></div>
+</div>
+
+<style>
+.row{display:grid;gap:12px;padding:12px 18px 0}
+.r1{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}
+.r2{grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,1fr)}
+.r3{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding-bottom:18px}
+@media(max-width:1200px){.r1,.r3{grid-template-columns:minmax(0,1fr)}.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r2>:last-child{grid-column:1/-1}}
+@media(max-width:720px){.r2{grid-template-columns:minmax(0,1fr)}.topb,.kpis,.row{padding-inline:10px}}
+.ch{padding:12px 14px 10px;display:flex;flex-direction:column}
+.chh{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pair{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:#0f1317;border:1px solid var(--ln);font-weight:700;font-size:15px}
+.btc{width:22px;height:22px;border-radius:50%;background:var(--or2);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.ohlc{font-size:12.5px;color:var(--mu);margin:8px 2px 4px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.ohlc b{font-weight:500}
+.fig{position:relative;flex:1;min-height:clamp(260px,30vw,360px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<div class="row r1">
+ <section class="pn ch" id="s-chart">
+  <div class="chh"><span class="pair"><span class="btc">₿</span>BTC/USDT</span>
+   <div class="grp" id="tf"><button data-v="1" aria-pressed="true">1h</button><button data-v="4">4h</button><button data-v="24">1D</button></div>
+   <span class="mu" style="font-size:12px;margin-left:auto" id="desc"></span></div>
+  <div class="ohlc num" id="ohlc"></div>
+  <div class="fig"><canvas id="cp"></canvas></div>
+ </section>
+
+<style>
+.bot{padding:16px 16px 14px;position:relative;overflow:hidden}
+.bot h2{margin:0;font-size:21px;font-weight:700}
+.st{display:inline-flex;align-items:center;gap:8px;margin:10px 0 14px;padding:5px 12px 5px 8px;border-radius:99px;background:#0f1317;border:1px solid var(--ln);font-size:12.5px}
+.st b{font-weight:800;letter-spacing:.02em}.st .dot.w{background:var(--or);box-shadow:0 0 8px var(--or)}.st .dot.r{background:var(--dn);box-shadow:0 0 8px var(--dn)}
+.bb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.bb button{height:42px;border-radius:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.b1{border:0;background:linear-gradient(180deg,#ff8a2a,#e5620a);color:#fff;box-shadow:0 4px 18px #ff7a1a40}
+.b2{border:1px solid #3a424d;background:#0f1317;color:var(--tx)}
+.b1.on{background:#3a1d08;color:var(--or);box-shadow:none;border:1px solid var(--or)}
+.set{display:grid;gap:7px}
+.set label{display:grid;grid-template-columns:22px 1fr minmax(120px,48%);align-items:center;gap:8px;font-size:13px;color:#d3d9e0}
+.set svg{width:17px;height:17px;stroke:#c3cad3;fill:none;stroke-width:1.7}
+.set select{height:32px;border-radius:8px;background:#0f1317;border:1px solid var(--ln);padding:0 8px;font-size:13px;cursor:pointer}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.sum div{background:#0f1317;border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.sum span{display:block;font-size:11px;color:var(--mu)}.sum b{font-size:15px;font-variant-numeric:tabular-nums}
+.dsrc{font-size:11.5px;color:var(--mu);margin-top:10px}
+.robo{position:absolute;right:-10px;top:-10px;width:120px;height:120px;opacity:.9;pointer-events:none}
+</style>
+ <section class="pn bot" id="s-bot">
+  <svg class="robo" viewBox="0 0 120 120"><defs><radialGradient id="rg"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs><circle cx="70" cy="50" r="48" fill="url(#rg)"/><g fill="none" stroke="#ff7a1a" stroke-width="1.4" opacity=".8"><circle cx="70" cy="50" r="22"/><circle cx="70" cy="50" r="13"/><path d="M48 50h-12M92 50h12M70 28V16M70 72v12"/></g><circle cx="70" cy="50" r="5" fill="#ff7a1a"/></svg>
+  <h2>Bot de Trading</h2>
+  <div class="st" id="bstate"><span class="dot"></span><b>ACTIU</b><span class="mu">Operant automàticament</span></div>
+  <div class="bb"><button class="b1" id="bpause">❚❚ Pausar</button><button class="b2" id="bhalt">■ Aturar</button></div>
+  <div class="set" id="s-risk">
+   <label><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Estratègia activa<select id="strat"><option value="grid">Graella</option><option value="dca">DCA</option></select></label>
+   <label><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Import per ordre<select id="p_order"><option value="200">200 USDT</option><option value="400" selected>400 USDT</option><option value="800">800 USDT</option></select></label>
+   <label><svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20v-6M19 20V8"/></svg>Pèrdua diària màx.<select id="p_daily"><option value="300">−300 USDT</option><option value="600" selected>−600 USDT</option><option value="1200">−1.200 USDT</option><option value="0">Sense límit</option></select></label>
+   <label><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Stop Loss global<select id="p_dd"><option value="10">−10,0 %</option><option value="15">−15,0 %</option><option value="20" selected>−20,0 %</option><option value="30">−30,0 %</option></select></label>
+   <label><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Posició màxima<select id="p_pos"><option value="5000">5.000 USDT</option><option value="9000" selected>9.000 USDT</option><option value="20000">Sense límit</option></select></label>
+  </div>
+  <div class="sum" id="sum"></div>
+ </section>
+</div>
+
+<style>
+.cd{padding:14px 16px}
+.cd h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cd h3 .r{margin-left:auto;font-size:15px}
+.fs{position:relative;height:150px;margin:10px 0}
+.fs canvas{position:absolute;inset:0;width:100%;height:100%}
+.grp.c{display:flex;width:max-content;margin:auto}
+.don{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+.don svg{width:150px;height:150px}
+.lg{display:grid;gap:8px;font-size:13px}
+.lg div{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding-bottom:6px}
+.lg i{width:10px;height:10px;border-radius:50%}.lg span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
+.ins{display:grid;gap:10px;margin-top:12px;font-size:13.5px}
+.ins div{display:flex;gap:9px;align-items:center}
+.ok{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;color:#08130b;background:var(--up)}
+.ok.w{background:var(--or);color:#1a0d00}.ok.r{background:var(--dn);color:#fff}
+.tag{font-size:11px;font-weight:700;color:var(--or);border:1px solid var(--or);border-radius:6px;padding:1px 7px;margin-left:auto}
+.glow{position:relative;overflow:hidden}.glow::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:200px;background:radial-gradient(closest-side,#ff7a1a33,transparent);pointer-events:none}
+@media(max-width:420px){.don{grid-template-columns:minmax(0,1fr);justify-items:center}}
+</style>
+<div class="row r2" id="s-perf">
+ <section class="pn cd"><h3>Rendiment del compte <span class="r num" id="perf">—</span></h3><div class="mu" style="font-size:12px;margin-top:2px" id="perfh"></div>
+  <div class="fs"><canvas id="ce"></canvas></div>
+  <div class="grp c" id="rng"><button data-v="7">7D</button><button data-v="30" aria-pressed="true">30D</button><button data-v="90">90D</button><button data-v="0">Tot</button></div></section>
+ <section class="pn cd"><h3>Distribució del portfolio</h3>
+  <div class="don"><svg viewBox="0 0 150 150" id="donut"></svg><div class="lg" id="dleg"></div></div></section>
+ <section class="pn cd glow"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff7a1a" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Senyals del mercat <span class="tag">AUTO</span></h3>
+  <div class="ins" id="ins"></div></section>
+</div>
+
+<style>
+.tb{padding:14px 16px}
+.tb h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.sc{overflow:auto;max-height:300px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:#c3cad3;font-weight:500;text-align:left;padding:7px 8px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--pn);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #1c2128;white-space:nowrap}
+td.n,th.n{text-align:right}
+.pl{display:inline-flex;align-items:center;gap:7px}
+.dir{font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:6px;background:#123a20;color:#4ade80}
+.dir.s{background:#3a1212;color:#f87171}
+.act{display:grid;gap:0}
+.act div{display:grid;grid-template-columns:10px 48px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #1c2128;font-size:13px}
+.act i{width:8px;height:8px;border-radius:50%;background:var(--up);align-self:center}
+.act i.w{background:var(--or)}.act i.r{background:var(--dn)}.act i.b{background:var(--bl)}
+.empty{color:var(--mu);padding:16px 4px;font-size:13px}
+.note{padding:0 18px 22px;color:var(--mu);font-size:12px}.note b{color:var(--tx)}
+#drt[aria-pressed=true]{background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 0 12px #22c55e55}
+</style>
+<div class="row r3">
+ <section class="pn tb"><h3 id="openh">Operacions en curs</h3><div class="sc"><table><thead><tr><th>Parell</th><th>Direcció</th><th class="n">Import</th><th class="n">Preu entrada</th><th class="n">Preu actual</th><th class="n">P/L (USDT)</th><th class="n">P/L (%)</th></tr></thead><tbody id="open"></tbody></table><div class="empty" id="opene">Cap posició oberta ara mateix.</div></div></section>
+ <section class="pn tb" id="s-act"><h3>Activitat del bot</h3><div class="sc act" id="act"></div></section>
+</div>
+<div class="row r3" style="grid-template-columns:minmax(0,1fr)" id="s-hist">
+ <section class="pn tb"><h3>Historial d'operacions</h3><div class="sc"><table><thead><tr><th>Hora</th><th>Tipus</th><th class="n">Preu</th><th class="n">BTC</th><th class="n">Import</th><th class="n">Comissió</th><th class="n">Resultat</th><th>Motiu</th></tr></thead><tbody id="hist"></tbody></table><div class="empty" id="histe">Encara cap operació.</div></div></section>
+</div>
+
+<style>
+dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:18px;width:min(560px,92vw)}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 12px}
+.prm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prm label{display:grid;gap:4px;font-size:12px;color:var(--mu)}
+.prm input{height:36px;border-radius:8px;border:1px solid var(--ln);background:#0f1317;color:var(--tx);padding:0 10px;font:inherit}
+.dlb{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.dlb button{height:38px;padding:0 16px;border-radius:9px;cursor:pointer;font-weight:600}
+</style>
+<p class="note" id="note"></p>
+
+<style>
+#helpfab{position:fixed;right:18px;bottom:18px;z-index:40;width:50px;height:50px;border-radius:50%;border:0;cursor:pointer;font:800 22px Inter,system-ui;color:#fff;background:linear-gradient(180deg,#ff8a2a,#e5620a);box-shadow:0 6px 22px #ff7a1a66}
+#help{position:fixed;inset:0 0 0 auto;z-index:60;width:min(520px,100vw);background:#0f1216;border-left:1px solid var(--ln);box-shadow:-20px 0 60px #000a;transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column}
+#help.on{transform:none}
+#hshade{position:fixed;inset:0;z-index:59;background:#0008;opacity:0;visibility:hidden;transition:opacity .3s}#hshade.on{opacity:1;visibility:visible}
+.hh{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}.hh h2{margin:0;font-size:19px}.hh button{margin-left:auto;width:36px;height:36px;border-radius:9px;border:1px solid var(--ln);background:#161b21;color:var(--tx);cursor:pointer;font-size:16px}
+.htabs{display:flex;gap:4px;padding:0 18px 10px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.htabs button{flex:none;height:34px;padding:0 12px;border-radius:9px;border:0;background:none;color:var(--mu);font-weight:600;font-size:13px;cursor:pointer}
+.htabs button[aria-selected=true]{background:#2a1606;color:var(--or)}
+.hbody{flex:1;overflow:auto;padding:16px 18px 30px;font-size:14px;color:#d3d9e0}
+.hbody h3{font-size:16px;margin:18px 0 6px;color:var(--tx)}.hbody h3:first-child{margin-top:0}
+.hbody p{margin:0 0 10px;line-height:1.55}
+.hbody ul{margin:0 0 10px;padding-left:18px}.hbody li{margin:4px 0}
+.warn{background:#2a1606;border:1px solid #ff7a1a55;border-radius:10px;padding:10px 12px;font-size:13px;color:#ffd2ad;margin-bottom:14px}
+.les{border:1px solid var(--ln);border-radius:12px;background:var(--pn);padding:14px;margin-bottom:12px}
+.les .tg{font-size:11px;font-weight:700;color:var(--or);letter-spacing:.04em}
+.les h4{margin:4px 0 6px;font-size:16px;color:var(--tx)}
+.les .when{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px;font-size:12.5px}
+.les .when div{background:#0f1317;border-radius:8px;padding:7px 9px}.les .when b{display:block;font-size:11px;margin-bottom:2px}
+.les button{height:36px;padding:0 14px;border-radius:9px;border:0;background:linear-gradient(180deg,#ff8a2a,#e5620a);color:#fff;font-weight:700;cursor:pointer}
+.gl dt{font-weight:700;color:var(--tx);margin-top:10px}.gl dd{margin:2px 0 0;color:#c3cad3}
+details.fq{border-bottom:1px solid var(--ln);padding:10px 0}details.fq summary{cursor:pointer;font-weight:600;color:var(--tx)}details.fq p{margin:8px 0 0}
+.steps{counter-reset:st;list-style:none;padding:0;margin:0 0 14px}.steps li{counter-increment:st;position:relative;padding:0 0 12px 38px}.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#2a1606;color:var(--or);font-weight:800;display:grid;place-items:center;font-size:13px}
+.hbody code{background:#1d232b;border-radius:5px;padding:1px 6px;font-size:12.5px;color:#ffd2ad}
+.ph{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px}.ph.g{background:#123a20;color:#4ade80}.ph.o{background:#2a1606;color:var(--or)}.ph.r{background:#3a1212;color:#f87171}
+.tstart{width:100%;height:46px;border-radius:11px;border:0;background:linear-gradient(180deg,#ff8a2a,#e5620a);color:#fff;font:700 15px Inter,system-ui;cursor:pointer;margin:4px 0 16px}
+#tspot{position:fixed;z-index:80;border-radius:14px;border:2px solid var(--or);box-shadow:0 0 0 9999px #000000c0,0 0 24px #ff7a1a88;pointer-events:none;transition:all .35s;display:none}
+#ttip{position:fixed;z-index:81;width:min(340px,calc(100vw - 24px));background:#171b21;border:1px solid #ff7a1a88;border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px #000c;display:none}
+#ttip .n{font-size:11px;color:var(--or);font-weight:700}#ttip h4{margin:2px 0 6px;font-size:16px}#ttip p{margin:0 0 12px;font-size:13.5px;color:#d3d9e0;line-height:1.5}
+#ttip .tb2{display:flex;gap:8px}#ttip button{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--ln);background:#0f1317;color:var(--tx);font-weight:600;cursor:pointer}
+#ttip .nx{margin-left:auto;border:0;background:var(--or);color:#1a0d00}
+#toast{position:fixed;left:50%;bottom:22px;z-index:70;transform:translate(-50%,140%);transition:transform .35s;width:min(560px,calc(100vw - 100px));background:#171b21;border:1px solid #ff7a1a88;border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px #000c;display:flex;gap:12px;align-items:flex-start;font-size:13.5px}
+#toast.on{transform:translate(-50%,0)}#toast b{color:var(--or)}#toast button{margin-left:auto;flex:none;height:30px;padding:0 10px;border-radius:8px;border:0;background:var(--or);color:#1a0d00;font-weight:700;cursor:pointer}
+@media(max-width:600px){#toast{width:calc(100vw - 90px);left:12px;transform:translateY(140%)}#toast.on{transform:none}}
+</style>
+<button id="helpfab" aria-label="Ajuda">?</button>
+<div id="hshade"></div>
+<aside id="help" aria-label="Centre d'ajuda" aria-hidden="true">
+ <div class="hh"><h2>Centre d'ajuda</h2><button id="hclose" aria-label="Tancar">✕</button></div>
+ <div class="htabs" role="tablist"><button data-t="tut" aria-selected="true">Com funciona</button><button data-t="acad">Acadèmia</button><button data-t="exch">Exchange</button><button data-t="glos">Glossari</button><button data-t="faq">Preguntes</button></div>
+ <div class="hbody" id="hbody"></div>
+</aside>
+<div id="tspot"></div>
+<div id="ttip" role="dialog" aria-live="polite"><div class="n" id="tn"></div><h4 id="tt"></h4><p id="tx"></p><div class="tb2"><button id="tskip">Sortir</button><button id="tprev">Enrere</button><button class="nx" id="tnext">Següent</button></div></div>
+<div id="toast" role="status"><div id="toastx"></div><button id="toastc">Entesos</button></div>
+<dialog id="cfg"><h3>Configuració</h3><div class="prm">
+ <label>Capital inicial (USDT)<input type="number" id="p_start" value="10000" min="1000" step="1000"></label>
+ <label>Comissió %<input type="number" id="p_fee" value="0.1" min="0" step="0.05"></label>
+ <label>Graella: rang ±%<input type="number" id="p_range" value="12" min="2" step="1"></label>
+ <label>Graella: línies<input type="number" id="p_levels" value="16" min="3" max="60"></label>
+ <label>DCA: USDT cada 24 h<input type="number" id="p_dca" value="200" min="10" step="10"></label>
+ </div><div class="dlb"><button class="b2" id="cfgx">Cancel·lar</button><button class="b1" id="apply">Aplicar i reiniciar</button></div></dialog>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LIVE=!!window.FUGUI_LIVE;let U=LIVE?3600e3:1,RT=null,RTH=null,RTP=0,RTI=null;
+const KRAKEN=[[1796248800,59097.2,59373.3,59097.1,59137.8,105.33],[1796252400,59130.5,59168.1,58719.9,58865.8,525.06],[1796256000,58865.9,59201.0,58865.9,59188.5,422.3],[1796259600,59188.5,59540.8,59048.4,59450.7,118.01],[1796263200,59449.3,59557.2,59212.1,59236.6,76.19],[1796266800,59236.7,59377.4,59193.9,59303.0,76.08],[1796270400,59301.0,59371.9,58600.0,58629.9,225.87],[1796274000,58620.3,58699.3,56750.0,56750.0,1045.8],[1796277600,56750.1,57526.8,56000.2,56901.1,1232.94],[1796281200,56901.1,57028.6,55777.7,56058.4,669.2],[1796284800,56058.4,56359.0,55773.2,55805.2,612.9],[1796288400,55803.0,55888.8,52500.0,52993.5,2191.91],[1796292000,52993.5,54203.4,52746.2,52819.6,960.13],[1796295600,52819.6,53101.9,52324.5,52413.3,919.58],[1796299200,52416.4,52495.6,50731.9,51323.1,1849.09],[1796302800,51323.2,52915.0,51267.9,52406.0,1459.72],[1796306400,52400.1,53827.9,52099.0,52757.0,1773.64],[1796310000,52757.0,54729.6,52412.7,54617.8,1610.33],[1796313600,54617.7,55000.0,53943.9,53996.0,816.03],[1796317200,54002.0,54176.5,52735.4,52754.6,648.44],[1796320800,52754.7,52795.8,51415.9,51800.0,901.59],[1796324400,51785.7,52018.7,51149.3,51275.4,652.17],[1796328000,51277.4,53409.4,51083.9,52453.6,1166.5],[1796331600,52476.0,54741.6,51913.9,53646.8,1400.98],[1796335200,53673.4,54247.8,53420.1,53640.5,399.21],[1796338800,53640.5,53734.5,52623.5,52760.7,486.14],[1796342400,52760.7,53392.3,52469.3,52780.3,336.17],[1796346000,52772.4,53518.3,52240.0,52438.3,356.19],[1796349600,52438.3,52585.6,51659.1,51921.4,441.64],[1796353200,51917.7,52560.4,51917.6,51943.0,373.66],[1796356800,51943.1,52105.3,51558.0,51574.7,347.02],[1796360400,51571.7,51850.9,51300.0,51433.2,284.67],[1796364000,51427.9,52570.0,51200.0,51379.2,445.2],[1796367600,51400.5,51554.1,50101.0,50559.3,960.08],[1796371200,50542.9,51615.0,50019.2,51102.1,808.28],[1796374800,51099.7,51174.4,50335.1,50428.0,376.54],[1796378400,50413.2,51830.8,50300.0,51165.7,597.06],[1796382000,51165.7,51335.7,50883.4,51035.5,242.73],[1796385600,51031.2,52464.1,50976.6,51899.1,572.29],[1796389200,51899.1,52618.4,51668.7,51813.5,476.49],[1796392800,51813.4,52236.7,50960.0,51404.4,553.33],[1796396400,51404.4,51649.8,50672.0,51088.2,510.26],[1796400000,51087.9,51391.2,50473.7,50630.4,594.96],[1796403600,50630.4,50772.1,50021.0,50099.8,560.4],[1796407200,50099.9,50199.0,48836.2,48941.5,1891.68],[1796410800,48941.5,49639.5,48555.6,48704.4,1173.25],[1796414400,48700.3,48954.9,47419.0,48715.4,2985.06],[1796418000,48724.4,48809.0,47755.0,47993.7,1202.1],[1796421600,47993.7,48699.3,44888.0,45983.6,2287.9],[1796425200,45975.9,46095.2,42500.0,45432.7,2860.21],[1796428800,45432.7,46172.3,43801.2,43937.2,1442.91],[1796432400,43937.3,44825.0,43000.0,43317.8,1344.55],[1796436000,43301.8,44930.2,43066.0,43940.1,1562.19],[1796439600,43955.2,44515.4,43564.2,44072.4,671.68],[1796443200,44060.0,44842.4,43931.7,44495.4,522.31],[1796446800,44495.4,45206.5,44125.3,44253.6,634.5],[1796450400,44255.1,45105.7,44154.3,44884.4,380.41],[1796454000,44884.6,45240.6,44634.6,44777.1,571.52],[1796457600,44771.3,45362.7,44576.1,45120.7,407.8],[1796461200,45125.3,45142.8,44195.7,44292.0,477.66],[1796464800,44292.0,44875.3,41978.1,44072.8,1741.72],[1796468400,44057.0,44352.2,42869.5,43417.6,940.43],[1796472000,43418.5,43427.5,41145.1,41273.0,1381.18],[1796475600,41293.9,42592.5,40702.6,42250.3,1638.57],[1796479200,42229.5,43878.5,42106.0,42905.8,1026.16],[1796482800,42895.3,43070.4,41917.6,42222.8,1084.22],[1796486400,42221.9,43446.0,41950.1,43300.0,1006.14],[1796490000,43300.1,44999.9,42761.5,44349.5,1899.46],[1796493600,44349.1,44595.2,43241.3,43518.7,547.94],[1796497200,43523.2,43523.2,42541.1,43154.4,1094.39],[1796500800,43156.0,43500.0,43018.8,43166.7,450.77],[1796504400,43171.1,43898.3,43098.0,43609.2,474.36],[1796508000,43619.3,43968.6,42743.5,42842.0,305.2],[1796511600,42840.0,43125.2,41750.5,43027.7,975.14],[1796515200,43027.8,43350.4,42960.5,43064.2,330.12],[1796518800,43070.6,43697.6,42886.8,43479.6,316.08],[1796522400,43480.6,43886.2,43445.7,43695.3,281.57],[1796526000,43698.9,44516.4,43579.9,44094.4,784.48],[1796529600,44096.8,44444.5,43842.0,43989.1,308.11],[1796533200,43989.1,44079.4,43702.3,43927.0,362.84],[1796536800,43927.1,44073.3,43525.2,43575.2,307.07],[1796540400,43575.2,44096.7,42500.1,43956.2,764.4],[1796544000,43961.8,44188.6,43794.9,43924.8,149.28],[1796547600,43924.8,44780.7,43626.6,44581.9,337.49],[1796551200,44584.7,45105.0,44548.0,44897.9,404.01],[1796554800,44911.2,45345.6,44881.1,44943.9,403.45],[1796558400,44935.6,47288.8,44810.0,46441.6,1404.7],[1796562000,46441.7,46792.9,45663.0,46017.2,736.68],[1796565600,46017.4,46461.8,45745.2,45949.8,394.35],[1796569200,45949.0,46945.3,45728.9,46376.2,655.29],[1796572800,46376.2,46962.6,46320.2,46666.0,436.51],[1796576400,46652.9,46811.9,46220.2,46423.6,477.89],[1796580000,46423.7,46569.8,45904.1,46026.1,670.4],[1796583600,46031.7,46835.7,45941.9,46652.3,247.89],[1796587200,46661.0,46940.0,46518.6,46744.8,303.92],[1796590800,46744.8,46748.9,46434.9,46489.8,230.04],[1796594400,46492.0,46523.9,45508.3,45771.0,525.74],[1796598000,45770.9,46530.7,45738.6,46385.8,298.59],[1796601600,46385.8,46659.3,46085.9,46156.6,202.49],[1796605200,46154.4,46616.3,45846.1,46559.7,264.53],[1796608800,46559.7,47351.0,46559.7,47198.8,450.23],[1796612400,47216.0,47500.0,46706.3,47167.0,208.46],[1796616000,47167.1,47597.6,47090.7,47478.3,215.45],[1796619600,47479.1,47978.9,47353.4,47805.2,439.49],[1796623200,47805.2,48500.0,47772.1,48091.4,684.6],[1796626800,48091.4,48348.5,47696.8,47841.7,379.61],[1796630400,47852.9,48631.4,47827.2,48557.6,387.02],[1796634000,48558.2,48736.6,48060.1,48068.1,549.57],[1796637600,48068.1,48113.2,47481.6,47586.1,348.63],[1796641200,47586.1,47809.8,47230.8,47575.8,309.46],[1796644800,47568.9,47613.1,46751.0,46854.1,441.81],[1796648400,46846.4,46946.4,46355.4,46590.0,431.54],[1796652000,46590.1,46877.7,46034.4,46513.5,1127.35],[1796655600,46506.6,48085.1,46489.9,47605.5,967.8],[1796659200,47601.0,48088.1,47278.5,47462.2,740.4],[1796662800,47463.9,47715.9,47136.3,47299.2,602.71],[1796666400,47305.6,48249.7,47295.5,47449.8,670.8],[1796670000,47449.9,47844.3,47421.3,47627.9,284.57],[1796673600,47645.3,47807.2,47450.5,47655.5,371.18],[1796677200,47656.2,47718.2,47296.3,47632.4,194.25]].map(r=>({ts:r[0]*1000,o:r[1],h:r[2],l:r[3],c:r[4],v:r[5]}));
+const fmt=(n,d=2)=>n==null||!isFinite(n)?'—':n.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=n=>(n>=0?'+':'−')+fmt(Math.abs(n));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const segv=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+const SC={side:{drift:0,vol:.005,rev:.02},bull:{drift:.0009,vol:.005,rev:0},bear:{drift:-.0009,vol:.006,rev:0},wild:{drift:0,vol:.012,rev:.01}};
+let REAL=KRAKEN,REALNAME='Kraken',C,S=null,running=true,acc=0,last=performance.now(),seed=7;
+const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const rts=t=>(LIVE||RT)?new Date(t):S&&S.t0!=null?new Date(S.t0+(t-1)*3600e3):null;
+const hr=t=>{const d=rts(t);return d?d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}):`${String(t%24).padStart(2,'0')}:00`},dh=t=>{const d=rts(t);return d?d.toLocaleString('ca-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):`D${Math.floor(t/24)+1} ${hr(t)}`};
+const dday=t=>{const d=rts(t);return d?d.toLocaleDateString('ca-ES',{day:'2-digit',month:'short'}):`Dia ${Math.floor(t/24)+1}`};
+
+function readCfg(){const v=id=>+$(id).value;return{strategy:$('strat').value,scen:segv('scen'),start:v('p_start'),fee:v('p_fee')/100,
+ grid:{range:v('p_range'),levels:Math.max(3,v('p_levels')|0),order:v('p_order')},dca:{interval:24,amount:v('p_dca'),dip:5,mult:2},
+ risk:{daily:v('p_daily'),dd:v('p_dd'),maxpos:v('p_pos')}}}
+
+function reset(){C=readCfg();seed=7;const p=RT?RTP:REAL?REAL[0].o:105000;
+ S={ri:0,t0:REAL?REAL[0].ts:null,t:RT?Date.now():0,price:p,p0:p,anchor:p,q:C.start,b:0,trades:[],hist:[],log:[],fees:0,peak:C.start,maxdd:0,
+  risk:{halted:false,reason:'',paused:null,manual:false,day:0,dayStart:C.start},
+  g:{levels:[],hold:[],cost:[],ent:[],last:null,cycles:0,real:0},d:{lastT:null,lastP:null,held:0,cost:0,buys:0}};
+ if(RT){S.hist=RTH.map(k=>({...k,e:C.start,hold:C.start}));const lk=S.hist.at(-1);lk.c=RTP;lk.h=Math.max(lk.h,RTP);lk.l=Math.min(lk.l,RTP)}
+ log('b',`Bot iniciat · estratègia ${C.strategy==='grid'?'Graella':'DCA'} · capital ${fmt(C.start,0)} USDT`);
+ if(!RT)S.hist.push({t:0,o:p,h:p,l:p,c:p,v:1,e:C.start,hold:C.start});}
+
+function log(l,m){S.log.unshift({t:S.t,l,m});if(S.log.length>200)S.log.pop()}
+const eq=p=>S.q+S.b*p;
+function buy(px,amt,why){const R=S.risk;if(R.halted||R.paused!==null||R.manual)return null;
+ if(C.risk.maxpos)amt=Math.min(amt,C.risk.maxpos-S.b*px);amt=Math.min(amt,S.q/(1+C.fee));if(amt<1)return null;
+ const a=amt/px,f=amt*C.fee;S.q-=amt+f;S.b+=a;S.fees+=f;return fill('buy',px,a,amt,f,why,null)}
+function sell(px,a,why,cost){a=Math.min(a,S.b);if(a*px<1)return null;const g=a*px,f=g*C.fee;S.b-=a;if(S.b<1e-10)S.b=0;S.q+=g-f;S.fees+=f;
+ return fill('sell',px,a,g,f,why,cost!=null?g-f-cost:null)}
+function fill(side,px,a,quote,fee,why,pnl){const o={t:S.t,side,px,a,quote,fee,why,pnl};S.trades.unshift(o);if(S.trades.length>400)S.trades.pop();
+ log(side==='buy'?'g':(pnl==null||pnl>=0?'g':'r'),side==='buy'?`Nova compra: BTC/USDT (${fmt(quote)} USDT) — ${why}`:
+  `Venda: BTC/USDT (${fmt(quote)} USDT${pnl!=null?` · ${sg(pnl)} USDT`:''}) — ${why}`);return o}
+function costBasis(){return C.strategy==='grid'?S.g.cost.reduce((a,b)=>a+b,0):S.d.cost}
+function liquidate(px,why){log('r',`ATURADA — ${why}. Venc tot el BTC.`);if(S.b>0)sell(px,S.b,'liquidació',costBasis());
+ S.g.hold=S.g.hold.map(()=>0);S.g.cost=S.g.cost.map(()=>0);S.d.held=0;S.d.cost=0;S.risk.halted=true;S.risk.reason=why}
+
+function risk(px){const R=S.risk,e=eq(px),day=Math.floor(S.t/(24*U));
+ if(day!==R.day){R.day=day;R.dayStart=e;if(R.paused!==null){R.paused=null;log('b','Nou dia: es reprenen les compres.')}}
+ S.peak=Math.max(S.peak,e);if(R.halted)return;
+ const dd=(1-e/S.peak)*100;if(C.risk.dd&&dd>=C.risk.dd){liquidate(px,`stop loss global −${fmt(dd,1)} %`);return}
+ if(C.risk.daily&&R.paused===null&&R.dayStart-e>=C.risk.daily){R.paused=day;log('w',`Pèrdua diària de ${fmt(R.dayStart-e)} USDT: compres pausades fins demà.`)}}
+
+function buildGrid(px){const g=S.g,r=C.grid.range/100,lo=px*(1-r),hi=px*(1+r),n=C.grid.levels,k=(hi/lo)**(1/(n-1));
+ g.levels=Array.from({length:n},(_,i)=>lo*k**i);g.hold=Array(n-1).fill(0);g.cost=Array(n-1).fill(0);g.ent=Array(n-1).fill(0);g.last=null;
+ return `graella ${fmt(lo,0)} – ${fmt(hi,0)} · ${n} línies · ${fmt((k-1)*100)} %`}
+function grid(px){const g=S.g;
+ if(!g.levels.length)log('b','Estratègia: '+buildGrid(px));
+ else if(!g.hold.some(h=>h>0)&&px>g.levels.at(-1)*(g.levels[1]/g.levels[0]))log('b','Preu per sobre de la graella: la recentro → '+buildGrid(px));
+ const L=g.last;
+ for(let i=0;i<g.hold.length;i++){const lo=g.levels[i],hi=g.levels[i+1];
+  if(!g.hold[i]&&px<=lo){const f=buy(L!=null&&L>lo?lo:px,C.grid.order,'graella tram '+i);if(f){g.hold[i]=f.a;g.cost[i]=f.quote+f.fee;g.ent[i]=f.px}}
+  else if(g.hold[i]>0&&px>=hi){const f=sell(L!=null&&L<hi?hi:px,g.hold[i],'graella tram '+i,g.cost[i]);if(f){g.real+=f.pnl;g.cycles++;g.hold[i]=0;g.cost[i]=0}}}
+ g.last=px}
+function dca(px){const d=S.d,c=C.dca;
+ const b=(amt,why)=>{const f=buy(px,amt,why);if(f){d.held+=f.a;d.cost+=f.quote+f.fee;d.lastT=S.t;d.lastP=f.px;d.buys++}};
+ if(d.lastT==null){log('b',`Estratègia: DCA ${fmt(c.amount,0)} USDT cada 24 h, ×2 si cau un 5 %`);b(c.amount,'DCA inicial');return}
+ if(S.t-d.lastT>=c.interval*U)b(c.amount,'DCA periòdic');else if(px<=d.lastP*(1-c.dip/100))b(c.amount*c.mult,'DCA caiguda −5 %')}
+function onPrice(px){risk(px);if(!S.risk.halted)(C.strategy==='grid'?grid:dca)(px)}
+
+function step(shock){const sc=SC[C.scen];let o=S.price,c,h,l,vv=null;
+ if(REAL){const k=REAL[S.ri];if(!k){if(running){running=false;$('play').textContent='▶';log('w','Fi de les dades reals. Prem ↺ al bot o carrega un altre CSV.')}return false}S.ri++;o=k.o;c=k.c;h=k.h;l=k.l;vv=k.v}
+ else{c=shock?o*(1+shock):o*Math.exp(sc.drift+sc.vol*gauss()+sc.rev*Math.log(S.anchor/o));
+ if(C.scen==='bull'||C.scen==='bear')S.anchor=c;
+ h=Math.max(o,c)*(1+Math.abs(gauss())*sc.vol/3);l=Math.min(o,c)*(1-Math.abs(gauss())*sc.vol/3)}
+ S.t++;for(const p of(c>=o?[l,h,c]:[h,l,c]))onPrice(p);S.price=c;
+ const e=eq(c);S.maxdd=Math.max(S.maxdd,(1-e/S.peak)*100);
+ S.hist.push({t:S.t,o,h,l,c,v:vv??(.3+Math.abs(c/o-1)*120+rnd()*.5),e,hold:C.start/S.p0*c});if(S.hist.length>3000)S.hist.splice(0,500);return true}
+
+/* ── dibuix ── */
+function cv(id){const c=$(id),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);x.clearRect(0,0,W,H);x.font='11px Inter,system-ui';return{x,W,H}}
+function candles(){const tf=+segv('tf'),out=[];for(const p of S.hist){const k=Math.floor(p.t/(tf*U));const z=out.at(-1);
+ if(z&&z.k===k){z.h=Math.max(z.h,p.h);z.l=Math.min(z.l,p.l);z.c=p.c;z.v+=p.v;z.t1=p.t}else out.push({k,t:p.t,t1:p.t,o:p.o,h:p.h,l:p.l,c:p.c,v:p.v})}return out}
+function ma(a,n,i){if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=a[j].c;return s/n}
+function tagLabel(x,txt,cx,cy,col,up){x.font='700 11px Inter,system-ui';const w=x.measureText(txt).width+14,h=20,bx=cx-w/2,by=up?cy+10:cy-10-h;
+ x.fillStyle=col;x.beginPath();x.roundRect(bx,by,w,h,4);x.fill();x.beginPath();if(up){x.moveTo(cx-5,by);x.lineTo(cx+5,by);x.lineTo(cx,cy+2)}else{x.moveTo(cx-5,by+h);x.lineTo(cx+5,by+h);x.lineTo(cx,cy-2)}x.fill();
+ x.fillStyle='#fff';x.fillText(txt,bx+7,by+14);x.font='11px Inter,system-ui'}
+function drawChart(){const{x,W,H}=cv('cp'),all=candles(),cw=W<560?6:8,N=Math.min(Math.max(10,Math.floor((W-80)/cw)),Math.max(40,all.length)),cs=all.slice(-N),off=all.length-cs.length;if(cs.length<2)return;
+ const R=W<560?52:70,L=6,T=10,B=22,VH=(H-T-B)*.16,PH=H-T-B-VH-6;
+ const lv=C.strategy==='grid'?S.g.levels:[];let mn=Math.min(...cs.map(c=>c.l)),mx=Math.max(...cs.map(c=>c.h));const pad=(mx-mn)*.08||1;mn-=pad;mx+=pad;
+ const X=i=>L+(i+.5)*((W-L-R)/N),Y=v=>T+(1-(v-mn)/(mx-mn))*PH,bw=Math.max(2,(W-L-R)/N*.62);
+ x.strokeStyle='#1a1f26';x.fillStyle='#8a93a0';x.lineWidth=1;
+ for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(fmt(v,0),W-R+6,y+4)}
+ lv.forEach((v,i)=>{if(v<mn||v>mx)return;const y=Y(v);x.strokeStyle=i<S.g.hold.length&&S.g.hold[i]>0?'#3b82f655':'#ff7a1a22';x.setLineDash([3,4]);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.setLineDash([])});
+ const vmax=Math.max(...cs.map(c=>c.v));
+ cs.forEach((c,i)=>{const u=c.c>=c.o,col=u?'#22c55e':'#ef4444',cx=X(i);x.fillStyle=u?'#22c55e55':'#ef444455';const vh=c.v/vmax*VH;x.fillRect(cx-bw/2,H-B-vh,bw,vh);
+  x.strokeStyle=col;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();x.fillStyle=col;const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-bw/2,y1,bw,Math.max(1,y2-y1))});
+ for(const[n,col]of[[7,'#ff9a3c'],[25,'#3b82f6']]){x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();let st=false;cs.forEach((c,i)=>{const m=ma(all,n,i+off);if(m==null)return;st?x.lineTo(X(i),Y(m)):(x.moveTo(X(i),Y(m)),st=true)});x.stroke()}
+ const t0=cs[0].t,tf=+segv('tf'),ix=t=>Math.floor(t/(tf*U))-cs[0].k;let lb=null,ls=null;
+ for(const tr of S.trades){if(tr.t<t0)break;const i=ix(tr.t);if(i<0||i>=cs.length)continue;const cx=X(i),cy=Y(tr.px);
+  if(tr.side==='buy'){if(!lb)lb={cx,cy};x.fillStyle='#22c55e';x.beginPath();x.moveTo(cx-4,cy+8);x.lineTo(cx+4,cy+8);x.lineTo(cx,cy+2);x.fill()}
+  else{if(!ls)ls={cx,cy};x.fillStyle='#ef4444';x.beginPath();x.moveTo(cx-4,cy-8);x.lineTo(cx+4,cy-8);x.lineTo(cx,cy-2);x.fill()}}
+ if(lb)tagLabel(x,'COMPRA',Math.min(Math.max(lb.cx,34),W-R-34),lb.cy,'#16a34a',true);
+ if(ls)tagLabel(x,'VENDA',Math.min(Math.max(ls.cx,30),W-R-30),ls.cy,'#dc2626',false);
+ const lc=cs.at(-1),ly=Y(lc.c);x.setLineDash([2,3]);x.strokeStyle='#22c55e88';x.beginPath();x.moveTo(L,ly);x.lineTo(W-R,ly);x.stroke();x.setLineDash([]);
+ x.fillStyle=lc.c>=lc.o?'#16a34a':'#dc2626';x.fillRect(W-R+1,ly-9,R-2,18);x.fillStyle='#fff';x.font='600 11px Inter,system-ui';x.fillText(fmt(lc.c,1),W-R+5,ly+4);x.font='11px Inter,system-ui';
+ x.fillStyle='#8a93a0';const nl=W<560?3:6;for(let k=0;k<nl;k++){const i=Math.floor((cs.length-1)*k/(nl-1)),s=tf===24?dday(cs[i].t):hr(cs[i].t);x.fillText(s,Math.min(X(i)-12,W-R-36),H-6)}
+ const o=lc,ch=o.c-cs.at(-2).c;$('ohlc').innerHTML=`<b>BTC/USDT ${tf===24?'1D':tf+'h'}</b> <span>O <b class="${o.c>=o.o?'up':'dn'}">${fmt(o.o,1)}</b></span><span>H <b class="up">${fmt(o.h,1)}</b></span><span>L <b class="dn">${fmt(o.l,1)}</b></span><span>C <b class="${o.c>=o.o?'up':'dn'}">${fmt(o.c,1)}</b></span><span class="${ch>=0?'up':'dn'}">${sg(ch)} (${sg(ch/cs.at(-2).c*100)} %)</span><span style="color:#ff9a3c">MA7</span><span style="color:#3b82f6">MA25</span>`}
+function drawPerf(){const{x,W,H}=cv('ce'),d=+segv('rng'),src=LIVE?S.eqh:S.hist,from=d?S.t-d*24*U:-Infinity,pts=src.filter(q=>q.t>=from);if(pts.length<2){$('perf').textContent='—';return}
+ const st=Math.max(1,Math.floor(pts.length/300)),p=pts.filter((_,i)=>i%st===0||i===pts.length-1),b0=p[0].e;
+ const vals=p.map(q=>(q.e/b0-1)*100);let mn=Math.min(0,...vals),mx=Math.max(0,...vals);const pad=(mx-mn)*.1||.5;mn-=pad;mx+=pad;
+ const X=i=>i/(p.length-1)*W,Y=v=>4+(1-(v-mn)/(mx-mn))*(H-8),pos=vals.at(-1)>=0,col=pos?'#22c55e':'#ef4444';
+ x.strokeStyle='#1a1f26';for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke()}
+ x.strokeStyle='#ffffff22';x.setLineDash([2,3]);x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();x.setLineDash([]);
+ const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,col+'88');gr.addColorStop(1,col+'00');
+ x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.lineTo(W,Y(mn));x.lineTo(0,Y(mn));x.closePath();x.fillStyle=gr;x.fill();
+ x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=col;x.lineWidth=2;x.stroke();
+ const pe=$('perf');pe.textContent=sg(vals.at(-1))+' %';pe.className='r num '+(pos?'up':'dn');
+ const px=q=>q.c??q.p,hp=(px(pts.at(-1))/px(pts[0])-1)*100,df=vals.at(-1)-hp;$('perfh').innerHTML=`Si només haguessis guardat BTC: <b class="${hp>=0?'up':'dn'}">${sg(hp)} %</b> · el bot ${df>=0?'<b class="up">guanya</b>':'<b class="dn">perd</b>'} per ${fmt(Math.abs(df))} punts`}
+function drawDonut(){const p=S.price,bv=S.b*p,tot=bv+S.q,parts=[['BTC',bv,'#ff7a1a'],['USDT (efectiu)',S.q,'#3b82f6']];
+ const r=56,cx=75,cy=75,C2=2*Math.PI*r;let a=0;
+ $('donut').innerHTML=`<circle cx="75" cy="75" r="${r}" fill="none" stroke="#1d232b" stroke-width="16"/>`+parts.map(([n,v,c])=>{const f=tot?v/tot:0,s=`<circle cx="75" cy="75" r="${r}" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${f*C2} ${C2}" stroke-dashoffset="${-a*C2}" transform="rotate(-90 75 75)"/>`;a+=f;return s}).join('')+
+ `<text x="75" y="74" text-anchor="middle" fill="#eef1f5" font-size="17" font-weight="700" font-family="Inter,system-ui">${fmt(tot,0)}</text><text x="75" y="92" text-anchor="middle" fill="#8a93a0" font-size="11" font-family="Inter,system-ui">USDT</text>`;
+ $('dleg').innerHTML=parts.map(([n,v,c])=>`<div><i style="background:${c}"></i><span>${n}</span><span>${fmt(tot?v/tot*100:0,1)} %</span></div>`).join('')+
+  `<div><i style="background:#8a93a0"></i><span>BTC en cartera</span><span>${fmt(S.b,5)}</span></div>`}
+function insights(){const h=S.hist,n=h.length,R=S.risk;if(n<26)return;
+ const m7=h.slice(-7).reduce((a,b)=>a+b.c,0)/7,m25=h.slice(-25).reduce((a,b)=>a+b.c,0)/25,tr=m7>m25*1.003?['Alcista','g']:m7<m25*.997?['Baixista','r']:['Lateral','w'];
+ const rs=h.slice(-24).map((p,i,a)=>i?Math.log(p.c/a[i-1].c):0).slice(1),sd=Math.sqrt(rs.reduce((a,b)=>a+b*b,0)/rs.length)*100,vo=sd<.45?['Baixa','g']:sd<.9?['Moderada','w']:['Alta','r'];
+ let gr;if(C.strategy==='grid'&&S.g.levels.length){const g=S.g.levels,p=S.price;gr=p<g[0]?['Preu per sota de la graella','r']:p>g.at(-1)?['Preu per sobre de la graella','w']:[`Dins del rang · ${S.g.hold.filter(x=>x>0).length} trams oberts`,'g']}
+ else gr=[`DCA · ${S.d.buys} compres · mitjana ${S.d.held?fmt(S.d.cost/S.d.held,0):'—'}`,'g'];
+ const rk=R.halted?['Aturat','r']:R.paused!==null||R.manual?['Compres en pausa','w']:[(1-eq(S.price)/S.peak)*100>C.risk.dd*.5?'Elevat':'Controlat',(1-eq(S.price)/S.peak)*100>C.risk.dd*.5?'w':'g'];
+ const ic={g:'✓',w:'!',r:'✕'};
+ $('ins').innerHTML=[['Tendència (MA7 vs MA25)',tr],['Volatilitat 24 h',vo],['Estratègia',gr],['Risc actual',rk]].map(([k,[v,c]])=>`<div><span class="ok ${c==='g'?'':c}">${ic[c]}</span><span>${k}: <b>${esc(v)}</b></span></div>`).join('')}
+
+function render(){if(!S)return;const p=S.price,e=eq(p),R=S.risk,h=S.hist;
+ $('clock').textContent=RT?'En directe · '+new Date().toLocaleTimeString('ca-ES'):LIVE?'Actualitzat '+new Date().toLocaleTimeString('ca-ES'):REAL?`${dh(Math.max(1,S.t))} · ${S.ri}/${REAL.length}`:`Dia ${Math.floor(S.t/24)+1} · ${hr(S.t)}`;
+ $('k_eq').innerHTML=fmt(e)+'<small>USDT</small>';
+ const pn=e-C.start;$('k_pnl').innerHTML=`<span class="${pn>=0?'up':'dn'}">${sg(pn)}<small>USDT</small></span>`;
+ $('k_ret').innerHTML=`<span class="${pn>=0?'up':'dn'}">${sg(pn/C.start*100)} %</span>`;
+ const src=LIVE?S.eqh:h,e24=(src.find(q=>q.t>=S.t-24*U)||src[0]||{e}).e,r24=e24?(e/e24-1)*100:0;$('k_24').innerHTML=`<span class="${r24>=0?'up':'dn'}">${sg(r24)} %</span>`;
+ $('k_ops').textContent=S.trades.filter(t=>t.t>S.t-24*U).length;
+ const cl=S.trades.filter(t=>t.pnl!=null);$('k_win').textContent=cl.length?fmt(cl.filter(t=>t.pnl>0).length/cl.length*100,1)+' %':'—';
+ const bs=$('bstate'),dot=R.halted?'r':(R.paused!==null||R.manual)?'w':'';
+ bs.innerHTML=`<span class="dot ${dot}"></span><b>${R.halted?'ATURAT':dot?'EN PAUSA':'ACTIU'}</b><span class="mu">${esc(R.halted?R.reason:R.manual?'Compres pausades manualment':R.paused!==null?'Pèrdua diària: compres fins demà':'Operant automàticament')}</span>`;
+ $('bpause').classList.toggle('on',R.manual);$('bpause').innerHTML=R.manual?'▶ Reprendre':'❚❚ Pausar';
+ if(!$('bhalt').dataset.c)$('bhalt').innerHTML=R.halted?(LIVE?'▶ Reprendre':'↺ Reiniciar bot'):'■ Aturar';
+ $('desc').textContent=C.strategy==='grid'?(S.g.levels.length?buildDesc():''):`DCA ${fmt(C.dca.amount,0)} USDT / 24 h`;
+ let rows=[];if(C.strategy==='grid')S.g.hold.forEach((a,i)=>{if(a>0)rows.push({lab:'Tram '+i,a,cost:S.g.cost[i],ent:S.g.ent[i]})});
+ else if(S.d.held>0)rows.push({lab:'Posició DCA',a:S.d.held,cost:S.d.cost,ent:S.d.cost/S.d.held});
+ $('openh').textContent=`Operacions en curs (${rows.length})`;$('opene').style.display=rows.length?'none':'';
+ $('open').innerHTML=rows.reverse().map(r=>{const v=r.a*p,pl=v-r.cost;return`<tr><td><span class="pl"><span class="btc" style="width:18px;height:18px;font-size:10px">₿</span>BTC/USDT <span class="mu">· ${r.lab}</span></span></td><td><span class="dir">Long</span></td><td class="n">${fmt(r.cost)}</td><td class="n">${fmt(r.ent,1)}</td><td class="n">${fmt(p,1)}</td><td class="n ${pl>=0?'up':'dn'}">${sg(pl)}</td><td class="n ${pl>=0?'up':'dn'}">${sg(pl/r.cost*100)} %</td></tr>`}).join('');
+ $('act').innerHTML=S.log.slice(0,40).map(l=>`<div><i class="${l.l==='g'?'':l.l}"></i><span class="mu num">${hr(l.t)}</span><span>${esc(l.m)}</span></div>`).join('');
+ $('histe').style.display=S.trades.length?'none':'';
+ $('hist').innerHTML=S.trades.slice(0,80).map(t=>`<tr><td class="mu">${dh(t.t)}</td><td><span class="dir ${t.side==='buy'?'':'s'}">${t.side==='buy'?'Compra':'Venda'}</span></td><td class="n">${fmt(t.px,1)}</td><td class="n">${fmt(t.a,6)}</td><td class="n">${fmt(t.quote)}</td><td class="n mu">${fmt(t.fee)}</td><td class="n ${t.pnl==null?'mu':t.pnl>=0?'up':'dn'}">${t.pnl==null?'—':sg(t.pnl)}</td><td class="mu">${esc(t.why)}</td></tr>`).join('');
+ sumR();drawChart();drawPerf();drawDonut();insights()}
+function sumR(){const st=C.strategy==='grid'?[['Cicles tancats',S.g.cycles],['Guany tancat',sg(S.g.real)+' USDT']]:[['Compres DCA',S.d.buys],['Preu mitjà',S.d.held?fmt(S.d.cost/S.d.held,0):'—']];
+ $('sum').innerHTML=[['BTC en cartera',fmt(S.b,5)],['Efectiu',fmt(S.q)+' USDT'],...st,['Comissions',fmt(S.fees)+' USDT'],['Caiguda màx.','−'+fmt(S.maxdd,1)+' %']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+function buildDesc(){const g=S.g.levels;return`Graella ${fmt(g[0],0)} – ${fmt(g.at(-1),0)} · ${g.length} línies`}
+
+function mesh(){const m=$('mesh'),W=232,H=300;let s='<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a00" stop-opacity=".15"/></linearGradient></defs>';
+ m.setAttribute('viewBox',`0 0 ${W} ${H}`);let sd=3;const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+ for(let k=0;k<14;k++){let d='';const base=90+k*15;for(let i=0;i<=24;i++){const xx=i/24*W,pk=Math.exp(-((xx-W*.55)**2)/(2*55**2))*120+Math.exp(-((xx-W*.15)**2)/(2*30**2))*50;
+  const y=base-pk*(1-k/16)+r()*6;d+=(i?'L':'M')+xx.toFixed(1)+' '+y.toFixed(1)}s+=`<path d="${d}" fill="none" stroke="url(#mg)" stroke-width="${k<5?1:.7}" opacity="${.9-k*.05}"/>`}
+ m.innerHTML=s}
+
+function loop(now){const dt=Math.min(1,(now-last)/1000);last=now;if(running&&!RT&&!PAUSED_FOR_SPLASH){acc+=dt*+segv('speed');let n=0;while(acc>=1&&n<200){if(step()===false){acc=0;break}acc--;n++}if(n)render()}requestAnimationFrame(loop)}
+const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-pressed')==='true')return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn&&fn(b)});
+seg('speed');seg('tf',()=>drawChart());seg('rng',()=>drawPerf());
+seg('scen',b=>{C.scen=b.dataset.v;S.anchor=S.price;log('b','Mercat simulat: '+b.textContent)});
+$('play').onclick=()=>{if(!running&&REAL&&S.ri>=REAL.length){reset();warm()}running=!running;$('play').textContent=running?'❚❚':'▶';$('play').setAttribute('aria-label',running?'Pausar simulació':'Continuar simulació')};
+$('crash').onclick=()=>{step(-.12);log('w','Caiguda sobtada de −12 % (simulada)');render()};
+$('pump').onclick=()=>{step(.10);log('b','Pujada sobtada de +10 % (simulada)');render()};
+$('bpause').onclick=()=>{if(LIVE)return post('pause',!S.risk.manual);S.risk.manual=!S.risk.manual;log(S.risk.manual?'w':'b',S.risk.manual?'Bot pausat: no farà compres noves (les vendes continuen).':'Bot reprès.');render()};
+$('bhalt').onclick=()=>{if(LIVE)return post('halt',!S.risk.halted);if(S.risk.halted){reset();warm();render();return}S.risk.halted=true;S.risk.reason='aturat manualment';log('r','Bot aturat manualment. Les posicions obertes es mantenen.');render()};
+for(const id of['strat','p_order','p_daily','p_dd','p_pos'])$(id).onchange=()=>{if(id==='strat'){reset();warm()}else{C=Object.assign(readCfg(),{scen:C.scen});log('b','Configuració de risc actualitzada.')}render()};
+$('apply').onclick=()=>{$('cfg').close();reset();warm();render()};$('cfgx').onclick=()=>$('cfg').close();
+$('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;document.querySelectorAll('.nav a').forEach(x=>x.classList.toggle('on',x===a));
+ const g=a.dataset.go;if(g==='help'){openHelp('tut');return}if(g==='academy'){openHelp('acad');return}if(g==='cfg'){try{$('cfg').showModal()}catch(_){}}else $(g).scrollIntoView({behavior:'smooth',block:'start'})});
+function warm(){if(RT)return;for(let i=0;i<(REAL?Math.min(48,REAL.length):24*6);i++)step()}
+function parseCSV(txt){const out=[];for(const ln of txt.split(/\r?\n/)){const f=ln.split(/[,;\t]/).map(x=>x.trim().replace(/^"|"$/g,''));if(f.length<5)continue;
+  let ts=+f[0];if(isNaN(ts)){ts=Date.parse(f[0]);if(isNaN(ts))continue}else if(ts<1e11)ts*=1000;else if(ts>1e14)ts=Math.floor(ts/1000);
+  const [o,h,l,c]=f.slice(1,5).map(Number),v=+f[5]||0;if([o,h,l,c].some(x=>!(x>0)))continue;out.push({ts,o,h,l,c,v})}
+ out.sort((a,b)=>a.ts-b.ts);return out}
+const NOTE={hist:'Dades: <b>120 hores reals de BTC/USD de Kraken</b> (2–7 de desembre de 2026), reproduïdes hora a hora. Prem <b>● Temps real</b> per connectar amb el preu en directe.',
+ sim:'Dades: <b>preus inventats</b>, cada pas és una hora simulada. Pots canviar el tipus de mercat i provocar caigudes.',
+ csv:'Dades: <b>el teu CSV de preus reals</b>, reproduït hora a hora.',
+ rt:'Dades: <b>preu real de BTC en directe</b>, consultat cada 5 segons. El bot opera amb diners ficticis.',
+ rtfail:'<b>No s\'ha pogut connectar en temps real.</b> Aquesta vista bloqueja connexions a webs externes. Per veure-ho en directe, obre <b>FuguiBot-demo.html</b> al teu navegador o fes servir el panell del bot (<code>python main.py paper</code>). Mentrestant es mostren les 120 hores reals de Kraken.'};
+function setSrc(m){for(const[id,k]of[['drt','rt'],['dhist','hist'],['dsim','sim'],['dreal','csv']])$(id).setAttribute('aria-pressed',m===k);
+ const sim=m==='sim';for(const b of document.querySelectorAll('#scen button,#simg button'))b.disabled=!sim;$('scen').style.opacity=$('simg').style.opacity=sim?1:.4;
+ $('speed').style.display=$('play').style.display=m==='rt'?'none':'';
+ $('srcl').textContent=m==='rt'?RT.name+' · en directe':m==='hist'?'Kraken · històric real':m==='csv'?'CSV · dades reals':'Simulat';$('note').innerHTML=NOTE[m]}
+function stopRT(){if(RTI)clearInterval(RTI);RTI=null;RT=null;U=1}
+function go(m){stopRT();if(m==='hist'){REAL=KRAKEN;REALNAME='Kraken'}else if(m==='sim')REAL=null;
+ setSrc(m);reset();warm();running=true;$('play').textContent='❚❚';render()}
+const tfetch=async u=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(tm)}};
+const SOURCES=[
+ {name:'Binance',k:async()=>(await tfetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=200')).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})),
+  p:async()=>+(await tfetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT')).price},
+ {name:'Coinbase',k:async()=>(await tfetch('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600')).map(x=>({t:x[0]*1000,l:+x[1],h:+x[2],o:+x[3],c:+x[4],v:+x[5]})).reverse(),
+  p:async()=>+(await tfetch('https://api.exchange.coinbase.com/products/BTC-USD/ticker')).price}];
+async function startRT(quiet){$('drt').textContent='● Connectant…';
+ for(const src of SOURCES){try{const k=await src.k(),p=await src.p();if(!(k.length>20&&p>0))throw 0;
+   stopRT();RT=src;RTH=k;RTP=p;U=3600e3;REAL=null;setSrc('rt');reset();running=true;render();$('drt').textContent='● Temps real';
+   RTI=setInterval(rtTick,5000);return true}catch(_){}}
+ $('drt').textContent='● Temps real';if(!quiet||!RT){if(!RT&&$('dhist').getAttribute('aria-pressed')!=='true')go('hist');$('note').innerHTML=NOTE.rtfail}
+ S&&log('w','Temps real no disponible en aquesta vista: es mostren dades reals de Kraken.');render();return false}
+let rtBusy=false;
+async function rtTick(){if(!RT||rtBusy)return;rtBusy=true;try{const p=await RT.p();if(!(p>0))throw 0;const now=Date.now(),hr0=Math.floor(now/3600e3)*3600e3;
+  S.t=now;let lk=S.hist.at(-1);if(lk.t<hr0){lk={t:hr0,o:lk.c,h:p,l:p,c:p,v:0};S.hist.push(lk)}
+  onPrice(p);S.price=p;lk.c=p;lk.h=Math.max(lk.h,p);lk.l=Math.min(lk.l,p);lk.v+=.05;const e=eq(p);lk.e=e;lk.hold=C.start/S.p0*p;S.maxdd=Math.max(S.maxdd,(1-e/S.peak)*100);render()}
+ catch(_){S&&log('w',`Sense resposta de ${RT.name}; ho torno a provar.`)}finally{rtBusy=false}}
+$('drt').onclick=()=>startRT(false);
+$('dhist').onclick=()=>go('hist');
+$('dreal').onclick=()=>$('csv').click();
+$('dsim').onclick=()=>go('sim');
+$('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const k=parseCSV(await f.text());e.target.value='';
+ if(k.length<30){S&&log('r',`No he pogut llegir ${esc(f.name)}: calen columnes ts,open,high,low,close(,volume) i almenys 30 files.`);render();return}
+ stopRT();REAL=k;REALNAME=f.name;setSrc('csv');reset();log('b',`Dades reals carregades: ${f.name} · ${k.length} espelmes · ${new Date(k[0].ts).toLocaleDateString('ca-ES')} – ${new Date(k.at(-1).ts).toLocaleDateString('ca-ES')}`);warm();running=true;$('play').textContent='❚❚';render()};
+new ResizeObserver(()=>S&&render()).observe($('top'));
+mesh();
+{const m=$('smesh'),W=800,H=300;let q='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></linearGradient></defs>',sd=11;const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+ m.setAttribute('viewBox',`0 0 ${W} ${H}`);for(let k=0;k<16;k++){let d='';for(let i=0;i<=40;i++){const xx=i/40*W,pk=Math.exp(-((xx-W*.62)**2)/(2*110**2))*170+Math.exp(-((xx-W*.2)**2)/(2*70**2))*90;d+=(i?'L':'M')+xx.toFixed(1)+' '+(70+k*15-pk*(1-k/18)+r()*8).toFixed(1)}q+=`<path d="${d}" fill="none" stroke="url(#sg)" stroke-width="${k<6?1.2:.8}" opacity="${.95-k*.05}"/>`}m.innerHTML=q}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function splash(ready){const bar=$('sbar'),tx=$('stxt'),t0=performance.now();
+ const steps=LIVE?['Connectant amb el teu bot…','Llegint operacions i capital…','Preparant el panell…']:['Carregant dades reals del mercat…','Connectant amb <b>Binance</b> en directe…','Preparant el bot…'];
+ let done=false;ready.finally(()=>done=true);
+ for(let i=0;!done||performance.now()-t0<1800;i++){const el=performance.now()-t0;bar.style.width=Math.min(92,el/45)+'%';tx.innerHTML=steps[Math.min(steps.length-1,Math.floor(el/800))];if(el>6000)break;await sleep(120)}
+ bar.style.width='100%';tx.innerHTML='<b>Llest!</b>';await sleep(350);
+ if(LIVE){$('splash').classList.add('out');return}
+ $('smode').textContent=(RT?`Connectat en directe amb ${RT.name}. `:'Ara mateix faig servir 120 hores reals de Kraken (aquesta vista no permet connexions en directe). ')+'Practica aquí abans d\'arriscar diners reals: cap resultat garanteix guanys futurs.';
+ $('sp').classList.add('done');$('gobtn').focus()}
+let PAUSED_FOR_SPLASH=true;
+
+/* ── ajuda, tutorial i acadèmia ── */
+const TOUR=[
+ ['.kpis','Els números clau','Capital total, benefici i rendiment des que el bot ha començat. La <b>taxa d\'èxit</b> és el percentatge de vendes que han tancat amb guany.'],
+ ['#s-chart','El gràfic de preu','Cada espelma és una hora: <b>verda</b> si el preu puja, <b>vermella</b> si baixa. ▲ verd = compra del bot, ▼ vermell = venda. La línia taronja (MA7) i la blava (MA25) són mitjanes: si la taronja és a sobre, la tendència és alcista.'],
+ ['#tf','Escala de temps','Canvia la mida de les espelmes: 1 hora, 4 hores o 1 dia.'],
+ ['#s-bot','El panell del bot','Aquí veus si el bot està <b>actiu</b>, <b>en pausa</b> o <b>aturat</b>, i el resum: BTC que té, efectiu, cicles i comissions pagades.'],
+ ['.bb','Pausar i Aturar','<b>Pausar</b>: no compra més, però continua venent quan toca. <b>Aturar</b>: no fa res més. Al bot real també ho pots fer amb els fitxers STOP i HALT.'],
+ ['#s-risk','Estratègia i risc','Tria <b>Graella</b> o <b>DCA</b> i els límits: pèrdua diària màxima, stop loss global i posició màxima. Són la teva xarxa de seguretat.'],
+ ['#dgrp','D\'on venen els preus','<b>Temps real</b>: el preu en directe. <b>Històric real</b>: 120 hores reals de Kraken. <b>Simulades</b>: preus inventats per experimentar. <b>CSV</b>: les teves dades.'],
+ ['#speed','Velocitat','Accelera el temps per veure dies sencers en pocs segons.'],
+ ['#simg','Posa\'l a prova','Provoca una caiguda o una pujada sobtada i mira com reacciona el bot (només amb dades simulades).'],
+ ['#s-perf','Rendiment i cartera','L\'evolució del capital comparada amb <b>guardar BTC sense fer res</b>, quant tens en BTC i en efectiu, i senyals del mercat calculats amb les dades.'],
+ ['#s-act','Activitat del bot','Cada compra, venda i avís, al moment. A l\'historial de sota hi ha totes les operacions amb el seu resultat.'],
+ ['#helpfab','Ajuda sempre a mà','Aquí tens l\'<b>Acadèmia d\'estratègies</b> amb lliçons que pots provar, el glossari i les preguntes freqüents. Comença per la primera lliçó!']];
+let TI=0,TS=[];
+const vis=el=>el&&el.offsetParent!==null&&getComputedStyle(el).display!=='none';
+function tourStart(){closeHelp();TS=TOUR.filter(([q])=>vis(document.querySelector(q)));TI=0;PAUSED_FOR_SPLASH=true;$('tspot').style.display=$('ttip').style.display='block';tourShow()}
+function tourEnd(){$('tspot').style.display=$('ttip').style.display='none';PAUSED_FOR_SPLASH=false;last=performance.now();toast('Tutorial acabat. Ara prova la primera lliçó de l\'<b>Acadèmia d\'estratègies</b> (botó <b>?</b>).')}
+function tourPlace(){if($('ttip').style.display!=='block')return;const el=document.querySelector(TS[TI][0]),r=el.getBoundingClientRect(),pd=6,sp=$('tspot'),tp=$('ttip'),vw=innerWidth,vh=innerHeight;
+ Object.assign(sp.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:Math.min(r.height,vh)+pd*2+'px'});
+ const tw=tp.offsetWidth,th=tp.offsetHeight;let top;
+ if(vw<600)top=vh-th-12;else{top=r.bottom+14;if(top+th>vh-10)top=r.top-th-14;if(top<10)top=Math.max(10,vh-th-10)}
+ tp.style.top=top+'px';tp.style.left=(vw<600?12:Math.min(Math.max(10,r.left+r.width/2-tw/2),vw-tw-10))+'px'}
+function tourShow(){const[q,t,x]=TS[TI],el=document.querySelector(q);
+ $('tn').textContent=`PAS ${TI+1} DE ${TS.length}`;$('tt').textContent=t;$('tx').innerHTML=x;$('tprev').disabled=TI===0;$('tnext').textContent=TI===TS.length-1?'Acabar':'Següent';
+ const r=el.getBoundingClientRect(),th=$('ttip').offsetHeight;
+ if(innerWidth<600)window.scrollBy({top:r.top-70,behavior:'instant'});else if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({block:r.height>innerHeight-200?'start':'center',behavior:'instant'});
+ requestAnimationFrame(()=>{tourPlace();$('tnext').focus({preventScroll:true})})}
+addEventListener('scroll',tourPlace,{passive:true});
+$('tnext').onclick=()=>{if(TI<TS.length-1){TI++;tourShow()}else tourEnd()};
+$('tprev').onclick=()=>{if(TI>0){TI--;tourShow()}};
+$('tskip').onclick=tourEnd;
+addEventListener('resize',tourPlace);
+addEventListener('keydown',e=>{if($('ttip').style.display!=='block')return;if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')$('tnext').click();if(e.key==='ArrowLeft')$('tprev').click()});
+
+let tTo;function toast(h,ms=12000){$('toastx').innerHTML=h;$('toast').classList.add('on');clearTimeout(tTo);tTo=setTimeout(()=>$('toast').classList.remove('on'),ms)}
+$('toastc').onclick=()=>$('toast').classList.remove('on');
+
+const LESSONS=[
+ {tag:'LLIÇÓ 1 · ESTRATÈGIA',t:'La graella en un mercat lateral',
+  p:'El BTC passa molts dies pujant i baixant dins d\'un rang. La graella reparteix ordres en trams: compra quan el preu baixa a un tram i ven el mateix BTC quan puja al següent. Cada anada i tornada és un <b>cicle</b>, i deixa un petit benefici.',
+  rules:['La separació entre línies ha de ser com a mínim <b>3 o 4 vegades la comissió</b> (amb 0,1 % per operació, mínim un 0,6–0,8 %).','El rang ha de cobrir les oscil·lacions normals: entre ±8 % i ±15 % sol anar bé per al BTC.','Import per tram = capital ÷ nombre de trams, perquè no et quedis sense efectiu a mig rang.'],
+  ok:'Mercat lateral i amb oscil·lacions',ko:'Caigudes llargues: t\'omples de BTC car',
+  go:{data:'sim',scen:'side',strat:'grid',range:8,levels:14,order:400},
+  watch:'Mira com cada <b>▲ compra</b> acaba amb una <b>▼ venda</b> un tram més amunt. «Cicles tancats» i «Guany tancat» han d\'anar pujant.'},
+ {tag:'LLIÇÓ 2 · ESTRATÈGIA',t:'DCA: comprar una mica cada dia',
+  p:'En lloc d\'endevinar el millor moment, compres un import fix cada dia. Quan el preu baixa, el mateix import compra més BTC i el teu <b>preu mitjà</b> baixa. El FuguiBot, a més, dobla la compra quan hi ha una caiguda del 5 %.',
+  rules:['Import petit i constant: el que et puguis permetre durant mesos.','No l\'aturis per por en les caigudes: és quan funciona millor.','És una estratègia de llarg termini: a curt termini pots estar en pèrdues.'],
+  ok:'Horitzó llarg i mercats que acaben recuperant',ko:'Si el preu no torna a pujar mai',
+  go:{data:'hist',strat:'dca'},
+  watch:'Són dades reals de Kraken d\'una setmana de caiguda. Mira com el <b>preu mitjà</b> del panell del bot baixa amb cada compra extra.'},
+ {tag:'LLIÇÓ 3 · LA MÉS IMPORTANT',t:'Gestió del risc',
+  p:'Els que guanyen a llarg termini no són els que més encerten, sinó els que <b>perden poc quan s\'equivoquen</b>. Per això el bot té tres frens: pèrdua diària màxima, stop loss global i posició màxima.',
+  rules:['No arrisquis mai diners que necessites.','Posició màxima: no posis mai tot el capital en BTC alhora.','Un stop loss del 10–20 % evita que una caiguda gran t\'esborri el compte.','Sense apalancament: amb préstecs, una caiguda et pot liquidar.'],
+  ok:'Sempre',ko:'Mai no és opcional',
+  go:{data:'sim',scen:'side',strat:'grid',range:10,levels:14,order:800,crash:3},
+  watch:'Provocaré <b>tres caigudes del −12 %</b>. Mira com el bot primer pausa les compres i, quan la caiguda supera el stop loss, <b>ho ven tot i s\'atura</b>.'},
+ {tag:'LLIÇÓ 4 · ERROR TÍPIC',t:'Les comissions: el cost invisible',
+  p:'Cada compra i cada venda paguen comissió. Un cicle de graella en paga dues. Si poses les línies massa juntes, el bot fa moltíssimes operacions però <b>cada cicle guanya menys del que costa</b>.',
+  rules:['Calcula sempre: separació entre línies &gt; 2 × comissió (i millor 3–4 ×).','Més operacions no vol dir més benefici.','Fes servir exchanges amb comissions baixes i mira el «Comissions» del panell.'],
+  ok:'Línies prou separades',ko:'Graelles molt denses',
+  go:{data:'sim',scen:'side',strat:'grid',range:3,levels:40,order:200},
+  watch:'Ara la graella té 40 línies en un ±3 %: la separació és d\'un 0,15 % i cada cicle en costa un 0,2 %. Mira la columna <b>Resultat</b> de l\'Historial: cada cicle normal tanca en <b>negatiu</b>, i les <b>Comissions</b> no paren de pujar.'},
+ {tag:'LLIÇÓ 5 · PENSAR COM UN PROFESSIONAL',t:'Compara sempre amb «guardar BTC»',
+  p:'Un bot només val la pena si fa <b>més</b> que comprar BTC i no tocar-lo, o si fa el mateix amb menys risc. En un mercat que només puja, la graella ven massa aviat i acostuma a quedar per sota.',
+  rules:['Mira la línia «Si només haguessis guardat BTC» a la targeta de Rendiment.','Prova cada estratègia en mercats diferents abans de fer-la servir.','Fes setmanes de paper trading amb el bot real abans de posar-hi diners.'],
+  ok:'Graella en lateral, DCA a llarg termini',ko:'Graella en pujades fortes',
+  go:{data:'sim',scen:'bull',strat:'grid',range:8,levels:14,order:400},
+  watch:'Mercat alcista: el BTC no para de pujar. Compara el rendiment del bot amb el de <b>guardar BTC</b> a la targeta de Rendiment.'},
+ {tag:'LLIÇÓ 6 · EL PAS SEGÜENT',t:'De la demo als diners reals',p:'Quan una estratègia t\'hagi funcionat a la demo, el camí és: <b>paper trading</b> amb el bot real i, al final, <b>poc capital real</b> en un exchange autoritzat a Espanya, com Kraken.',rules:['Mínim unes setmanes a cada fase.','Clau d\'API sense permís de retirada.','Comença amb 50–100 € i imports petits.'],ok:'Pas a pas',ko:'Si et saltes fases',guide:true}];
+const GLOS=[['Espelma (OHLC)','Resum del preu en un període: obertura (O), màxim (H), mínim (L) i tancament (C).'],['MA7 / MA25','Mitjana dels últims 7 o 25 tancaments. Si la curta és sobre la llarga, la tendència és alcista.'],['Graella (grid)','Estratègia que compra en baixar i ven en pujar dins d\'un rang dividit en trams.'],['Tram','Espai entre dues línies de la graella. Cada tram compra una vegada i ven una vegada.'],['Cicle','Una compra i la seva venda. El benefici del cicle és la separació menys les comissions.'],['DCA','Dollar Cost Averaging: comprar un import fix de manera periòdica.'],['Preu mitjà','El que t\'ha costat de mitjana cada BTC que tens.'],['Caiguda màxima (drawdown)','Quant ha baixat el teu capital des del seu punt més alt.'],['Stop loss','Límit que, si s\'arriba, fa vendre per no perdre més.'],['Comissió','El que cobra l\'exchange per cada operació (habitualment entre un 0,1 % i un 0,4 %).'],['Taxa d\'èxit','Percentatge de vendes que han tancat amb guany. Una taxa alta no garanteix guanyar si les pèrdues són grans.'],['Paper trading','Operar amb preus reals però amb diners ficticis.'],['Backtest','Provar una estratègia amb dades del passat.'],['USDT','Una moneda estable que val aproximadament 1 dòlar; és l\'«efectiu» del compte.']];
+const FAQ=[['Guanyaré diners segur?','No. Cap bot ni estratègia garanteix guanys. El FuguiBot t\'ajuda a seguir unes regles i a limitar les pèrdues, però el mercat pot anar en contra.'],['Per què el bot perd si el BTC baixa?','Perquè té BTC comprat. La graella compra en les baixades esperant que el preu torni a pujar; si no puja, aquell BTC val menys. Per això hi ha el stop loss.'],['Què diferencia Pausar i Aturar?','Pausar: no fa compres noves, però ven quan toca. Aturar: no fa res. Cap dels dos ven el que ja tens.'],['Per què «Temps real» no funciona aquí?','Aquesta vista no permet connexions a webs externes. Obre el fitxer FuguiBot-demo.html al teu navegador o fes servir el bot real.'],['Com connecto el bot a un exchange?','Mira la pestanya <b>Exchange</b>. A Espanya, fes servir un exchange autoritzat, com Kraken: primer paper trading i després poc capital real, amb una clau sense permís de retirada.'],['Quina estratègia és millor?','Depèn del mercat: la graella en mercats laterals i el DCA per a llarg termini. Prova-les a l\'Acadèmia amb diferents tipus de mercat.']];
+
+const EXCH=`<div class="warn"><b>A Espanya, Binance ja no hi opera</b>: des de l'1 de juliol de 2026 només hi poden operar els exchanges autoritzats segons MiCA. La guia completa és al fitxer <b>CONNECTAR-EXCHANGE.md</b>.</div>
+<h3>Revolut X</h3>
+<p>Comissions d'un 0–0,09 %. El bot porta un connector propi. <b>La clau d'API no es crea a l'app del mòbil</b>, sinó a la web <b>exchange.revolut.com</b> → Perfil → API keys.</p>
+<ol class="steps"><li>Al PC del bot: <code>python main.py revolut-keys</code>. Crea la teva clau privada (no surt mai del PC) i et mostra la <b>clau pública</b>.</li>
+<li>A <b>exchange.revolut.com</b> (des de l'ordinador): Perfil → <b>API keys</b> → crear una clau → enganxa-hi la clau pública sencera, incloses les línies BEGIN i END.</li>
+<li>Tria el permís d'<b>operar</b> i, si pots, limita la clau a la <b>IP</b> del teu PC.</li>
+<li>Copia la clau de <b>64 caràcters</b> que et dona Revolut X a <code>FUGUIBOT_API_KEY</code> (o al fitxer <code>.env</code>).</li>
+<li>A <code>config.toml</code>: <code>exchange = "revolutx"</code>, <code>symbol = "BTC/EUR"</code> i <code>fee_rate = 0.0009</code>.</li>
+<li><code>python main.py check</code> → si tot surt amb ✓, primer <code>paper</code> i després <code>live</code>.</li></ol>
+<p>Guia completa: <b>CONNECTAR-REVOLUTX.md</b>.</p>
+<h3>Altres exchanges autoritzats que funcionen amb el bot</h3>
+<ul><li><b>Kraken</b>: <code>exchange = "kraken"</code>, <code>BTC/EUR</code>, euros per SEPA.</li><li><b>Bitvavo</b>: <code>"bitvavo"</code>, comissions baixes.</li><li><b>Bitstamp</b>: <code>"bitstamp"</code>.</li><li><b>Coinbase</b> (Advanced Trade): <code>"coinbase"</code>.</li><li><b>Bybit EU</b>: <code>"bybiteu"</code>.</li></ul>
+<p>Comprova sempre que l'exchange surt al registre de la CNMV o al d'ESMA, i posa a <code>fee_rate</code> la comissió real.</p>
+<h3><span class="ph g">FASE 0</span>Paper trading · sense compte</h3>
+<p>Preus reals de Kraken i diners ficticis: <code>python main.py paper</code>. Deixa'l unes setmanes i compara'l amb «guardar BTC».</p>
+<h3><span class="ph r">FASE 1</span>Kraken amb poc capital</h3>
+<ol class="steps"><li>Obre el compte, <b>verifica la identitat</b>, activa el <b>2FA</b> i diposita entre 50 i 100 € per <b>SEPA</b>.</li>
+<li>Perfil → <b>Settings</b> → <b>API</b> → <b>Create API key</b>, amb el nom <code>fuguibot</code>.</li>
+<li>Marca només <b>Query Funds</b>, <b>Query Orders &amp; Trades</b>, <b>Create &amp; Modify Orders</b> i <b>Cancel/Close Orders</b>. <b class="dn">Mai Withdraw Funds.</b></li>
+<li>Si pots, limita la clau a la <b>IP</b> del teu PC o servidor.</li>
+<li>Guarda les claus com a variables d'entorn: <code>FUGUIBOT_API_KEY</code> i <code>FUGUIBOT_API_SECRET</code>. Al servidor van al fitxer <code>.env</code>.</li>
+<li>A <code>config.toml</code>: imports petits, i <code>enabled = true</code> a <code>[live]</code>.</li>
+<li><code>python main.py check</code> → si tot surt amb ✓: <code>python main.py live --i-understand-the-risk</code></li></ol>
+<h3>Seguretat</h3><ul><li>Una clau sense permís de retirada no pot treure els teus diners, encara que te la robin.</li><li>Si creus que algú l'ha vist, esborra-la i crea'n una de nova.</li><li>No deixis mai a l'exchange més del que estàs disposat a perdre.</li></ul>`;
+function helpTab(t){document.querySelectorAll('.htabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));const H=$('hbody');
+ if(t==='tut')H.innerHTML=`<button class="tstart" id="tgo">▶ Iniciar el tutorial guiat</button>
+  <h3>Què fa el FuguiBot?</h3><p>Mira el preu del BTC i, segons l'estratègia que triïs, compra i ven automàticament. Tot el que fa queda al gràfic, a l'activitat i a l'historial.</p>
+  <h3>Com el faig servir</h3><ul><li>Tria d'on venen els preus a <b>Dades</b>: temps real, històric real o simulat.</li><li>Tria l'estratègia i els límits de risc al panell <b>Bot de Trading</b>.</li><li>Mira com evolucionen el <b>Capital</b> i el <b>Rendiment</b>, i compara'ls amb guardar BTC.</li><li>Prova les lliçons de l'<b>Acadèmia</b> per entendre quan guanya i quan perd cada estratègia.</li></ul>
+  <h3>Els colors</h3><ul><li><b class="up">Verd</b>: compres, guanys i preus a l'alça.</li><li><b class="dn">Vermell</b>: vendes, pèrdues i preus a la baixa.</li><li><b style="color:var(--or)">Taronja</b>: avisos i pauses.</li></ul>`;
+ if(t==='acad')H.innerHTML=`<div class="warn">Cap estratègia garanteix beneficis. Aquestes lliçons ensenyen com <b>buscar-los amb el risc controlat</b>, i també quan cada estratègia perd.</div>`+LESSONS.map((l,i)=>`<div class="les"><div class="tg">${l.tag}</div><h4>${l.t}</h4><p>${l.p}</p><b style="font-size:13px">Regles pràctiques</b><ul>${l.rules.map(r=>`<li>${r}</li>`).join('')}</ul><div class="when"><div><b class="up">Funciona quan</b>${l.ok}</div><div><b class="dn">Falla quan</b>${l.ko}</div></div>${l.guide?`<button data-g="exch">Veure la guia de connexió →</button>`:LIVE?'':`<button data-l="${i}">▶ Provar-ho ara</button>`}</div>`).join('');
+ if(t==='glos')H.innerHTML='<dl class="gl">'+GLOS.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
+ if(t==='exch')H.innerHTML=EXCH;
+ if(t==='faq')H.innerHTML=FAQ.map(([a,b],i)=>`<details class="fq"${i?'':' open'}><summary>${a}</summary><p>${b}</p></details>`).join('');
+ const tg=$('tgo');if(tg)tg.onclick=tourStart;
+ H.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>helpTab(b.dataset.g));
+ H.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lesson(LESSONS[+b.dataset.l]));H.scrollTop=0}
+function openHelp(t){helpTab(t||'tut');$('help').classList.add('on');$('hshade').classList.add('on');$('help').setAttribute('aria-hidden','false');$('hclose').focus()}
+function closeHelp(){$('help').classList.remove('on');$('hshade').classList.remove('on');$('help').setAttribute('aria-hidden','true')}
+$('helpfab').onclick=()=>openHelp('tut');$('hclose').onclick=closeHelp;$('hshade').onclick=closeHelp;
+document.querySelector('.htabs').onclick=e=>{const b=e.target.closest('button');if(b)helpTab(b.dataset.t)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('on'))closeHelp()});
+function lesson(l){const g=l.go;closeHelp();$('strat').value=g.strat;
+ if(g.range)$('p_range').value=g.range;if(g.levels)$('p_levels').value=g.levels;if(g.order)$('p_order').value=String(g.order);
+ if(g.scen)$('scen').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===g.scen));
+ go(g.data);PAUSED_FOR_SPLASH=false;
+ $('s-chart').scrollIntoView({behavior:'smooth',block:'start'});toast(`<b>${l.t}.</b> ${l.watch}`,16000);
+ if(g.crash)for(let k=0;k<g.crash;k++)setTimeout(()=>$('crash').click(),2500+k*1800)}
+$('tourbtn').onclick=()=>{$('splash').classList.add('out');last=performance.now();setTimeout(tourStart,450)};
+
+$('gobtn').onclick=()=>{$('splash').classList.add('out');PAUSED_FOR_SPLASH=false;last=performance.now()};
+addEventListener('keydown',e=>{if(e.key==='Enter'&&$('sp').classList.contains('done')&&!$('splash').classList.contains('out'))$('gobtn').click()});
+if(LIVE){
+ for(const id of['speed','scen','dgrp','simg','play'])$(id).style.display='none';$('note').style.display='none';
+ for(const id of['strat','p_order','p_daily','p_dd','p_pos'])$(id).disabled=true;
+ $('nav').querySelector('[data-go=cfg]').style.display='none';
+ const LV={info:'b',warn:'w',error:'r',trade:'g',arb:'b'};
+ window.post=async(what,on)=>{if(what==='halt'&&on&&!confirm0())return;try{await fetch('api/'+what,{method:'POST',headers:{'Content-Type':'application/json','X-FuguiBot':'1'},body:JSON.stringify({on})})}catch(_){}poll()};
+ const confirm0=()=>{const b=$('bhalt');if(b.dataset.c){delete b.dataset.c;return true}b.dataset.c=1;b.innerHTML='Segur? Torna a prémer';setTimeout(()=>{delete b.dataset.c;render()},4000);return false};
+ const setSel=(id,txt)=>{$(id).innerHTML=`<option>${esc(txt)}</option>`};
+ window.poll=async()=>{try{const r=await fetch('api/live',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();applyLive(d);render();const md=(d.status||{}).mode||d.cfg.mode;$('srcl').textContent=md==='live'?'Diners reals':md==='testnet'?'Testnet · diners de prova':md==='backtest'?'Backtest · dades reals':'Paper · preu real'}catch(_){ $('srcl').textContent='Sense connexió'}};
+ function applyLive(d){const st=d.status||{},cf=d.cfg,en=((d.engine||{}).strategy)||{};
+  C={strategy:cf.strategy,start:st.start_equity||st.equity||0,fee:cf.fee,grid:{order:cf.grid.order_quote},dca:{amount:cf.dca.amount_quote,interval:cf.dca.interval_hours},
+     risk:{dd:cf.risk.max_drawdown_pct,daily:cf.risk.max_daily_loss_quote,maxpos:cf.risk.max_position_quote}};
+  const hist=(d.candles||[]).map(k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]}));
+  const lk=hist.at(-1);if(lk&&st.price){lk.c=st.price;lk.h=Math.max(lk.h,st.price);lk.l=Math.min(lk.l,st.price)}
+  const eqh=(d.equity||[]).map(q=>({t:q.ts,e:q.equity,p:q.price}));let peak=0,maxdd=0;for(const q of eqh){peak=Math.max(peak,q.e);maxdd=Math.max(maxdd,(1-q.e/peak)*100)}
+  const grid=cf.strategy==='grid';
+  S={t:Math.max((hist.at(-1)||{}).t||0,(eqh.at(-1)||{}).t||0)||Date.now(),price:st.price||(hist.at(-1)||{}).c||0,q:st.quote||0,b:st.base||0,fees:(d.stats||{}).fees||0,peak:Math.max(peak,st.equity||0),maxdd,hist,eqh,
+   trades:(d.trades||[]).map(t=>({t:t.ts,side:t.side,px:t.price,a:t.amount,quote:t.quote,fee:t.fee,why:t.reason,pnl:t.pnl})),
+   log:(d.events||[]).map(e=>({t:e.ts,l:e.level==='trade'&&/VENDA/.test(e.message)&&/-\d/.test(e.message)?'r':(LV[e.level]||'b'),m:e.message})),
+   risk:{halted:!!st.halted,reason:st.halt_reason||'',paused:st.paused_today?1:null,manual:!!st.manual_pause},
+   g:{levels:grid?en.levels||[]:[],hold:grid?en.holding||[]:[],cost:grid?en.cost||[]:[],ent:grid?(en.holding||[]).map((h,i)=>h?en.cost[i]/h:0):[],cycles:en.cycles||0,real:en.realized||0},
+   d:{held:grid?0:en.held||0,cost:grid?0:en.cost||0,buys:en.buys||0}};
+  $('strat').value=cf.strategy;setSel('strat',grid?'Graella':'DCA');setSel('p_order',fmt(grid?cf.grid.order_quote:cf.dca.amount_quote,0)+' '+cf.quote);
+  setSel('p_daily',C.risk.daily?'−'+fmt(C.risk.daily,0)+' '+cf.quote:'Sense límit');setSel('p_dd',C.risk.dd?'−'+fmt(C.risk.dd,1)+' %':'Desactivat');setSel('p_pos',C.risk.maxpos?fmt(C.risk.maxpos,0)+' '+cf.quote:'Sense límit')}
+ splash(poll());setInterval(poll,5000);
+}else{setSrc('hist');reset();warm();render();requestAnimationFrame(loop);splash(startRT(true))}
+}
+</script>
+</body></html>
