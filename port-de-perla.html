@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0f2a4a;--nacre:#fbf8f3;--gold:#c9a24a;--coral:#ff6b5e;--deep:#0b1f38;--glass:rgba(11,31,56,.82)}
+:root{--ink:#121316;--nacre:#f6f3ee;--gold:#c9a24a;--coral:#2747b8;--deep:#0a0a0c;--glass:rgba(12,12,14,.84)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1f38;color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0a0c;color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--nacre);color:var(--ink);font-weight:700}
@@ -30,7 +30,7 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
 .pill{background:var(--glass);border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px;text-shadow:none;display:flex;gap:6px;align-items:center}
 .coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#c9a24a 60%,#8a6a20);display:inline-block}
 #obj{position:absolute;right:14px;top:12px;max-width:min(360px,60vw);background:var(--glass);border-radius:14px;padding:9px 14px;font-size:15px;text-shadow:none;border-left:4px solid var(--coral)}
-#obj b{display:block;font-size:12px;color:#f3dca0;font-weight:700}
+#obj b{display:block;font-size:12px;color:#c9ccd2;font-weight:700}
 #prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--nacre);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:700;text-shadow:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #prompt kbd{background:var(--ink);color:#fff;border-radius:6px;padding:1px 8px;margin-right:6px;font:700 14px "DM Sans"}
 #toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--nacre);color:var(--ink);border-radius:14px;padding:10px 18px;font-weight:700;text-shadow:none;max-width:86vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.3);transition:opacity .3s}
@@ -38,12 +38,17 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
 @keyframes slide{from{transform:translateY(-14px);opacity:0}}
 #notif b{color:var(--coral)}
 #dist{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-weight:700;font-size:14px}
+#radio{position:absolute;left:14px;top:58px;display:flex;align-items:center;gap:2px;background:var(--glass);border-radius:999px;padding:3px 4px;pointer-events:auto;text-shadow:none;max-width:min(330px,62vw)}
+#radio button{min-height:36px;min-width:36px;padding:0 8px;border-radius:999px;background:transparent;color:#fff;font-size:14px}
+#radio .rn{font:italic 600 15px "Bodoni Moda",Georgia,serif;color:#e6e2da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px 0 4px;text-align:left}
+#radio.playing .rn::before{content:"♪ ";color:var(--coral);font-style:normal}
 #speed{position:absolute;right:18px;bottom:20px;font:700 30px "DM Sans";text-align:right}#speed small{display:block;font-size:12px;opacity:.85}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
-#fade{position:fixed;inset:0;background:#0b1f38;opacity:0;pointer-events:none;transition:opacity .28s}
+#fade{position:fixed;inset:0;background:#0a0a0c;opacity:0;pointer-events:none;transition:opacity .28s}
 </style>
 <div id="hud" class="hide">
   <div id="stat"><span class="pill"><i class="coin"></i><span id="coins">500</span></span><span class="pill" id="clock">17:00 · Dia 1</span></div>
+  <div id="radio"><button id="rb" aria-label="Cançó anterior">⏮</button><button id="rp" aria-label="Reproduir">▶</button><button id="rf" aria-label="Cançó següent">⏭</button><button id="rn" class="rn" aria-label="Obrir Ràdio Perla">Ràdio Perla</button></div>
   <div id="obj" class="hide"><b>Encàrrec · El mateix vestit!</b><span id="objt"></span></div>
   <div id="dist"></div>
   <div id="prompt" class="hide"></div>
@@ -58,7 +63,7 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
 .sheet header{padding:16px 18px 8px}.sheet header h2{margin:0;font-size:30px;line-height:1.05}.sheet header p{margin:4px 0 0;color:#4b5d72;font-size:14px}
 .sheet .body{flex:1;overflow-y:auto;padding:4px 18px 12px}
 .sheet footer{display:flex;gap:10px;padding:12px 18px 16px;border-top:1px solid #e6ddd0;flex-wrap:wrap}.sheet footer button{flex:1}
-.sec{margin:12px 0 4px;font-weight:700;font-size:14px;color:#6a5a3a}
+.sec{margin:12px 0 4px;font-weight:700;font-size:14px;color:#55575f}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .opt{background:#fff;border:2px solid #e6ddd0;border-radius:12px;padding:8px;min-height:52px;font-weight:600;font-size:14px;text-align:left;line-height:1.2}
 .opt.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
@@ -74,11 +79,11 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
 <div id="panel" class="sheet hide"><header><h2 id="pt"></h2><p id="ps"></p></header><div class="body" id="pb"></div><footer id="pf"></footer></div>
 
 <style>
-#phone{position:fixed;right:max(14px,3vw);top:50%;transform:translateY(-50%);width:min(370px,94vw);height:min(720px,92vh);background:#0b1f38;border-radius:38px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+#phone{position:fixed;right:max(14px,3vw);top:50%;transform:translateY(-50%);width:min(370px,94vw);height:min(720px,92vh);background:#0a0a0c;border-radius:38px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 #phone .scr{background:var(--nacre);border-radius:28px;height:100%;display:flex;flex-direction:column;overflow:hidden}
 #phone .top{padding:14px 18px 6px;display:flex;justify-content:space-between;align-items:center}
 #phone .top h2{margin:0;font-size:26px}
-#phone .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border-top:1px solid #e6ddd0}
+#phone .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-top:1px solid #e6ddd0}
 #phone .tabs button{padding:6px 2px;font-size:13px;background:transparent;color:#4b5d72;display:flex;flex-direction:column;align-items:center;gap:2px}
 #phone .tabs button.on{color:var(--coral)}#phone .tabs svg{width:22px;height:22px}
 #phone .pc{flex:1;overflow-y:auto;padding:4px 16px 12px}
@@ -86,12 +91,19 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
 .dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.dl button{font-size:13px;padding:8px;background:#fff;border:1px solid #e6ddd0;text-align:left}
 .dl button.on{border-color:var(--coral);color:var(--coral)}
 .msg{background:#fff;border-radius:16px;padding:12px;margin:10px 0;border:1px solid #e6ddd0}.msg b{color:var(--coral)}
-.inv{background:var(--ink);color:#f3dca0;border-radius:16px;padding:18px;margin:10px 0;text-align:center}.inv h3{font:italic 700 32px "Bodoni Moda",Georgia,serif;margin:2px 0}
+.inv{background:#0a0a0c;color:#e6e2da;border-radius:16px;padding:18px;margin:10px 0;text-align:center}.inv h3{font:italic 700 32px "Bodoni Moda",Georgia,serif;margin:2px 0}
 .alb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.alb img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:pointer;background:#ddd}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row button{flex:1 1 140px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.now{background:linear-gradient(160deg,#0a0a0c,#26272d 60%,#2747b8);color:#fff;border-radius:18px;padding:16px;margin:6px 0 4px}
+.now small{display:block;font-size:12px;opacity:.85}.now b{display:block;font:italic 700 26px "Bodoni Moda",Georgia,serif;line-height:1.1;margin:2px 0}.now span{font-size:14px;opacity:.9}
+.now .row button{flex:1;background:rgba(255,255,255,.2);color:#fff}.now .row button.pri{background:#fff;color:var(--ink)}
+.vol{display:flex;align-items:center;gap:8px;font-size:13px}.vol input{flex:1;accent-color:#fff;height:32px}
+.tl{display:grid;gap:6px}.tl button{text-align:left;background:#fff;border:1px solid #e6ddd0;display:block;width:100%}.tl button small{display:block;font-weight:500;color:#6b7a8c;font-size:13px}
+.tl button.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}.us{display:flex;gap:6px}.us button[data-r]{width:48px;flex:none;text-align:center}
+.addsong{flex:1;text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--coral)}.row button{flex:1 1 140px}
 #big{position:fixed;inset:0;z-index:30;background:rgba(5,14,26,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
 #big img{max-height:78vh;max-width:92vw;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#big h2{color:#f3dca0;margin:0;font-size:28px;text-align:center}#big .row{justify-content:center}
+#big h2{color:#e6e2da;margin:0;font-size:28px;text-align:center}#big .row{justify-content:center}
 </style>
 <div id="phone" class="hide"><div class="scr">
   <div class="top"><h2 id="pht">Mapa</h2><button class="ghost" id="phx" aria-label="Tancar el mòbil">Tancar</button></div>
@@ -100,6 +112,7 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
     <button data-t="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</button>
     <button data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>Missatges</button>
     <button data-t="album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg>Àlbum</button>
+    <button data-t="musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Ràdio</button>
     <button data-t="opc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Opcions</button>
   </div></div></div>
 <div id="big" class="hide"></div>
@@ -128,9 +141,9 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;lette
 </div>
 
 <style>
-.full{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px;color:#fff;background:linear-gradient(180deg,rgba(11,31,56,0) 30%,rgba(11,31,56,.88) 75%);overflow-y:auto}
+.full{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px;color:#fff;background:linear-gradient(180deg,rgba(8,8,10,0) 30%,rgba(8,8,10,.9) 75%);overflow-y:auto}
 .full h1{font-size:clamp(46px,9vw,96px);line-height:1;margin:0;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.35)}
-.full .tag{font-size:17px;max-width:560px;text-align:center;margin:6px 0 18px;color:#f6e8cf}
+.full .tag{font-size:17px;max-width:560px;text-align:center;margin:6px 0 18px;color:#d9d6d0}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;width:min(640px,100%)}
 .slot{background:rgba(251,248,243,.96);color:var(--ink);border-radius:18px;padding:14px 16px}
 .slot h3{margin:0 0 2px;font:700 22px "Bodoni Moda",Georgia,serif}.slot p{margin:0 0 10px;font-size:14px;color:#4b5d72}.slot .row button{flex:1 1 90px}
@@ -177,14 +190,14 @@ kbd{background:#e9e1d3;border-radius:6px;padding:1px 7px;font:700 13px "DM Sans"
 <div id="tb"><button data-k="KeyM">Mòbil</button><button data-k="KeyF">Foto</button><button data-k="Escape">Enrere</button><button data-k="KeyE" style="background:var(--coral)">Acció</button></div></div>
 <div id="fade"></div>
 <style>
-#boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;padding:20px;
-  background:radial-gradient(ellipse at 50% 115%,#ffb08a 0%,#c97aa0 28%,#3e3a78 62%,#0b1f38 100%);transition:opacity .6s}
+#boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#f6f3ee;text-align:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 35%,#2a2b31 0%,#141418 45%,#050506 100%);transition:opacity .6s}
 #boot h1{font-size:clamp(52px,11vw,120px);line-height:1;margin:0;text-shadow:0 6px 40px rgba(0,0,0,.35)}
-#boot .by{font:italic 500 clamp(20px,3.4vw,30px) "Bodoni Moda",Georgia,serif;color:#f3dca0;margin:6px 0 26px}
-#boot .ld{font-weight:700;font-size:15px;color:#f6e8cf}
+#boot .by{font:italic 500 clamp(20px,3.4vw,30px) "Bodoni Moda",Georgia,serif;color:#c9ccd2;margin:6px 0 26px}
+#boot .ld{font-weight:700;font-size:13px;letter-spacing:.02em;color:#a7a9b0}
 #boot .cnt{font:700 clamp(64px,12vw,110px) "Bodoni Moda",Georgia,serif;color:#fff;line-height:1.05;min-height:1.05em}
 #boot .bar{width:min(320px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;margin:8px 0 34px}
-#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f3dca0,#ff6b5e);transition:width .25s linear}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9ccd2,#2747b8);transition:width .25s linear}
 #boot .pw{position:absolute;bottom:22px;left:0;right:0;font-size:14px;color:rgba(255,255,255,.8)}#boot .pw b{color:#fff}
 </style>
 <div id="boot"><h1>Port de Perla</h1><div class="by">Fet per la Lídia i la Gaia</div>
@@ -198,7 +211,7 @@ const hexc=h=>{if(Array.isArray(h))return h;h=h.replace('#','');return[parseInt(
 const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 // [especular, brillantor, vora, lluentons(+) o emissiu nocturn(-)]
-const MAT={matte:[.05,8,0,0],stone:[.07,10,0,0],satin:[.6,26,.35,0],velvet:[.05,6,1.1,0],leather:[.5,24,.12,0],sequin:[.7,50,.25,1],metal:[1.3,80,.2,0],gold:[1.6,60,.35,0],pearl:[.9,36,.6,0],paint:[1.2,90,.3,0],glass:[1.8,140,.7,0],skin:[.16,12,.18,0],hair:[.4,20,.3,0],lamp:[.2,10,0,-2.4],window:[.7,70,0,-1.2],leaf:[.08,10,.05,0],gloss:[.9,40,.2,0],chrome:[2.2,140,.3,0],always:[.1,10,0,-3]};
+const MAT={matte:[.05,8,0,0],stone:[.07,10,0,0],satin:[.6,26,.35,0],velvet:[.05,6,1.1,0],leather:[.5,24,.12,0],sequin:[.7,50,.25,1],metal:[1.3,80,.2,0],gold:[1.6,60,.35,0],pearl:[.9,36,.6,0],paint:[1.2,90,.3,0],glass:[1.8,140,.7,0],skin:[.16,12,.18,0],hair:[.4,20,.3,0],lamp:[.2,10,0,-2.4],window:[.7,70,0,-1.2],leaf:[.08,10,.05,0],gloss:[.9,40,.2,0],chrome:[2.2,140,.3,0],patent:[1.7,95,.45,0],skinGloss:[.6,34,.3,0],always:[.1,10,0,-3]};
 
 function rot3(rx,ry,rz){const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
   const a=[[cy,sy*sx,sy*cx],[0,cx,-sx],[-sy,cy*sx,cy*cx]],Rz=[[cz,-sz,0],[sz,cz,0],[0,0,1]],o=[[0,0,0],[0,0,0],[0,0,0]];
@@ -271,6 +284,7 @@ void main(){vec3 n=normalize(vN);vec3 base=vC;
  if(uWater>.5){vec3 R=reflect(-V,n);float f=.18+.82*fr;vec3 sky=mix(uHorCol,uSkyCol,clamp(R.y*2.5,0.,1.));
    col=mix(base*(amb*.55+uSunCol*.15),sky,f)+uSunCol*pow(max(dot(R,L),0.),180.)*2.5;}
  float d=length(uCam-vW);col=mix(col,uFogCol,1.-exp(-d*uFogD));
+ float lu=dot(col,vec3(.299,.587,.114));col=mix(vec3(lu),col,.84);col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.38)*vec3(.98,.99,1.03);
  gl_FragColor=vec4(col,uAlpha);}`);
 const SK=shader(`attribute vec2 aP;varying vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.9999,1.);}`,
 `precision highp float;varying vec2 vP;uniform vec3 uF,uR,uU,uZen,uHor,uSunCol,uSunDir;uniform float uTF,uAsp,uNight;
@@ -278,7 +292,7 @@ void main(){vec3 d=normalize(uF+uR*vP.x*uTF*uAsp+uU*vP.y*uTF);float h=clamp(d.y,
  vec3 c=mix(uHor,uZen,pow(h,.55));if(d.y<0.)c=uHor*.85;
  float s=max(dot(d,normalize(uSunDir)),0.);c+=uSunCol*(pow(s,700.)*3.+pow(s,24.)*.35+pow(s,4.)*.12);
  float st=step(.9985,fract(sin(dot(floor(d*420.),vec3(12.9,78.2,37.7)))*43758.5));c+=vec3(st)*uNight*h*.8;
- gl_FragColor=vec4(c,1.);}`);
+ float lu=dot(c,vec3(.299,.587,.114));c=mix(vec3(lu),c,.86);gl_FragColor=vec4(c,1.);}`);
 const skyBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const AL={P:gl.getAttribLocation(PR.p,'aP'),N:gl.getAttribLocation(PR.p,'aN'),U:gl.getAttribLocation(PR.p,'aU'),C:gl.getAttribLocation(PR.p,'aC'),M:gl.getAttribLocation(PR.p,'aM')};
 const WHITE=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,WHITE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
@@ -362,17 +376,22 @@ const HEROES={
 const DRESS={
   sirena:{nom:'Sirena de setí',mat:'satin',long:true,prof:[[.36,.02],[.3,.12],[.17,.36],[.135,.58],[.15,.88],[.118,1.1],[.142,1.3],[.125,1.43],[.06,1.445]]},
   columna:{nom:'Columna de vellut',mat:'velvet',long:true,prof:[[.25,.02],[.22,.4],[.17,.85],[.118,1.1],[.142,1.3],[.128,1.46],[.06,1.475]]},
+  cotilla:{nom:'Cotilla de setí',mat:'satin',long:true,prof:[[.35,.02],[.28,.3],[.2,.62],[.16,.9],[.104,1.1],[.15,1.3],[.142,1.42],[.06,1.43]]},
+  porcellana:{nom:'Porcellana',mat:'gloss',long:true,tex:true,prof:[[.3,.02],[.24,.25],[.16,.55],[.15,.88],[.115,1.1],[.145,1.3],[.13,1.43],[.06,1.44]]},
+  vernis:{nom:'Tub de vernís',mat:'patent',long:true,prof:[[.2,.08],[.19,.5],[.165,.9],[.12,1.1],[.142,1.3],[.13,1.45],[.06,1.46]]},
   coctel:{nom:'Còctel de lluentons',mat:'sequin',long:false,prof:[[.31,.6],[.24,.78],[.16,.95],[.118,1.1],[.142,1.3],[.125,1.43],[.06,1.445]]}};
-const DRESS_COLS=[['#13305a','Blau nit'],['#a8153a','Robí'],['#ece4d8','Nacre'],['#1b1a20','Negre'],['#7a3fa0','Ametista'],['#2f7a6a','Jade']];
+const DRESS_COLS=[['#f1ede6','Ivori'],['#c9ccd2','Plata'],['#1f3fa8','Cobalt'],['#5a0f1e','Bordeus'],['#13305a','Blau nit'],['#a8153a','Robí'],['#ece4d8','Nacre'],['#1b1a20','Negre'],['#7a3fa0','Ametista'],['#2f7a6a','Jade']];
 const SHOES={talons:{nom:'Talons de cuir',mat:'leather',col:'#5a1020'},sandalies:{nom:'Sandàlies daurades',mat:'gold',col:'#d8b060'}};
-const EARR={perles:{nom:'Perles',mat:'pearl',col:'#f4efe6'},cercols:{nom:'Cèrcols daurats',mat:'gold',col:'#e0b44c'}};
+const EARR={perles:{nom:'Perles',mat:'pearl',col:'#f4efe6'},cercols:{nom:'Cèrcols daurats',mat:'gold',col:'#e0b44c'},plata:{nom:'Gota de plata',mat:'chrome',col:'#dcdde2'},porcellana:{nom:'Porcellana',mat:'gloss',col:'#ffffff'}};
 const EXTRA={jaqueta:{nom:'Jaqueta Corall de lluentons',preu:150,mat:'sequin',col:'#ff6b5e',botiga:true},
+  abric:{nom:'Abric d\'espatlles marcades',preu:0,mat:'matte',col:'#141417',base:true},
+  estola:{nom:'Estola de vellut negre',preu:0,mat:'velvet',col:'#0d0d10',base:true},
   capa:{nom:'Capa Nit de Nacre',preu:0,mat:'satin',col:'#3b1650',botiga:false}};
-const HAIR={afro:{nom:'Afro voluminós'},llisa:{nom:'Llarga i llisa'},ones:{nom:'Ones a l\'espatlla'},recollit:{nom:'Recollit de gala'}};
+const HAIR={afro:{nom:'Afro voluminós'},llisa:{nom:'Llarga i llisa'},ones:{nom:'Ones a l\'espatlla'},recollit:{nom:'Recollit de gala'},cua:{nom:'Cua planxada'},cinema:{nom:'Ones de cinema'}};
 const HAIR_COLS=[['#15111a','Negre blavós'],['#3b2416','Castany'],['#6b2e1c','Coure fosc'],['#b9783e','Mel'],['#e8dcc0','Platí'],['#d9899e','Rosa pètal'],['#8e7bd0','Lila']];
-const SHADOW=[['','Sense'],['#a8743a','Bronze daurat'],['#2c3e78','Blau nit'],['#8a5a8c','Malva'],['#2f7a5e','Jade']];
+const SHADOW=[['','Sense'],['#4a4750','Fumat'],['#aebfe0','Plata blava'],['#a8743a','Bronze daurat'],['#2c3e78','Blau nit'],['#8a5a8c','Malva'],['#2f7a5e','Jade']];
 const BLUSH=[['','Sense'],['#f08f6c','Préssec'],['#e06a8a','Rosa'],['#b5543c','Terracota']];
-const LIPS=[['','Natural'],['#b0101e','Vermell clàssic'],['#b57a68','Nude'],['#c2185b','Fúcsia'],['#6e1a3a','Baia'],['#ff6f5e','Corall']];
+const LIPS=[['','Natural'],['#4e0c1a','Bordeus'],['#8c5448','Rosa fosc mat'],['#b0101e','Vermell clàssic'],['#b57a68','Nude'],['#c2185b','Fúcsia'],['#6e1a3a','Baia'],['#ff6f5e','Corall']];
 const NAILS=[['#e9c9b8','Natural rosat'],['#b0101e','Vermell'],['#f3ede6','Nacre'],['#16141a','Negre'],['#c2185b','Fúcsia'],['#d6ad55','Daurat']];
 const CARS={
   riviera:{nom:'Aurelle Riviera',tipus:'Descapotable de luxe',accel:7.5,max:23,steer:1.55,smooth:2.6,desc:'Gira amb suavitat. Ideal per a la posta de sol.'},
@@ -392,8 +411,18 @@ const ROUTES={
   duo:{txt:'«Que ens facin lloc a totes dues.»',titol:'DUES DIVINES,\nUNA PORTADA',sub:n=>`${n} i la Lia converteixen la coincidència en tendència`},
   mirador:{txt:'«Tinc una idea millor. Segueix-me.»',titol:'LA NIT\nÉS NOSTRA',sub:n=>`${n} fuig de la catifa i troba la millor llum de la costa`}};
 const POSES=[['maluc','Mà al maluc'],['espatlla','Mirada enrere'],['glamour','Glamour'],['salutacio','Saluda la càmera']];
+const GLASSES=[['','Sense ulleres'],['gat','Ull de gat'],['sol','De sol']];
+const PET={nom:'la Perla',tipus:'caimà albí'};
 // ===== MODELS PROVISIONALS 3D (substituïbles) =====
 const TORSO=[[0,.86],[.125,.9],[.118,1.1],[.15,1.3],[.168,1.38],[.12,1.465],[.05,1.5]];
+let _porc=null;function PORC(){if(_porc)return _porc;const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#f5f3ee';x.fillRect(0,0,1024,512);
+  const B='#1f3fa8',L='#6d86cf';x.lineCap='round';
+  for(let gy=0;gy<4;gy++)for(let gx=0;gx<8;gx++){const cx=gx*128+(gy%2)*64+20,cy=gy*128+64;
+    x.strokeStyle=L;x.lineWidth=5;x.beginPath();x.moveTo(cx-60,cy+40);x.bezierCurveTo(cx-20,cy-30,cx+30,cy+60,cx+70,cy-20);x.stroke();
+    x.fillStyle=B;for(let p=0;p<6;p++){const a=p/6*TAU;x.beginPath();x.ellipse(cx+Math.cos(a)*16,cy+Math.sin(a)*16,13,7,a,0,TAU);x.fill()}
+    x.fillStyle='#f5f3ee';x.beginPath();x.arc(cx,cy,7,0,TAU);x.fill();x.fillStyle=B;x.beginPath();x.arc(cx,cy,3.5,0,TAU);x.fill();
+    x.fillStyle=L;for(const[lx,ly,r]of[[-40,30,.6],[40,10,-.5],[10,48,.2]]){x.beginPath();x.ellipse(cx+lx,cy+ly,11,5,r,0,TAU);x.fill()}}
+  x.fillStyle=B;x.fillRect(0,0,1024,10);x.fillRect(0,502,1024,10);_porc=makeTex(c);return _porc}
 const MESH2={tire:meshFrom(latheG([[.78,-.5],[1,-.42],[1,.42],[.78,.5]],18,0,TAU,true,true)),rim:meshFrom(latheG([[.62,-.52],[.62,.52]],16,0,TAU,true,true))};
 function makeChar(){const root=new Node(),P={sk:[],sh:[],el:[],hd:[],hip:[],kn:[],ft:[],nails:[],shoe:{},earr:{},sleeve:[],lid:[],blush:[],lip:[],brow:[]};root.P=P;
   const sk=o=>{o.m=MAT.skin;return o};
@@ -402,6 +431,10 @@ function makeChar(){const root=new Node(),P={sk:[],sh:[],el:[],hd:[],hip:[],kn:[
   P.sk.push(N(B,lathe('torso',TORSO,20),sk({s:[1.2,1,.92]})));
   P.dress={};for(const k in DRESS)P.dress[k]=N(B,lathe('d_'+k,DRESS[k].prof,28),{s:[1.2,1,1.02],m:MAT[DRESS[k].mat]});
   P.jaq=N(B,lathe('jaq',[[.15,1.15],[.175,1.3],[.19,1.39],[.135,1.475],[.06,1.5]],20),{s:[1.2,1,.98],m:MAT.sequin});
+  P.abric=N(B,null);N(P.abric,lathe('abric',[[.29,.32],[.26,.7],[.2,1.0],[.168,1.1],[.188,1.3],[.205,1.39],[.145,1.47],[.08,1.5]],24),{s:[1.2,1,1.03],c:'#141417',m:MAT.matte});
+  for(const sx of[1,-1]){N(P.abric,MESH.box,{p:[sx*.205,1.43,0],s:[.17,.05,.16],r:[0,0,sx*-.08],c:'#141417',m:MAT.matte});N(P.abric,MESH.box,{p:[sx*.06,1.3,.175],r:[0,0,sx*.35],s:[.05,.26,.012],c:'#0c0c0e',m:MAT.leather})}
+  N(P.abric,lathe('coll',[[.075,1.43],[.07,1.56]],14,0,TAU,false),{s:[1,1,1],c:'#141417',m:MAT.matte});
+  P.estola=N(B,lathe('estola',[[.3,.95],[.37,1.15],[.335,1.36],[.245,1.47],[.14,1.5]],22,.55,TAU-.55,false),{s:[1.22,1,1.08],c:'#0d0d10',m:MAT.velvet});
   P.capa=N(B,lathe('capa',[[.66,.03],[.5,.5],[.29,1.12],[.215,1.4],[.13,1.49]],20,Math.PI/2+.2,1.5*Math.PI-.2,false),{s:[1.22,1,1.05],m:MAT.satin});
   P.sk.push(N(B,MESH.cyl,sk({p:[0,1.44,-.005],s:[.046,.15,.046]})));
   const hJ=P.head=N(B,null,{p:[0,1.575,0]});
@@ -411,12 +444,22 @@ function makeChar(){const root=new Node(),P={sk:[],sh:[],el:[],hd:[],hip:[],kn:[
     N(hJ,MESH.sph,{p:[sx*.034,.115,.083],s:[.019,.0125,.012],c:'#f6f2ec',m:MAT.gloss});
     P.iris=(P.iris||[]);P.iris.push(N(hJ,MESH.sph,{p:[sx*.034,.115,.092],s:[.009,.009,.005],m:MAT.glass}));
     P.lid.push(N(hJ,MESH.sph,{p:[sx*.034,.126,.085],s:[.023,.0095,.0125],m:MAT.skin}));
+    (P.liner=P.liner||[]).push(N(hJ,MESH.box,{p:[sx*.058,.123,.084],r:[0,sx*.5,sx*.45],s:[.018,.0028,.003],c:'#0b0b0d',m:MAT.gloss}));
+    const gt=P.glass||(P.glass={gat:N(hJ,null),sol:N(hJ,null)});
+    for(const k of['gat','sol']){const g=gt[k],fc=k==='sol'?'#0b0b0d':'#0c0c0e';N(g,MESH.hoop,{p:[sx*.036,.117,.104],r:[Math.PI/2,0,0],s:[.026,.22,.02],c:fc,m:MAT.gloss});
+      N(g,MESH.box,{p:[sx*.094,.122,.052],s:[.004,.005,.1],c:fc,m:MAT.gloss});if(k==='gat')N(g,MESH.box,{p:[sx*.06,.132,.101],r:[0,0,sx*.55],s:[.026,.008,.006],c:fc,m:MAT.gloss});
+      if(k==='sol')N(g,MESH.sph,{p:[sx*.036,.117,.104],s:[.026,.02,.006],c:'#0a0a0c',m:MAT.glass});if(sx>0)N(g,MESH.box,{p:[0,.122,.107],s:[.024,.004,.004],c:fc,m:MAT.gloss})}
     P.brow.push(N(hJ,MESH.box,{p:[sx*.037,.148,.093],s:[.034,.006,.008],r:[0,0,-sx*.14],m:MAT.hair}));
-    P.blush.push(N(hJ,MESH.sph,{p:[sx*.057,.082,.08],s:[.022,.015,.01],m:MAT.skin}));
+    P.blush.push(N(hJ,MESH.sph,{p:[sx*.056,.083,.076],s:[.02,.013,.008],m:MAT.skin}));
     P.sk.push(N(hJ,MESH.sph,sk({p:[sx*.091,.1,0],s:[.014,.024,.017]})));
     const e=N(hJ,null,{p:[sx*.093,.073,.004]});
     (P.earr.perles=P.earr.perles||[]).push(N(e,MESH.sph,{p:[0,-.014,0],s:[.011,.011,.011],m:MAT.pearl}));
-    (P.earr.cercols=P.earr.cercols||[]).push(N(e,MESH.hoop,{p:[0,-.026,0],r:[Math.PI/2,0,0],s:[.021,.021,.021],m:MAT.gold}))}
+    (P.earr.cercols=P.earr.cercols||[]).push(N(e,MESH.hoop,{p:[0,-.026,0],r:[Math.PI/2,0,0],s:[.021,.021,.021],m:MAT.gold}));
+    (P.earr.plata=P.earr.plata||[]).push(N(e,MESH.sph,{p:[sx*.004,-.03,.004],s:[.016,.026,.011],m:MAT.chrome}));
+    (P.earr.porcellana=P.earr.porcellana||[]).push(N(e,MESH.sph,{p:[sx*.004,-.018,0],s:[.017,.017,.017],m:MAT.gloss,tex:PORC()}))}
+  P.frk=N(hJ,null);for(let i=0;i<22;i++){const sd=Math.sin(i*12.9898)*43758.5,r1=sd-Math.floor(sd),sd2=Math.sin(i*78.233)*12345.6,r2=sd2-Math.floor(sd2);
+    let th=(r1*2-1)*.85;if(Math.abs(th)<.13)th=th<0?-.2:.2;if(i<5)th=(r1-.5)*.24;const y=i<5?.095+r2*.02:.07+r2*.045,k=Math.sqrt(1-((y-.1)/.118)**2)*1.012;
+    N(P.frk,MESH.sphL,{p:[Math.sin(th)*.092*k,y,Math.cos(th)*.103*k],s:[.0017,.0017,.001]})}
   P.sk.push(N(hJ,MESH.sph,sk({p:[0,.094,.101],s:[.012,.02,.015]})));
   P.lip.push(N(hJ,MESH.sph,{p:[0,.059,.093],s:[.025,.0075,.011],m:MAT.gloss}));
   P.lip.push(N(hJ,MESH.sph,{p:[0,.05,.091],s:[.021,.0085,.011],m:MAT.gloss}));
@@ -426,12 +469,16 @@ function makeChar(){const root=new Node(),P={sk:[],sh:[],el:[],hd:[],hip:[],kn:[
     P.sk.push(N(s,MESH.limb,sk({p:[0,-.27,0],s:[.04,.27,.042]})));
     P.sleeve.push(N(s,MESH.limb,{p:[0,-.2,0],s:[.052,.2,.054],m:MAT.sequin}));
     const e=N(s,null,{p:[0,-.27,0]});P.el.push(e);
-    P.sk.push(N(e,MESH.limb,sk({p:[0,-.24,0],s:[.033,.24,.034]})));
+    P.gl=P.gl||[];const G=n=>{P.sk.push(n);P.gl.push(n);return n};
+    G(N(e,MESH.limb,sk({p:[0,-.24,0],s:[.033,.24,.034]})));
+    P.cs=P.cs||[];P.cs.push(N(s,MESH.limb,{p:[0,-.27,0],s:[.056,.27,.058],c:'#141417',m:MAT.matte}),N(e,MESH.limb,{p:[0,-.2,0],s:[.047,.2,.048],c:'#141417',m:MAT.matte}));
     const h=N(e,null,{p:[0,-.24,0]});P.hd.push(h);
-    P.sk.push(N(h,MESH.sph,sk({p:[0,-.045,0],s:[.021,.046,.033]})));
-    for(const z of[-.019,-.0065,.0065,.019]){P.sk.push(N(h,MESH.cylL,sk({p:[0,-.128,z],s:[.0072,.046,.0072]})));
+    G(N(h,MESH.sph,sk({p:[0,-.045,0],s:[.021,.046,.033]})));
+    for(const z of[-.019,-.0065,.0065,.019]){G(N(h,MESH.cylL,sk({p:[0,-.128,z],s:[.0072,.046,.0072]})));
       P.nails.push(N(h,MESH.sph,{p:[sx*.0055,-.12,z],s:[.0042,.0095,.0062],m:MAT.gloss}))}
-    P.sk.push(N(h,MESH.cylL,sk({p:[-sx*.004,-.075,.03],r:[.5,0,0],s:[.008,.04,.008]})));
+    G(N(h,MESH.cylL,sk({p:[-sx*.004,-.075,.03],r:[.5,0,0],s:[.008,.04,.008]})));
+    if(sx<0){P.bag=N(h,null);N(P.bag,MESH.box,{p:[0,-.3,0],s:[.12,.22,.3],c:'#0e0e10',m:MAT.leather});N(P.bag,MESH.hoop,{p:[0,-.17,0],r:[0,0,Math.PI/2],s:[.075,.3,.075],c:'#0e0e10',m:MAT.leather});
+      N(P.bag,MESH.box,{p:[-.062,-.24,0],s:[.01,.03,.05],c:'#d6ad55',m:MAT.gold})}
     const hp=N(B,null,{p:[sx*.085,.92,0]});P.hip.push(hp);
     P.sk.push(N(hp,MESH.limb,sk({p:[0,-.45,0],s:[.064,.45,.066]})));
     const k=N(hp,null,{p:[0,-.45,0]});P.kn.push(k);
@@ -455,16 +502,26 @@ function buildHair(P,style,col){P.hair.ch.length=0;const h=P.hair,m=MAT.hair,c=c
   if(style==='ones'){for(let i=0;i<6;i++)for(const sx of[1,-1])S([sx*(.06+(i%2)*.025),.1-i*.055,-.06-i*.004],[.065,.05,.05]);
     for(const sx of[1,-1]){S([sx*.092,.08,.015],[.03,.07,.045]);S([sx*.1,.0,.0],[.035,.06,.045])}}
   if(style==='recollit'){S([0,.2,-.095],[.07,.065,.065]);S([0,.155,-.06],[.09,.06,.07]);N(h,MESH.hoop,{p:[0,.19,-.075],r:[.9,0,0],s:[.05,.05,.05],m:MAT.gold})}
+  if(style==='cua'){h.ch.length=0;S([0,.132,-.01],[.1,.112,.113]);S([0,.1,-.112],[.03,.03,.03]);
+    N(h,MESH.limb,{p:[0,-.42,-.135],r:[.1,0,0],s:[.042,.52,.034],c,m});N(h,MESH.sph,{p:[0,.085,-.13],s:[.045,.06,.04],c,m})}
+  if(style==='cinema'){S([0,-.06,-.065],[.15,.27,.075]);S([0,.12,-.04],[.11,.1,.09]);
+    for(const sx of[1,-1])for(let i=0;i<5;i++){const w=(i%2?.016:-.006)*sx;S([sx*.104+w,.13-i*.085,.012-i*.018],[.046,.075,.062])}
+    S([.045,.195,.045],[.075,.03,.06],[0,0,-.25])}
   if(style==='afro'){S([0,.17,-.068],[.162,.152,.148]);
     for(let i=0;i<12;i++){const a=i/12*TAU;S([Math.cos(a)*.15,.17+Math.sin(a)*.14,-.09],[.07,.07,.07])}
     for(const sx of[1,-1])S([sx*.12,.07,-.07],[.06,.08,.07])}
   P.hairStyle=style}
 
-function applyLook(ch,L){const P=ch.P,H=HEROES[L.hero]||L.custom,skin=hexc(L.skin||H.skin);
-  for(const n of P.sk)n.c=skin;
-  for(const k in P.dress){P.dress[k].vis=k===L.vestit;P.dress[k].c=hexc(L.vestitCol)}
+function applyLook(ch,L){if(!DRESS[L.vestit])L.vestit='sirena';if(!HAIR[L.pentinat])L.pentinat='llisa';if(!EARR[L.arracades])L.arracades='perles';const P=ch.P,H=HEROES[L.hero]||L.custom,skin=hexc(L.skin||H.skin);
+  const sm=L.pell==='brillant'?MAT.skinGloss:MAT.skin;for(const n of P.sk){n.c=skin;n.m=sm}
+  if(L.guants)for(const n of P.gl){n.c=hexc('#111113');n.m=MAT.leather}for(const n of P.nails)n.vis=!L.guants;
+  P.abric.vis=!!L.abric;for(const n of P.cs)n.vis=!!L.abric;P.estola.vis=!!L.estola&&!L.abric;
+  P.glass.gat.vis=L.ulleres==='gat'&&!ch.noGlasses;P.glass.sol.vis=L.ulleres==='sol'&&!ch.noGlasses;P.bag.vis=!!L.bossa;
+  P.frk.vis=!!L.pigues;for(const f of P.frk.ch)f.c=mixc(skin,[.3,.15,.08],.42);for(const l of P.liner)l.vis=!!L.delineat;
+  for(const k in P.dress){const n=P.dress[k];n.vis=k===L.vestit;if(DRESS[k].tex){n.tex=PORC();n.c=[1,1,1]}else n.c=hexc(L.vestitCol)}
   for(const k in P.shoe)for(const n of P.shoe[k]){n.vis=k===L.calcat;for(const c of n.ch)c.c=hexc(SHOES[k].col)}
   for(const k in P.earr)for(const n of P.earr[k]){n.vis=k===L.arracades;n.c=hexc(EARR[k].col)}
+  if(!DRESS[L.vestit])L.vestit='sirena';
   P.jaq.vis=!!L.jaqueta;P.jaq.c=hexc(EXTRA.jaqueta.col);for(const s of P.sleeve){s.vis=!!L.jaqueta;s.c=hexc(EXTRA.jaqueta.col)}
   P.capa.vis=!!L.capa;P.capa.c=hexc(EXTRA.capa.col);
   if(P.hairStyle!==L.pentinat||P.hairCol!==L.cabellCol){buildHair(P,L.pentinat,hexc(L.cabellCol));P.hairCol=L.cabellCol}
@@ -522,6 +579,20 @@ function makeCar(model,col){const root=new Node(),P={wheels:[]};root.P=P;const c
     P.wheels.push({w,s,front:z>0})}
   root.model=model;return root}
 function setCarColor(car,col){const c=hexc(col);const paint=MAT.paint;(function f(n){if(n.m===paint)n.c=c;for(const k of n.ch)f(k)})(car)}
+
+function makeGator(){const root=new Node(),P={legs:[],tail:[]};root.P=P;const c='#efe6cf',m=MAT.leather,c2='#e3d6b8';
+  N(root,MESH.sphL,{p:[0,.012,0],s:[.42,.004,1.2],c:'#000',a:.25});const B=N(root,null);P.body=B;
+  N(B,MESH.sph,{p:[0,.24,0],s:[.27,.15,.68],c,m});for(let i=0;i<8;i++)for(const sx of[.07,-.07])N(B,MESH.box,{p:[sx,.37,-.5+i*.13],s:[.05,.05,.07],r:[.3,0,0],c:c2,m});
+  N(B,MESH.sph,{p:[0,.17,0],s:[.24,.1,.6],c:'#f6efdd',m});
+  const H=N(B,null,{p:[0,.24,.58]});P.head=H;N(H,MESH.sph,{p:[0,.03,.14],s:[.17,.1,.24],c,m});N(H,MESH.box,{p:[0,.01,.5],s:[.21,.08,.44],c,m});
+  N(H,MESH.box,{p:[0,-.05,.46],s:[.2,.05,.44],c:'#f6efdd',m});for(let i=0;i<6;i++)for(const sx of[1,-1])N(H,MESH.box,{p:[sx*.095,-.03,.3+i*.07],s:[.012,.03,.012],c:'#ffffff',m:MAT.gloss});
+  for(const sx of[1,-1]){N(H,MESH.sph,{p:[sx*.09,.12,.12],s:[.05,.045,.05],c,m});N(H,MESH.sph,{p:[sx*.105,.13,.15],s:[.022,.022,.022],c:'#e07a86',m:MAT.glass});N(H,MESH.sph,{p:[sx*.04,.05,.72],s:[.012,.008,.012],c:'#b9ab90',m})}
+  P.collar=N(B,MESH.hoop,{p:[0,.25,.52],r:[Math.PI/2,0,0],s:[.19,.5,.14],c:'#131315',m:MAT.leather});N(B,MESH.sph,{p:[0,.13,.53],s:[.025,.025,.025],c:'#dcdde2',m:MAT.chrome});
+  let par=B;for(let i=0;i<5;i++){const t=N(par,null,{p:[0,i?0:.22,i?-.26:-.6]});const k=1-i*.17;N(t,MESH.sph,{p:[0,0,-.14],s:[.15*k,.095*k,.2],c,m});N(t,MESH.box,{p:[0,.09*k,-.14],s:[.04,.04,.16],c:c2,m});P.tail.push(t);par=t}
+  for(const[sx,z]of[[1,.36],[-1,.36],[1,-.34],[-1,-.34]]){const j=N(B,null,{p:[sx*.24,.2,z]});N(j,MESH.box,{p:[sx*.03,-.09,0],s:[.075,.18,.085],c,m});N(j,MESH.box,{p:[sx*.04,-.18,.05],s:[.11,.03,.15],c,m});P.legs.push(j)}
+  return root}
+function animGator(g,t,spd){const P=g.P;P.legs.forEach((l,i)=>l.r=[Math.sin(t*9+(i%3?Math.PI:0))*.6*spd,0,0]);P.tail.forEach((s,i)=>s.r=[0,Math.sin(t*(2+spd*3)-i*.7)*(.18+.2*spd),0]);
+  P.head.r=[Math.sin(t*.9)*.05-.03,Math.sin(t*.6)*.18*(1-spd),0];P.body.r=[0,Math.sin(t*9)*.05*spd,0]}
 // ===== EL PORT DE PERLA: escenes =====
 const SIGNS=[];
 function textCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
@@ -557,7 +628,7 @@ function kit(){const B=new Batch(),col=[],inter=[],root=new Node();
 
 // ---------- EXTERIOR ----------
 function buildExterior(){const k=kit(),{bx,solid,sp,cy,g,root,inter,col}=k;
-  bx(0,-3,-91,400,6,338,'#ddd2bd');bx(66,-3,88,36,6,20,'#ddd2bd');
+  bx(0,-3,-91,400,6,338,'#c9bfac');bx(66,-3,88,36,6,20,'#c9bfac');
   bx(-76,-3.5,78.2,248,5,.6,'#b8a68a');bx(112,-3.5,78.2,56,5,.6,'#b8a68a');
   N(root,MESH.quad,{p:[0,-3.2,0],r:[-Math.PI/2,0,0],s:[3000,3000,1],c:'#1a587e',water:true});
   // carretera circular, ramal al mirador i accessos
@@ -569,7 +640,7 @@ function buildExterior(){const k=kit(),{bx,solid,sp,cy,g,root,inter,col}=k;
   bx(66,.065,86,22,.03,13,road,rm);for(let i=0;i<6;i++)bx(58+i*3.2,.085,91,.15,.02,3.5,'#f4eee0',MAT.matte);
   bx(-67.5,.045,6,17,.04,22,'#cdc1aa');bx(65,.045,0,12,.04,14,'#cdc1aa');
   // passeig
-  bx(0,.04,23,86,.06,14,'#e2d8c4');for(let x=-42;x<=42;x+=4)bx(x,.075,23,.15,.01,14,'#d9cfbc');bx(0,.04,38,62,.05,15,'#90ab72',MAT.leaf);
+  bx(0,.04,23,86,.06,14,'#d3c9b5');for(let x=-42;x<=42;x+=4)bx(x,.075,23,.15,.01,14,'#d9cfbc');bx(0,.04,38,62,.05,15,'#90ab72',MAT.leaf);
   for(let x=-40;x<=40;x+=10)if(x)k.palm(x,29.3,6.5+((x/10)%2?1:0));for(let x=-35;x<=35;x+=10)k.lamp(x,29.6);for(let x=-30;x<=30;x+=20)k.bench(x+5,28.6,Math.PI);
   for(const x of[-20,20]){cy(x,0,38,2.2,.6,'#e8e0d0');cy(x,.5,38,1.9,.12,'#5fa8c0',MAT.glass);cy(x,0,38,.25,1.8,'#e8e0d0');k.wall(x-2.2,35.8,x+2.2,40.2,.6)}
   for(let i=0;i<14;i++)sp(-28+i*4.3,.35,45,.55,i%2?'#a678c8':'#e45c94');
@@ -577,8 +648,10 @@ function buildExterior(){const k=kit(),{bx,solid,sp,cy,g,root,inter,col}=k;
   for(const id in SHOPS){const s=SHOPS[id],x=s.x;k.building(x,9,15,14,10,'#f3ead8','nsew',{shop:true,shut:'#3a6f7a'});
     bx(x-4.2,1.6,16.07,4.6,2.6,.1,'#fff1dc',MAT.window);bx(x+4.2,1.6,16.07,4.6,2.6,.1,'#fff1dc',MAT.window);
     bx(x,1.5,16.08,2.2,3,.1,'#24252b',MAT.gloss);bx(x,3.25,16.1,2.6,.12,.12,'#c9a24a',MAT.gold);
-    bx(x,3.75,16.9,14.4,.12,1.9,s.col,MAT.satin,0,.28);addSign(root,[x,5.05,16.12],[8.4,1.6],0,s.nom,s.tipus,s.col);
-    for(const sx of[-6.6,6.6]){k.sp(x+sx,.6,17,.55,'#4f7a3e');k.bougain(x+sx,2.4,16.4,4)}
+    bx(x,4.05,17.6,14.4,.14,3.3,'#1d4636',MAT.satin,0,.1);bx(x,3.85,19.22,14.4,.5,.06,'#1d4636',MAT.satin);bx(x,3.62,19.24,14.4,.05,.07,'#c9a24a',MAT.gold);
+    for(const sx of[-7,7]){cy(x+sx,0,19.2,.07,3.95,'#c9a24a',MAT.gold);cy(x+sx,0,19.2,.13,.18,'#c9a24a',MAT.gold);k.wall(x+sx-.15,19.05,x+sx+.15,19.35,4)}
+    bx(x,.5,16.12,15,1,.12,'#1c1d21',MAT.gloss);addSign(root,[x,5.15,16.12],[8.4,1.6],0,s.nom,s.tipus,'#111214','#efe2c0');
+    for(const sx of[-6.6,6.6]){k.cy(x+sx,0,16.7,.35,.7,'#f1ede6',MAT.gloss);k.sp(x+sx,1.05,16.7,.42,'#2f5a32');k.bougain(x+sx,6.6,16.4,4)}
     inter.push({x,z:17.6,r:2.3,label:`Entrar a ${s.nom}`,act:()=>enterBuilding(id)})}
   // barri antic (decorat)
   for(const[x,z,w,d,h,c]of[[-30,-22,14,14,12,'#f1e6d2'],[-10,-25,12,12,10,'#f6efe4'],[10,-22,14,14,13,'#ecdcc4'],[30,-20,12,12,9,'#f4e9d9'],[-34,-2,8,6,7,'#efe1cc'],[34,-2,8,6,7,'#f2e5d4'],
@@ -595,7 +668,7 @@ function buildExterior(){const k=kit(),{bx,solid,sp,cy,g,root,inter,col}=k;
   // Hotel Mirall i jardins
   k.building(84,0,24,28,22,'#f4efe5','nsew',{shut:'#c9a24a'});for(let i=0;i<7;i++)bx(72-.1,11,-12+i*4,.25,22,.25,'#c9a24a',MAT.gold);
   bx(84,22.8,0,25,1.2,29,'#e8dcc4');for(let i=0;i<10;i++)sp(73+i*2.4,23.8,-13.5,.14,'#ffe0a6',MAT.lamp,true);
-  bx(70.4,4.1,0,3.4,.3,8,'#c9a24a',MAT.gold);for(const z of[-3.8,3.8])cy(69,0,z,.1,4,'#c9a24a',MAT.gold);bx(66,.07,0,9,.03,2.6,'#8e1a2a',MAT.velvet);
+  bx(69.6,4.1,0,5,.3,8,'#1d4636',MAT.satin);bx(67.1,3.95,0,.08,.4,8,'#c9a24a',MAT.gold);for(const z of[-3.8,3.8])cy(67.2,0,z,.09,4,'#c9a24a',MAT.gold);bx(66,.07,0,9,.03,2.6,'#8e1a2a',MAT.velvet);
   bx(71.94,1.7,0,.12,3.4,3,'#1b1d22',MAT.glass);addSign(root,[71.8,19.5,0],[13,2.4],-Math.PI/2,'Hotel Mirall','Gran hotel · Terrassa','#0f2a4a','#f3dca0');
   inter.push({x:69.6,z:0,r:2.6,label:'Entrar a l\'Hotel Mirall',act:()=>enterBuilding('terrassa')});
   bx(76,.035,30,32,.04,28,'#86a66a',MAT.leaf);bx(78,.06,21.5,3,.03,11,'#e6dac2');bx(68,.06,27,20,.03,3,'#e6dac2');bx(78,.06,36,3,.03,15,'#e6dac2');
@@ -651,7 +724,11 @@ const INT_DEF={
     for(let i=0;i<5;i++)bx(.6+i*1.6,1.8,-6.6,1.5,3.6,.6,'#d9c3a0',MAT.gloss);bx(4.6,1.9,-6.2,1.6,3,.06,'#d8eef4',MAT.glass);bx(4.6,1.9,-6.24,1.8,3.2,.04,'#c9a24a',MAT.gold);
     dressStand(k,.9,-5.5,'#a8153a','sirena');dressStand(k,2.3,-5.5,'#13305a','columna');dressStand(k,6.6,-5.5,'#ece4d8','coctel');
     bx(3,.03,-3.4,3.6,.02,3.6,'#e8d8c8',MAT.velvet);bx(-6,.45,3,2.6,.9,1,'#7d8fa8',MAT.velvet);sp(7,.8,5.6,.6,'#3f6b33');bx(7,.3,5.6,.6,.6,.6,'#e0d6c4');
-    bx(-7.94,1.5,3,.1,3,2,'#6a4a32',MAT.gloss);bx(7.94,2,-1,.06,2,3,'#cfe8ff',MAT.always);bx(7.94,2,3,.06,2,1.6,'#cfe8ff',MAT.always)},
+    bx(-7.94,1.5,3,.1,3,2,'#6a4a32',MAT.gloss);bx(7.94,2,-1,.06,2,3,'#cfe8ff',MAT.always);bx(7.94,2,3,.06,2,1.6,'#cfe8ff',MAT.always);
+    for(const z of[-4.5,-1.5,1.5,4.5]){for(const[a,b]of[[.04,1.2],[.04,3.2]])bx(-7.92,b,z,a,.05,2.2,'#e6ddcc',MAT.stone);for(const dz of[-1.1,1.1])bx(-7.92,2.2,z+dz,.04,2,.05,'#e6ddcc',MAT.stone)}
+    bx(6.4,.85,5.6,2.4,.1,.8,'#e9e6e2',MAT.gloss);bx(6.4,.4,5.6,2.2,.8,.7,'#f1ede6',MAT.stone);for(const[x,y]of[[7.2,1.4],[7.5,1.9],[7.3,2.4]])sp(7.98,y,x-6.3,.09,'#f2d24a',MAT.leaf,true)},
+    extraNodes(root){for(const[x,z,s]of[[5.6,5.6,.7],[7.1,5.6,.5],[-7.4,-5.6,.45]])N(root,lathe('vas',[[.2,0],[.32,.3],[.36,.6],[.18,1],[.15,1.15],[.2,1.25]],18),{p:[x,z===-5.6?.7:.9,z],s:[s,s,s],c:[1,1,1],m:MAT.gloss,tex:PORC()});
+      N(root,lathe('pant',[[.35,0],[.22,.4]],16,0,TAU,false),{p:[5.6,1.95,5.6],s:[1,1,1],c:'#f4efe2',m:MAT.satin})},
     extra:[{x:-5,z:-1.3,r:1.6,label:'Dormir fins demà',act:()=>sleep()},{x:-7,z:3,r:1.6,label:'Anar al garatge',act:()=>goScene('garatge',-8,4,Math.PI/2)}]},
   garatge:{W:20,D:14,floor:'#b8b5ae',wall:'#e9e5dd',exit:['ext',-75.6,12,Math.PI/2],spot:[0,-4.2],act:'Triar cotxe i color',exitLabel:'Sortir a peu',deco(k){const{bx,cy}=k;
     for(const x of[-4,4]){bx(x,.02,-.5,4.4,.02,7,'#a9a69f',MAT.gloss)}bx(0,3.6,-6.9,14,.12,.12,'#9fd8ff',MAT.always);for(let i=0;i<6;i++)bx(-9+i*.5,1.6,-6.85,.08,1.8,.08,'#8a8a90',MAT.metal);
@@ -667,18 +744,19 @@ const INT_DEF={
     for(const x of[-4.8,0,4.8]){bx(x,.5,-5.4,.8,.15,.8,'#e0e0e0',MAT.metal);cy(x,0,-5.4,.08,.5,'#c0c0c4',MAT.metal);bx(x,.9,-5.4,.9,.8,.9,'#2f8f9d',MAT.leather);bx(x,1.7,-6.85,1.4,1.8,.06,'#d8eef4',MAT.glass)}
     for(let i=0;i<12;i++)cy(-7.6+i*.25,1.5,-6.7,.06,.25,['#2f8f9d','#ff6b5e','#ece4d8','#c9a24a'][i%4],MAT.gloss);bx(-6.6,1.45,-6.7,2.6,.04,.4,'#e0d6c4');
     bx(6,.45,4.6,2.4,.9,1,'#efe6da');k.sp(-7,.8,5.4,.6,'#3f6b33');bx(0,.03,-3.4,3,.02,3,'#cfe4e2',MAT.velvet)}},
-  estudi:{W:16,D:14,shop:1,deco(k){const{bx,sp}=k;
+  estudi:{W:16,D:14,shop:1,wall:'#1e3a31',floor:'#3a2a1e',deco(k){const{bx,sp}=k;
     for(const x of[-4.6,4.6]){bx(x,.8,-6.3,3,.08,1,'#f6eef2',MAT.gloss);bx(x,.4,-6.3,2.8,.8,.9,'#c2185b',MAT.velvet);bx(x,2,-6.86,2.2,1.6,.05,'#e8f4f8',MAT.glass);
       for(let i=0;i<5;i++){sp(x-1.2+i*.6,2.95,-6.8,.08,'#fff4d6',MAT.always,true);sp(x-1.2+i*.6,1.05,-6.8,.08,'#fff4d6',MAT.always,true)}
       for(let i=0;i<6;i++)bx(x-1+i*.4,.86,-6.1,.25,.04,.18,['#c2185b','#a8743a','#2c3e78','#8a5a8c','#ff6f5e','#2f7a5e'][i],MAT.gloss)}
-    bx(0,.03,-3.4,3,.02,3,'#d8c0d0',MAT.velvet);bx(-6.5,.45,4.6,2,.9,1,'#3a2a3a',MAT.gloss);sp(6.6,.8,5.4,.6,'#3f6b33')}},
+    bx(0,.03,-3.4,3,.02,3,'#d8c0d0',MAT.velvet);bx(-6.5,.45,4.6,2,.9,1,'#3a2a3a',MAT.gloss);sp(6.6,.8,5.4,.6,'#3f6b33');
+    for(const x of[-7.6,7.6]){k.cy(x,0,1,.05,1.6,'#c9a24a',MAT.gold);k.g(GEO.sph,[x,1.75,1],[0,0,0],[.3,.18,.3],'#d6ad55',MAT.gold);k.sp(x,1.62,1,.12,'#fff2c8',MAT.always,true)}}},
   estetica:{W:16,D:14,shop:1,deco(k){const{bx,cy,sp}=k;
     bx(-4.5,.75,-5,2.4,.08,1,'#f5ede0',MAT.gloss);cy(-4.5,0,-5,.1,.75,'#c9a24a',MAT.gold);bx(-4.5,.45,-6.1,.9,.9,.9,'#efe3cc',MAT.velvet);
     for(let i=0;i<12;i++)cy(3+i*.3,1.4,-6.7,.06,.22,['#b0101e','#c2185b','#f3ede6','#16141a','#d6ad55','#e9c9b8'][i%6],MAT.gloss);bx(4.6,1.38,-6.7,4,.04,.4,'#e0d6c4');
     for(const x of[2,5.5]){bx(x,.4,4.4,1.6,.8,1.6,'#efe3cc',MAT.velvet)}sp(-7,.9,5.4,.7,'#3f6b33');sp(7,.9,-5.6,.7,'#3f6b33');bx(0,.03,-3.4,3,.02,3,'#efe0c8',MAT.velvet)}}};
 
 function buildInterior(id){const d=INT_DEF[id],s=SHOPS[id]||{},k=kit(),W=d.W,D=d.D,H=4.6;
-  room(k,W,D,H,d.floor||s.floor,d.wall||s.wall);d.deco(k);
+  room(k,W,D,H,d.floor||s.floor,d.wall||s.wall);d.deco(k);if(d.extraNodes)d.extraNodes(k.root);
   const exit=d.exit||['ext',s.x,18.4,0];
   k.inter.push({x:0,z:D/2-.9,r:1.7,label:d.exitLabel||(id==='casa'?'Sortir al carrer':'Sortir al passeig'),act:()=>goScene(exit[0],exit[1],exit[2],exit[3])});
   const spot=d.spot||[0,-3.4];k.inter.push({x:spot[0],z:spot[1]+1.5,r:1.8,label:d.act||s.act,act:()=>openPanel(id)});
@@ -693,14 +771,14 @@ function buildTerrace(){const k=kit(),{bx,solid,sp,cy,root,inter,col}=k;
   N(root,MESH.quad,{p:[0,-24,0],r:[-Math.PI/2,0,0],s:[3000,3000,1],c:'#1a587e',water:true});
   for(let i=0;i<22;i++){const x=-120+i*9,z=-70+(i%4)*14,h=8+(i*7)%14;bx(x,-24+h/2,z,7,h,7,'#f1e6d2');bx(x,-24+h-1.5,z+3.6,5,1,.1,'#ffe7b8',MAT.window)}
   sp(-90,-24,140,[40,10,20],'#9c8c74',MAT.stone,true);cy(-160,-24,60,1.6,14,'#f4f1ea');sp(-160,-9,60,.9,'#fff2c8',MAT.always,true);
-  solid(0,-13.4,34,.8,9,'#f4efe5',MAT.stone);for(let i=0;i<8;i++)bx(-14+i*4,4.6,-12.95,2.2,3,.1,'#ffe7b8',MAT.window);bx(8,1.7,-12.95,2.6,3.4,.12,'#1b1d22',MAT.glass);bx(8,3.6,-12.6,3.4,.2,1.2,'#c9a24a',MAT.gold);
+  solid(0,-13.4,34,.8,9,'#f4efe5',MAT.stone);for(let i=0;i<8;i++)bx(-14+i*4,4.6,-12.95,2.2,3,.1,'#e9c98e',[.7,70,0,-.5]);bx(8,1.7,-12.95,2.6,3.4,.12,'#1b1d22',MAT.glass);bx(8,3.6,-12.6,3.4,.2,1.2,'#c9a24a',MAT.gold);
   const bal=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/.6);for(let i=0;i<=n;i++)cy(lerp(x0,x1,i/n),0,lerp(z0,z1,i/n),.06,.95,'#f6f1e8',MAT.stone);
     bx((x0+x1)/2,1.02,(z0+z1)/2,(x1-x0)||.2,.12,(z1-z0)||.2,'#f6f1e8');col.push({x0:Math.min(x0,x1)-.2,x1:Math.max(x0,x1)+.2,z0:Math.min(z0,z1)-.2,z1:Math.max(z0,z1)+.2,h:1.1})};
   bal(-17,13,17,13);bal(-17,-13,-17,13);bal(17,-13,17,13);
   bx(8,.02,-4.5,3,.03,16,'#8e1a2a',MAT.velvet);for(const z of[-10,-6,-2,2])for(const sx of[-1.9,1.9]){cy(8+sx,0,z,.06,1,'#c9a24a',MAT.gold)}
   bx(8,2.3,5.6,7,4.6,.2,'#0f2a4a',MAT.satin);col.push({x0:4.4,x1:11.6,z0:5.4,z1:5.8,h:4.6});
-  const bw=N(root,MESH.quad,{p:[8,2.4,5.48],r:[0,Math.PI,0],s:[6.6,4.2,1],m:MAT.always});
-  bw.tex=makeTex(textCanvas(660,420,(x,w,h)=>{x.fillStyle='#0f2a4a';x.fillRect(0,0,w,h);x.fillStyle='#e9cf8e';x.textAlign='center';
+  const bw=N(root,MESH.quad,{p:[8,2.4,5.48],r:[0,Math.PI,0],s:[6.6,4.2,1],m:[.1,10,0,-.5]});
+  bw.tex=makeTex(textCanvas(660,420,(x,w,h)=>{x.fillStyle='#0c0c0e';x.fillRect(0,0,w,h);x.fillStyle='#c9ccd2';x.textAlign='center';
     for(let r=0;r<5;r++)for(let c=0;c<4;c++){x.font=(r+c)%2?'italic 600 44px "Bodoni Moda",Georgia,serif':'600 16px "DM Sans",Arial';x.fillText((r+c)%2?'Nacre':'HOTEL MIRALL',(c+.5)*w/4+((r%2)*40),r*h/5+56)}}));
   for(let i=0;i<8;i++)bx(-10,(i+1)*.15,-4-i*.55-.275,6,(i+1)*.3,.55,'#f3ede2',MAT.gloss);bx(-10,1.2,-10.7,6,2.4,4.6,'#f3ede2',MAT.gloss);
   for(const sx of[-3.05,3.05]){for(let i=0;i<9;i++)cy(-10+sx,i*.3,-4-i*.55,.05,1,'#c9a24a',MAT.gold);bx(-10+sx,1.75,-6.3,.12,.1,5.6,'#c9a24a',MAT.gold,0,-.5)}
@@ -709,6 +787,12 @@ function buildTerrace(){const k=kit(),{bx,solid,sp,cy,root,inter,col}=k;
   for(let i=0;i<30;i++){const t=i/29;sp(-16+t*32,4.6-Math.sin(t*Math.PI)*.8,-12.6+t*4,.07,'#fff0c4',MAT.always,true);sp(-16+t*32,4.4-Math.sin(t*Math.PI)*.8,0+t*.1,.07,'#fff0c4',MAT.always,true)}
   for(const[x,z]of[[-15.5,11.5],[15.5,11.5],[-15.5,-11.5],[15.5,-11.5]]){bx(x,.4,z,1,.8,1,'#e8e0d0');k.palm(x,z,3.5,false)}
   bx(-14,.5,4,1.4,1,6,'#f5ede0',MAT.gloss);for(let i=0;i<8;i++)cy(-14,1,1.5+i*.7,.05,.3,'#e8d290',MAT.glass);
+  bx(0,.74,-5.2,1.8,.06,9,'#0c0c0e',MAT.velvet);bx(0,.4,-5.2,1.9,.7,9.1,'#0c0c0e',MAT.velvet);col.push({x0:-1,x1:1,z0:-9.8,z1:-.6,h:.8});
+  for(let i=0;i<8;i++){const z=-8.9+i*1.05;for(const sx of[-1,1]){cy(sx*.55,.77,z,.17,.012,'#f6f4f0',MAT.gloss);cy(sx*.3,.77,z-.2,.03,.2,'#dfe6ee',MAT.glass);
+      bx(sx*1.3,.48,z,.5,.06,.5,'#d8d8dc',MAT.chrome);bx(sx*1.52,.82,z,.06,.7,.5,'#d8d8dc',MAT.chrome);for(const dz of[-.2,.2])cy(sx*1.3+.0,0,z+dz,.025,.45,'#d8d8dc',MAT.chrome)}}
+  for(const z of[-8,-5.2,-2.4]){cy(0,.77,z,.09,.5,'#dcdde2',MAT.chrome);for(const dx of[-.22,0,.22]){cy(dx,1.2,z,.022,.36,'#f4f1ea',MAT.gloss);sp(dx,1.6,z,.03,'#ffd27a',MAT.always,true)}bx(0,1.2,z,.5,.03,.04,'#dcdde2',MAT.chrome)}
+  for(const z of[-7.5,-3])for(let i=0;i<14;i++){const a=i/14*TAU;sp(Math.cos(a)*.6,4.2+Math.sin(i*2.1)*.12,z+Math.sin(a)*.6,.05,'#f4f6fa',MAT.always,true)}
+  for(const[x,z]of[[3.6,-12.2],[-3.6,-12.2],[13,10.6]]){N(root,lathe('vas',[[.2,0],[.32,.3],[.36,.6],[.18,1],[.15,1.15],[.2,1.25]],18),{p:[x,0,z],s:[1,1,1],c:[1,1,1],m:MAT.gloss,tex:PORC()})}
   inter.push({x:8,z:-11.6,r:1.8,label:'Tornar al vestíbul',act:()=>goScene('ext',68.4,0,-Math.PI/2)});
   return{id:'terrassa',outdoor:true,batch:k.B.mesh(),root,col,inter,spawn:[8,-11,0]}}
 const BUILD={ext:buildExterior,terrassa:buildTerrace};for(const id of['casa','garatge','botiga','perruqueria','estudi','estetica'])BUILD[id]=()=>buildInterior(id);
@@ -731,7 +815,11 @@ function save(sec){if(!S)return;if(mode==='drive'||mode==='walk'){S.ubicacio={es
 function savePhotos(){if(!lsSet(KEY(S.slot,'fotos'),JSON.stringify(S.fotos))){while(S.fotos.album.length>4){const i=S.fotos.album.findLastIndex(a=>a.tipus!=='portada');if(i<0)break;S.fotos.album.splice(i,1);if(lsSet(KEY(S.slot,'fotos'),JSON.stringify(S.fotos)))break}toast('Àlbum ple: s\'han esborrat fotos antigues')}}
 function loadSlot(n){const o={slot:n};for(const k of[...SEC,'fotos']){const v=lsGet(KEY(n,k));if(v==null){if(k==='fotos'){o.fotos={album:[],portada:null};continue}return null}try{o[k]=JSON.parse(v)}catch(e){return null}}return o}
 function wipeSlot(n){for(const k of[...SEC,'fotos'])try{localStorage.removeItem(KEY(n,k))}catch(e){}}
-function defaultLook(hero){const H=HEROES[hero];return{hero,vestit:'sirena',vestitCol:'#13305a',calcat:'talons',arracades:'perles',jaqueta:false,capa:false,pentinat:H.hair,cabellCol:H.hairCol,ombra:'',coloret:'',llavis:'',ungles:'#e9c9b8'}}
+const HERO_LOOK={aina:{vestit:'cotilla',vestitCol:'#c9ccd2',arracades:'plata',estola:true,ombra:'#4a4750',llavis:'#8c5448',pell:'brillant'},
+  mei:{vestit:'porcellana',vestitCol:'#f1ede6',arracades:'porcellana',pentinat:'cinema',cabellCol:'#0d0b10',ombra:'#aebfe0',llavis:'#8c5448',pigues:true,pell:'brillant'},
+  valeria:{vestit:'vernis',vestitCol:'#1f3fa8',arracades:'perles',ulleres:'gat',llavis:'#4e0c1a',delineat:true,guants:true}};
+function defaultLook(hero){const H=HEROES[hero];return Object.assign({hero,vestit:'sirena',vestitCol:'#13305a',calcat:'talons',arracades:'perles',jaqueta:false,capa:false,abric:false,estola:false,ulleres:'',guants:false,bossa:false,
+  pentinat:H.hair,cabellCol:H.hairCol,ombra:'',coloret:'',llavis:'',ungles:'#e9c9b8',pigues:false,delineat:false,pell:'mat',caiman:true},HERO_LOOK[hero]||{})}
 function newState(slot,hero,nom){return{slot,perfil:{nom,hero,creat:Date.now()},aspecte:{look:defaultLook(hero),fav:null},inventari:{peces:[]},diners:{monedes:PRICES.inici},
   ubicacio:{escena:'casa',x:3,z:-1.6,yaw:Math.PI,enCotxe:false},cotxe:{model:'riviera',col:'#f2ede4',fora:false,x:-68,z:12,yaw:Math.PI/2},
   progres:{missio:0,ruta:null,recompensa:false,diaPortada:null,dia:1,hora:17,indicacions:true,cartellVist:false,ajuda:false,msgs:[]},fotos:{album:[],portada:null}}}
@@ -741,7 +829,7 @@ const L_=()=>S.aspecte.look,owned=id=>S.inventari.peces.includes(id);
 const KF=[[8,'#3a78c8','#cfe4f2','#fff2dc',.6],[13,'#3f7fcf','#d4e8f4','#fff6e6',.95],[17,'#4a84cc','#e4ecee','#fff0d4',.5],[18.7,'#5a7ec0','#ffdcb4','#ffd498',.22],
   [20,'#6a5fa6','#ffaa88','#ff9a5a',.06],[20.8,'#3c3878','#e090a4','#ff7a50',-.02],[21.7,'#1a2150','#7a5f90','#6a4a60',-.1]];
 function todLight(h){let i=0;while(i<KF.length-2&&h>KF[i+1][0])i++;const a=KF[i],b=KF[i+1],t=clamp((h-a[0])/(b[0]-a[0]),0,1);
-  const zen=mixc(hexc(a[1]),hexc(b[1]),t),hor=mixc(hexc(a[2]),hexc(b[2]),t),sun=mixc(hexc(a[3]),hexc(b[3]),t),el=lerp(a[4],b[4],t),f=clamp(el*3+.38,.14,1);
+  const zen=mixc(hexc(a[1]),hexc(b[1]),t),hor=mixc(hexc(a[2]),hexc(b[2]),t),sun=mixc(hexc(a[3]),hexc(b[3]),t),el=lerp(a[4],b[4],t),f=clamp(el*3+.38,.14,.9);
   const ce=Math.sqrt(1-el*el);return{zen,hor,sunCol:sun.map(v=>v*f),sunDir:[-.55*ce,el,.83*ce],sky:mixc(zen,hor,.45).map(v=>v*.55),gnd:[.4,.34,.28].map(v=>v*(.45+.55*clamp(el*2+.3,0,1))),
     fog:hor,fogD:.0032,night:clamp((h-19.4)/1.5,0,1),fill:.14+clamp((19-h)/-2.5,0,1)*.22}}
 
@@ -751,6 +839,7 @@ function fade(fn){$('fade').style.opacity=1;setTimeout(()=>{try{fn()}finally{set
 function addMsg(de,txt){S.progres.msgs.push({de,txt,dia:S.progres.dia,hora:S.progres.hora,nou:true});notif(de,txt);AU.ding();save('progres')}
 let notifT=0;function notif(de,txt){$('notif').innerHTML=`<b>${de}</b> · ara<br>${txt.length>90?txt.slice(0,88)+'…':txt}<br><small>Obre el mòbil (M) per llegir-lo</small>`;show('notif');notifT=7}
 $('notif').onclick=()=>{show('notif',false);openPhone('msg')};
+$('rp').onclick=()=>{AU.init();MUS.toggle()};$('rb').onclick=()=>{AU.init();MUS.skip(-1)};$('rf').onclick=()=>{AU.init();MUS.skip(1)};$('rn').onclick=()=>openPhone('musica');
 const hh=h=>`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor((h%1)*60)).padStart(2,'0')}`;
 
 // ---------- àudio senzill ----------
@@ -765,39 +854,77 @@ const AU={c:null,init(){if(this.c)return;try{const c=this.c=new(window.AudioCont
     this.wg.gain.value=(cur==='ext'&&mode!=='menu')?.015+clamp((P.z-30)/50,0,1)*.08:cur==='terrassa'?.03:0}};
 
 
-// ---------- música de la sessió de fotos del mirador ----------
+// ---------- RÀDIO PERLA: reproductor amb cançons originals i cançons pròpies ----------
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('portperla',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('m','readwrite');if(v==null)t.objectStore('m').delete(k);else t.objectStore('m').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('m').objectStore('m').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-const MUS={el:null,url:null,nom:null,iv:null,on:false,step:0,next:0,
-  async load(){try{const b=await idbGet('mirador');if(b){this.url=URL.createObjectURL(b);this.nom=b.name||'La teva cançó'}}catch(e){}},
-  async setFile(f){try{await idbSet('mirador',f)}catch(e){toast('Aquest navegador no ha pogut desar la cançó; sonarà fins que tanquis el joc')}if(this.url)URL.revokeObjectURL(this.url);this.url=URL.createObjectURL(f);this.nom=f.name},
-  async clear(){try{await idbSet('mirador',null)}catch(e){}if(this.url)URL.revokeObjectURL(this.url);this.url=null;this.nom=null},
-  start(){if(this.on)return;this.on=true;AU.init();if(this.url){this.el=new Audio(this.url);this.el.loop=true;this.el.volume=.75;this.el.play().catch(()=>{this.el=null;this.synth()})}else this.synth()},
-  stop(){this.on=false;if(this.el){this.el.pause();this.el=null}if(this.iv){clearInterval(this.iv);this.iv=null}},
-  synth(){const c=AU.c;if(!c)return;if(c.state==='suspended')c.resume();this.step=0;this.next=c.currentTime+.1;const spb=60/118/4;
-    const out=c.createGain();out.gain.value=.55;out.connect(AU.m);this.out=out;
-    const prog=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],bass=[45,41,48,43],f=n=>440*Math.pow(2,(n-69)/12);
-    const env=(node,t,v,d)=>{const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);node.connect(g);g.connect(out);return g};
-    const noise=(t,v,d,type,fr)=>{const s=c.createBufferSource();s.buffer=AU.nb;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=fr;s.connect(fl);env(fl,t,v,d);s.start(t,Math.random());s.stop(t+d+.02)};
-    const tone=(t,fr,v,d,type,lp)=>{const o=c.createOscillator();o.type=type;o.frequency.value=fr;let n=o;if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}env(n,t,v,d);o.start(t);o.stop(t+d+.02)};
-    const play=(st,t)=>{const s=st%16,bar=Math.floor(st/16)%4;
-      if(s%4===0){const o=c.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(o,t,.9,.32);o.start(t);o.stop(t+.35)}
-      if(s===4||s===12)noise(t,.35,.14,'bandpass',1600);
-      if(s%4===2)noise(t,.16,.05,'highpass',7500);else if(s%2===1)noise(t,.05,.03,'highpass',9000);
-      if(s%4===2||s===7||s===15)tone(t,f(bass[bar]+(s===15?12:0)),.32,.18,'sawtooth',520);
-      if(s===3||s===10)for(const n of prog[bar])tone(t,f(n+12),.07,.22,'square',2400);
-      if(s===0)for(const n of prog[bar])tone(t,f(n),.035,spb*15,'triangle',1200)};
-    this.iv=setInterval(()=>{if(!this.on)return;while(this.next<c.currentTime+.15){play(this.step,this.next);this.step++;this.next+=spb}},25)}};
+const X=s=>[...s].map(ch=>ch==='x'?1:ch==='o'?.5:0);
+// Cançons originals de Ràdio Perla (compostes per al joc)
+const TRACKS=[
+ {nom:'Diva de Nit',estil:'Disco de diva',bpm:120,chords:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],
+  kick:X('x...x...x...x...'),clap:X('....x.......x...'),hat:X('..x...x...x...x.'),hat2:X('o.o.o.o.o.o.o.o.'),open:true,
+  bass:{steps:[0,2,4,6,8,10,12,14],oct:[0,12,0,12,0,12,0,12],type:'sawtooth',lp:700,v:.3},pad:{type:'sawtooth',lp:1800,v:.05},
+  lead:{type:'square',lp:2600,v:.07,delay:true,notes:[[0,72,2],[2,76,2],[4,79,4],[10,77,2],[12,76,2],[14,74,2],[16,72,6],[24,69,2],[26,72,2],[28,74,4],[32,76,2],[34,79,2],[36,81,4],[42,79,2],[44,77,4],[48,76,6],[56,74,2],[58,72,2],[60,71,4]]}},
+ {nom:'Passarel·la de Seda',estil:'Desfilada electrònica',bpm:126,chords:[[50,53,57],[50,53,57],[46,50,53],[48,52,55]],
+  kick:X('x...x...x...x...'),clap:X('....x.......x...'),hat:X('..x...x...x...x.'),hat2:X('.o.o.o.o.o.o.o.o'),
+  bass:{steps:[1,3,5,7,9,11,13,15],oct:[0,0,12,0,0,0,12,0],type:'sawtooth',lp:420,v:.28},
+  arp:{type:'square',lp:1900,v:.05,rate:2},lead:null},
+ {nom:'Shopping a l\'Avinguda',estil:'Pop de compres',bpm:112,chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],
+  kick:X('x.....x.x.......'),clap:X('....x.......x...'),hat:X('x.x.x.x.x.x.x.x.'),hat2:X(''),
+  bass:{steps:[0,3,8,11,14],oct:[0,0,0,0,12],type:'triangle',lp:900,v:.4},stab:{steps:[2,6,10],type:'triangle',lp:3000,v:.06},
+  lead:{type:'triangle',lp:4000,v:.12,delay:true,notes:[[0,76,1],[1,79,1],[2,81,2],[6,79,1],[7,76,1],[8,74,2],[10,76,2],[12,72,4],[16,74,1],[17,76,1],[18,79,2],[22,76,2],[24,74,4],[32,76,1],[33,79,1],[34,81,2],[38,84,2],[40,81,2],[42,79,2],[44,76,4],[48,74,2],[50,76,2],[52,72,6]]}},
+ {nom:'Posta de Perla',estil:'House de posta de sol',bpm:118,chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],
+  kick:X('x...x...x...x...'),clap:X('....x.......x...'),hat:X('..x...x...x...x.'),hat2:X('.o.o.o.o.o.o.o.o'),
+  bass:{steps:[2,6,7,10,14,15],oct:[0,0,12,0,0,12],type:'sawtooth',lp:520,v:.3},stab:{steps:[3,10],type:'square',lp:2400,v:.06},pad:{type:'triangle',lp:1200,v:.04},lead:null},
+ {nom:'Glamour Lounge',estil:'Lounge de vestidor',bpm:90,swing:.18,chords:[[50,53,57,60,64],[55,59,62,65,69],[48,52,55,59,62],[57,61,64,67,70]],
+  kick:X('x.........x.....'),clap:X('....o.......o...'),hat:X('x.x.x.x.x.x.x.x.'),hat2:X(''),soft:true,
+  bass:{steps:[0,4,8,12],oct:[0,7,12,7],type:'triangle',lp:600,v:.4},keys:{steps:[0,6,11],type:'sine',v:.06},
+  lead:{type:'sine',lp:5000,v:.09,delay:true,notes:[[4,74,2],[6,76,2],[8,77,6],[20,79,2],[22,77,2],[24,74,6],[36,72,2],[38,74,2],[40,76,6],[52,73,2],[54,76,2],[56,79,6]]}}];
+const MUS={on:false,i:0,vol:.7,songs:[],el:null,iv:null,step:0,next:0,auto:false,
+  pref(){try{const p=JSON.parse(localStorage.getItem('portperla.radio')||'{}');if(p.i!=null)this.i=p.i;if(p.vol!=null)this.vol=p.vol;this.want=p.on!==false}catch(e){this.want=true}},
+  savePref(){try{localStorage.setItem('portperla.radio',JSON.stringify({i:this.i,vol:this.vol,on:this.on}))}catch(e){}},
+  async load(){this.pref();try{let s=await idbGet('songs');const old=await idbGet('mirador');if(old&&!s){s=[{id:Date.now(),name:old.name||'La teva cançó',blob:old}];await idbSet('songs',s);await idbSet('mirador',null)}
+    this.songs=(s||[]).map(x=>({...x,url:URL.createObjectURL(x.blob)}))}catch(e){}if(this.i>=this.list().length)this.i=0;radioUI()},
+  list(){return[...TRACKS.map(t=>({nom:t.nom,estil:t.estil,t})),...this.songs.map(s=>({nom:s.name.replace(/\.[^.]+$/,''),estil:'La teva cançó',s}))]},
+  cur(){return this.list()[this.i]||this.list()[0]},
+  async addFiles(files){for(const f of files){const id=Date.now()+Math.random();this.songs.push({id,name:f.name,blob:f,url:URL.createObjectURL(f)})}
+    try{await idbSet('songs',this.songs.map(({id,name,blob})=>({id,name,blob})))}catch(e){toast('Aquest navegador no ha pogut desar les cançons; sonaran fins que tanquis el joc')}radioUI()},
+  async remove(k){const s=this.songs[k];if(!s)return;const playing=this.cur().s===s;if(playing)this.stop();URL.revokeObjectURL(s.url);this.songs.splice(k,1);if(this.i>=this.list().length)this.i=0;
+    try{await idbSet('songs',this.songs.map(({id,name,blob})=>({id,name,blob})))}catch(e){}radioUI()},
+  play(i){if(i!=null)this.i=i;this.halt();this.on=true;AU.init();const c=this.cur();if(c.s){this.el=new Audio(c.s.url);this.el.volume=this.vol;this.el.onended=()=>this.skip(1);this.el.play().catch(()=>{this.on=false;radioUI()})}else this.synth(c.t);this.savePref();radioUI()},
+  halt(){if(this.el){this.el.onended=null;this.el.pause();this.el=null}if(this.iv){clearInterval(this.iv);this.iv=null}if(this.out){const o=this.out;try{o.gain.setTargetAtTime(0,AU.c.currentTime,.05)}catch(e){}setTimeout(()=>o.disconnect(),300);this.out=null}},
+  stop(){this.halt();this.on=false;this.auto=false;this.savePref();radioUI()},toggle(){this.on?this.stop():this.play()},
+  skip(d){const n=this.list().length;this.play((this.i+d+n)%n)},
+  setVol(v){this.vol=v;if(this.el)this.el.volume=v;if(this.out)this.out.gain.value=v*.6;this.savePref()},
+  start(){if(!this.on){this.auto=true;this.play()}},end(){if(this.auto)this.stop()},
+  synth(T){const c=AU.c;if(!c)return;if(c.state==='suspended')c.resume();const spb=60/T.bpm/4,out=c.createGain();out.gain.value=this.vol*.6;out.connect(AU.m);this.out=out;
+    const dl=c.createDelay();dl.delayTime.value=spb*3;const fb=c.createGain();fb.gain.value=.32;const dw=c.createGain();dw.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(dw);dw.connect(out);
+    const f=n=>440*Math.pow(2,(n-69)/12);
+    const env=(node,t,v,d,att=.004,toDelay=false)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g);g.connect(out);if(toDelay)g.connect(dl)};
+    const noise=(t,v,d,type,fr)=>{const s=c.createBufferSource();s.buffer=AU.nb;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=fr;s.connect(fl);env(fl,t,v,d,.002);s.start(t,Math.random());s.stop(t+d+.05)};
+    const tone=(t,fr,v,d,type,lp,att,toD,det=0)=>{const o=c.createOscillator();o.type=type;o.frequency.value=fr;o.detune.value=det;let n=o;if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}env(n,t,v,d,att,toD);o.start(t);o.stop(t+d+.05)};
+    const play=(st,t)=>{const s=st%16,bar=Math.floor(st/16)%4,ch=T.chords[bar],root=ch[0]-12,sw=(s%2&&T.swing)?T.swing*spb*2:0;t+=sw;
+      if(T.kick[s]){const o=c.createOscillator();o.frequency.setValueAtTime(T.soft?110:150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(o,t,(T.soft?.6:.95)*T.kick[s],.32,.002);o.start(t);o.stop(t+.36)}
+      if(T.clap[s])noise(t,(T.soft?.12:.34)*T.clap[s],T.soft?.06:.14,'bandpass',T.soft?2600:1600);
+      if(T.hat[s])noise(t,T.soft?.05:.13,T.open&&s%4===2?.16:.045,'highpass',T.soft?6000:7600);if(T.hat2[s])noise(t,.045*T.hat2[s]*2,.03,'highpass',9500);
+      const B=T.bass,bi=B.steps.indexOf(s);if(bi>=0)tone(t,f(root+B.oct[bi]),B.v,spb*1.8,B.type,B.lp);
+      if(T.stab&&T.stab.steps.includes(s))for(const n of ch)tone(t,f(n+12),T.stab.v,spb*2.4,T.stab.type,T.stab.lp);
+      if(T.keys&&T.keys.steps.includes(s))for(const n of ch)tone(t,f(n),T.keys.v,spb*5,T.keys.type,0,.01);
+      if(T.pad&&s===0)for(const n of ch){tone(t,f(n),T.pad.v,spb*16,T.pad.type,T.pad.lp,spb*3,false,-7);tone(t,f(n),T.pad.v,spb*16,T.pad.type,T.pad.lp,spb*3,false,7)}
+      if(T.arp&&s%T.arp.rate===0){const n=ch[(s/T.arp.rate)%ch.length]+12+(s>=8?12:0);tone(t,f(n),T.arp.v,spb*1.6,T.arp.type,T.arp.lp+Math.sin(st/20)*900,.003,true)}
+      if(T.lead){const ls=st%64;for(const[p,n,l]of T.lead.notes)if(p===ls)tone(t,f(n),T.lead.v,spb*l*.95,T.lead.type,T.lead.lp,.01,T.lead.delay)}};
+    this.step=0;this.next=c.currentTime+.08;this.iv=setInterval(()=>{if(!this.on)return;while(this.next<c.currentTime+.15){play(this.step,this.next);this.step++;this.next+=spb}},25)}};
+function radioUI(){const r=$('radio');if(!r)return;const c=MUS.cur();$('rn').textContent=c?c.nom:'';$('rp').textContent=MUS.on?'❚❚':'▶';$('rp').setAttribute('aria-label',MUS.on?'Pausa':'Reproduir');r.classList.toggle('playing',MUS.on);
+  if(mode==='phone'&&phoneTab==='musica')showTab('musica')}
 MUS.load();
 
 // ---------- personatges secundaris ----------
-function initNPC(){LIA=makeChar();LIA.look={hero:'lia',custom:{skin:'#8b5a3c',eyes:'#2a1a10',lips:'#8c3b3f',h:1.03,walk:{spd:1,sway:.07,bounce:.03,arm:.6}},vestit:'columna',vestitCol:'#ece4d8',calcat:'sandalies',arracades:'cercols',jaqueta:false,capa:false,pentinat:'recollit',cabellCol:'#e8dcc0',ombra:'#8a5a8c',coloret:'#b5543c',llavis:'#6e1a3a',ungles:'#d6ad55'};applyLook(LIA,LIA.look);LIA.pose='idle';
-  BRUNA=makeChar();BRUNA.look={hero:'bruna',custom:{skin:'#e2b48e',eyes:'#3a2a1a',lips:'#a0524a',h:.99},vestit:'columna',vestitCol:'#1b1a20',calcat:'talons',arracades:'cercols',jaqueta:false,capa:false,pentinat:'llisa',cabellCol:'#2a1c14',ombra:'',coloret:'',llavis:'#a0524a',ungles:'#16141a'};applyLook(BRUNA,BRUNA.look);BRUNA.pose='camera';
+function initNPC(){LIA=makeChar();LIA.look={hero:'lia',custom:{skin:'#8b5a3c',eyes:'#2a1a10',lips:'#8c3b3f',h:1.03,walk:{spd:1,sway:.07,bounce:.03,arm:.6}},vestit:'cotilla',vestitCol:'#f1ede6',calcat:'sandalies',arracades:'plata',jaqueta:false,capa:false,estola:true,pentinat:'cua',cabellCol:'#ece6d6',ombra:'#4a4750',coloret:'',llavis:'#8c5448',ungles:'#5a0f1e',pigues:true,delineat:true,pell:'brillant'};applyLook(LIA,LIA.look);LIA.pose='idle';
+  BRUNA=makeChar();BRUNA.look={hero:'bruna',custom:{skin:'#e2b48e',eyes:'#3a2a1a',lips:'#a0524a',h:.99},vestit:'columna',vestitCol:'#1b1a20',calcat:'talons',arracades:'perles',jaqueta:false,capa:false,abric:true,ulleres:'gat',guants:true,pentinat:'recollit',cabellCol:'#121014',ombra:'#4a4750',coloret:'',llavis:'#4e0c1a',delineat:true,ungles:'#16141a'};applyLook(BRUNA,BRUNA.look);BRUNA.pose='camera';
   const cam=N(BRUNA.P.hd[1],MESH.box,{p:[-.07,-.1,.06],s:[.16,.1,.08],c:'#1a1a1e',m:MAT.metal});N(cam,MESH.cyl,{p:[0,0,.5],r:[Math.PI/2,0,0],s:[.3,.7,.3],c:'#0d0d10',m:MAT.glass});
   const skins=['#f2d0b6','#d9a07a','#a0663e','#5e3a28','#e8b896','#c68c63','#7a4a30'],hs=Object.keys(HAIR),ds=Object.keys(DRESS);
   const ext=sc('ext');for(let i=0;i<7;i++){const c=makeChar(),lk={hero:'npc',custom:{skin:skins[i],eyes:'#2a1a10',lips:['#b0101e','#b57a68','#c2185b','#8c3b3f'][i%4],h:.96+(i%3)*.03,walk:{spd:.85+(i%3)*.1,sway:.04+(i%2)*.03,bounce:.025,arm:.5}},
-      vestit:ds[i%3],vestitCol:DRESS_COLS[(i*2+1)%6][0],calcat:i%2?'talons':'sandalies',arracades:i%2?'perles':'cercols',jaqueta:i===4,capa:false,pentinat:hs[(i+1)%4],cabellCol:HAIR_COLS[(i*3)%7][0],ombra:'',coloret:'',llavis:'',ungles:'#c2185b'};
+      vestit:ds[i%ds.length],vestitCol:DRESS_COLS[(i*2+1)%DRESS_COLS.length][0],calcat:i%2?'talons':'sandalies',arracades:i%2?'perles':'cercols',jaqueta:i===4,capa:false,pentinat:hs[(i+1)%hs.length],cabellCol:HAIR_COLS[(i*3)%7][0],ombra:'',coloret:'',llavis:'',ungles:'#c2185b',abric:i%3===0,ulleres:['sol','','gat'][i%3],bossa:i%2===0,guants:i%3===0,pigues:i%2===1};
     applyLook(c,lk);ext.root.add(c);const garden=i>=5;PEDS.push({c,x:garden?64+i*3:-38+i*17,z:garden?27:19+(i%3)*3.6,dir:i%2?1:-1,garden,t:i*1.3})}
   for(const h in HEROES){const c=makeChar();applyLook(c,defaultLook(h));HERO_CH[h]=c}}
 function placeNPC(n,root,x,z,yaw,pose='idle',y=0){root.add(n);n.p=[x,y,z];n.r=[0,yaw,0];n.pose=pose}
@@ -915,7 +1042,7 @@ function startPhoto(route,focus,o){show('notif',false);notifT=0;PH={route,focus,
 $('poses').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;PH.pose=b.dataset.p;for(const x of $('poses').children)x.classList.toggle('on',x===b);AU.click()};
 $('pyaw').oninput=e=>PH.a=PH.base.yaw+ +e.target.value;$('ph').oninput=e=>PH.h=+e.target.value;$('pd').oninput=e=>PH.d=+e.target.value;
 $('shoot').onclick=()=>shoot();$('pcancel').onclick=()=>leavePhoto();
-function leavePhoto(){MUS.stop();show('pbar',false);show('vf',false);show('hud');P.y=0;if(PH&&PH.route==='teatre'){P.x=-10;P.z=-2.6}PH=null;mode='walk';CAM.eye=null}
+function leavePhoto(){MUS.end();show('pbar',false);show('vf',false);show('hud');P.y=0;if(PH&&PH.route==='teatre'){P.x=-10;P.z=-2.6}PH=null;mode='walk';CAM.eye=null}
 function vfRect(){const W=cv.width,H=cv.height;let h=H*.74,w=h*.75;if(w>W*.92){w=W*.92;h=w/.75}return{x:(W-w)/2,y:Math.max(H*.03,(H-h)/2-H*.08),w,h}}
 function layoutVF(){const r=vfRect(),k=innerWidth/cv.width,v=$('vf').style;v.left=r.x*k+'px';v.top=r.y*k+'px';v.width=r.w*k+'px';v.height=r.h*k+'px'}
 let snapReq=null;function shoot(){snapReq='mission';AU.shutter();flash()}
@@ -963,9 +1090,9 @@ function hudUpdate(dt){const p=S.progres;const tv=touchUI&&(mode==='walk'||mode=
   if(cur==='ext'&&p.missio===4&&!p.cartellVist&&Math.hypot((mode==='drive'?CAR.x:P.x),(mode==='drive'?CAR.z:P.z)-36)<26){p.cartellVist=true;toast('Mira! La teva portada al gran cartell del passeig!',5);AU.ding();save('progres')}}
 
 // ---------- panells (vestidor, botiga, salons, garatge) ----------
-const SERV={perruqueria:['pentinat','cabellCol'],estudi:['ombra','coloret','llavis'],estetica:['ungles']};
+const SERV={perruqueria:['pentinat','cabellCol'],estudi:['ombra','coloret','llavis','delineat','pigues','pell'],estetica:['ungles']};
 function openPanel(kind){prevMode=mode;mode='panel';const s=sc(cur);P.x=s.spot[0];P.z=s.spot[1];P.yaw=0;P.y=0;
-  show('notif',false);PN={kind,orig:clone(L_()),draft:clone(L_()),car:{model:S.cotxe.model,col:S.cotxe.col}};show('panel');show('hud',false);renderPanel();AU.click()}
+  P.ch.noGlasses=kind==='estudi'||kind==='perruqueria';show('notif',false);PN={kind,orig:clone(L_()),draft:clone(L_()),car:{model:S.cotxe.model,col:S.cotxe.col}};show('panel');show('hud',false);renderPanel();AU.click()}
 const OPT=(key,list,curV)=>`<div class="opts">${list.map(([v,l,sub])=>`<button class="opt ${v===curV?'on':''}" data-k="${key}" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`).join('')}</div>`;
 const SW=(key,list,curV)=>`<div class="sw">${list.map(([c,n])=>`<button style="background:${c||'repeating-linear-gradient(45deg,#fff 0 6px,#eadfce 6px 12px)'}" class="${c===curV?'on':''}" data-k="${key}" data-v="${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`;
 const ROT='<div class="rot"><button data-a="rotL" aria-label="Girar a l\'esquerra">⟲ Girar</button><button data-a="rotR" aria-label="Girar a la dreta">Girar ⟳</button></div>';
@@ -975,7 +1102,11 @@ function renderPanel(){const k=PN.kind,d=PN.draft,c=S.diners.monedes;let t='',su
   const changed=SERV[k]?SERV[k].some(x=>d[x]!==PN.orig[x]):false;
   if(k==='casa'){t='El vestidor';sub='Prova-ho tot: a casa no es paga res.';
     b=dressUI()+`<div class="sec">Calçat</div>${OPT('calcat',Object.entries(SHOES).map(([i,v])=>[i,v.nom]),d.calcat)}<div class="sec">Arracades</div>${OPT('arracades',Object.entries(EARR).map(([i,v])=>[i,v.nom]),d.arracades)}
-    <div class="sec">Peces de l'armari</div>${S.inventari.peces.length?`<div class="opts">${S.inventari.peces.map(id=>`<button class="opt ${d[id]?'on':''}" data-k="${id}" data-v="${!d[id]}">${EXTRA[id].nom}<small>${d[id]?'Posada':'A l\'armari'}</small></button>`).join('')}</div>`:'<p class="note">Encara no tens peces extra. A Maison Corall n\'hi ha una d\'exclusiva.</p>'}
+    <div class="sec">Abrics i estoles</div><div class="opts">${['abric','estola',...S.inventari.peces].map(id=>`<button class="opt ${d[id]?'on':''}" data-k="${id}" data-v="${!d[id]}">${EXTRA[id].nom}<small>${d[id]?'Posada':'A l\'armari'}</small></button>`).join('')}</div>
+    <div class="sec">Ulleres</div>${OPT('ulleres',GLASSES,d.ulleres||'')}
+    <div class="sec">Accessoris</div><div class="opts"><button class="opt ${d.guants?'on':''}" data-k="guants" data-v="${!d.guants}">Guants de pell<small>${d.guants?'Posats':'Sense'}</small></button><button class="opt ${d.bossa?'on':''}" data-k="bossa" data-v="${!d.bossa}">Bossa estructurada<small>${d.bossa?'A la mà':'Sense'}</small></button>
+    <button class="opt ${d.caiman?'on':''}" data-k="caiman" data-v="${!d.caiman}">Passejar la Perla<small>El teu caimà albí</small></button></div>
+    <div class="sec" style="display:none">Peces de l'armari</div>${S.inventari.peces.includes('jaqueta')?'':'<p class="note">A Maison Corall hi ha una jaqueta exclusiva de lluentons.</p>'}
     ${ROT}<div class="row"><button data-a="fav">Desar conjunt preferit</button><button data-a="wearfav" ${S.aspecte.fav?'':'disabled'}>Posar-me el preferit</button></div>`;f=`<button data-a="cancel">Cancel·lar</button><button class="pri" data-a="ok">Confirmar</button>`}
   if(k==='botiga'){const own=owned('jaqueta');t='Maison Corall';sub='Peça exclusiva de la temporada. Emprovar-se és gratuït.';
     b=`<div class="sec">Peça exclusiva</div><div class="opts"><button class="opt ${d.jaqueta?'on':''}" data-k="jaqueta" data-v="${!d.jaqueta}">${EXTRA.jaqueta.nom}<small>${d.jaqueta?'Te la estàs emprovant':'Toca per emprovar-te-la'}</small></button></div>
@@ -985,7 +1116,10 @@ function renderPanel(){const k=PN.kind,d=PN.draft,c=S.diners.monedes;let t='',su
   if(k==='perruqueria'){t='Ones de Sal';sub='Cada servei confirmat costa 25 monedes. Provar és gratis.';
     b=`<div class="sec">Pentinat</div>${OPT('pentinat',Object.entries(HAIR).map(([i,v])=>[i,v.nom]),d.pentinat)}<div class="sec">Color dels cabells</div>${SW('cabellCol',HAIR_COLS,d.cabellCol)}${ROT}`}
   if(k==='estudi'){t='Pólvores de Lluna';sub='Llum neutra per veure els colors de veritat. Servei: 25 monedes.';
-    b=`<div class="sec">Ombra d'ulls</div>${SW('ombra',SHADOW,d.ombra)}<div class="sec">Coloret</div>${SW('coloret',BLUSH,d.coloret)}<div class="sec">Pintallavis</div>${SW('llavis',LIPS,d.llavis)}`}
+    b=`<div class="sec">Ombra d'ulls</div>${SW('ombra',SHADOW,d.ombra)}<div class="sec">Coloret</div>${SW('coloret',BLUSH,d.coloret)}<div class="sec">Pintallavis</div>${SW('llavis',LIPS,d.llavis)}
+    <div class="sec">Acabats</div><div class="opts"><button class="opt ${d.delineat?'on':''}" data-k="delineat" data-v="${!d.delineat}">Delineat d'ull de gat<small>${d.delineat?'Sí':'No'}</small></button>
+    <button class="opt ${d.pigues?'on':''}" data-k="pigues" data-v="${!d.pigues}">Pigues<small>${d.pigues?'Visibles':'Amagades'}</small></button>
+    <button class="opt ${d.pell==='brillant'?'on':''}" data-k="pell" data-v="${d.pell==='brillant'?'mat':'brillant'}">Pell brillant<small>${d.pell==='brillant'?'Brillant':'Mat'}</small></button></div>`}
   if(k==='estetica'){t='Mans de Seda';sub='Manicura en primer pla. Servei: 25 monedes.';b=`<div class="sec">Color de les ungles</div>${SW('ungles',NAILS,d.ungles)}<p class="note">Mira el resultat al primer pla de la mà.</p>`}
   if(SERV[k]){b+=`<p class="note">${changed?`Servei: <span class="price">${PRICES.servei} monedes</span> · Tens ${c}.`:'Encara no has canviat res.'}${changed&&c<PRICES.servei?' No tens prou monedes: cancel·la i continua amb el teu aspecte.':''}</p>`;
     f=`<button data-a="cancel">Cancel·lar</button><button class="pri" data-a="ok" ${changed&&c<PRICES.servei?'disabled':''}>${changed?'Confirmar · '+PRICES.servei:'Confirmar'}</button>`}
@@ -997,24 +1131,34 @@ $('panel').onclick=e=>{const el=e.target.closest('button');if(!el||!PN)return;AU
   if(k){let v=el.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;if(k==='car'){PN.car.model=v}else if(k==='carCol'){PN.car.col=v}else d[k]=v;
     if(PN.kind==='garatge'){setCarColor(GAR[PN.car.model],PN.car.col)}else applyLook(P.ch,d)}
   if(a==='rotL')P.yaw-=.6;if(a==='rotR')P.yaw+=.6;
-  if(a==='fav'){S.aspecte.fav={vestit:d.vestit,vestitCol:d.vestitCol,calcat:d.calcat,arracades:d.arracades,jaqueta:d.jaqueta,capa:d.capa};save('aspecte');toast('Conjunt preferit desat')}
+  if(a==='fav'){S.aspecte.fav={vestit:d.vestit,vestitCol:d.vestitCol,calcat:d.calcat,arracades:d.arracades,jaqueta:d.jaqueta,capa:d.capa,abric:d.abric,estola:d.estola,ulleres:d.ulleres,guants:d.guants,bossa:d.bossa};save('aspecte');toast('Conjunt preferit desat')}
   if(a==='wearfav'&&S.aspecte.fav){Object.assign(d,S.aspecte.fav);for(const x of['jaqueta','capa'])if(d[x]&&!owned(x))d[x]=false;applyLook(P.ch,d)}
   if(a==='buy'&&!owned('jaqueta')&&S.diners.monedes>=PRICES.jaqueta){S.diners.monedes-=PRICES.jaqueta;S.inventari.peces.push('jaqueta');d.jaqueta=true;applyLook(P.ch,d);AU.coin();toast(`Comprada! −${PRICES.jaqueta} monedes. Ja és al teu armari.`);save()}
   if(a==='cancel')closePanel(false);if(a==='ok')closePanel(true);else if(PN)renderPanel()};
 function closePanel(ok){if(!PN)return;const k=PN.kind;
-  if(ok){if(k==='garatge'){S.cotxe.model=PN.car.model;S.cotxe.col=PN.car.col;PN=null;show('panel',false);show('hud');mode='walk';save();driveOut();return}
+  if(ok){P.ch.noGlasses=false;if(k==='garatge'){S.cotxe.model=PN.car.model;S.cotxe.col=PN.car.col;PN=null;show('panel',false);show('hud');mode='walk';save();driveOut();return}
     const d=PN.draft;if(SERV[k]&&SERV[k].some(x=>d[x]!==PN.orig[x])){if(S.diners.monedes<PRICES.servei)return;S.diners.monedes-=PRICES.servei;AU.coin();toast(`Servei confirmat · −${PRICES.servei} monedes`)}
     if(k==='botiga'&&d.jaqueta&&!owned('jaqueta'))return;S.aspecte.look=d;applyLook(P.ch,d);save()}
   else{applyLook(P.ch,PN.orig);if(k==='garatge')garageCars()}
-  PN=null;show('panel',false);show('hud');mode='walk';P.z+=1.2;P.yaw=Math.PI;CAM.yaw=Math.PI;CAM.eye=null}
+  P.ch.noGlasses=false;applyLook(P.ch,L_());PN=null;show('panel',false);show('hud');mode='walk';P.z+=1.2;P.yaw=Math.PI;CAM.yaw=Math.PI;CAM.eye=null}
 
 // ---------- mòbil ----------
 let phoneTab='mapa';
 function openPhone(tab){if(mode!=='walk'&&mode!=='drive'&&mode!=='phone')return;if(mode!=='phone'){prevMode=mode;mode='phone'}show('phone');showTab(tab||phoneTab);AU.click()}
-function closePhone(){if(MUS.on&&mode==='phone'&&!(PH&&PH.route==='mirador'))MUS.stop();show('phone',false);show('big',false);mode=prevMode}
+function closePhone(){show('phone',false);show('big',false);mode=prevMode}
 $('phx').onclick=closePhone;document.querySelector('#phone .tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(b){AU.click();showTab(b.dataset.t)}};
 function showTab(t){phoneTab=t;for(const b of document.querySelectorAll('#phone .tabs button'))b.classList.toggle('on',b.dataset.t===t);const c=$('phc'),p=S.progres;
-  $('pht').textContent={mapa:'Mapa',msg:'Missatges',album:'Àlbum',opc:'Opcions'}[t];
+  $('pht').textContent={mapa:'Mapa',msg:'Missatges',album:'Àlbum',musica:'Ràdio Perla',opc:'Opcions'}[t];
+  if(t==='musica'){const L=MUS.list(),esc=s=>s.replace(/[<>&"]/g,'');c.innerHTML=`<div class="now"><small>${MUS.on?'Sonant ara':'En pausa'}</small><b>${esc(MUS.cur().nom)}</b><span>${esc(MUS.cur().estil)}</span>
+    <div class="row"><button id="mprev" aria-label="Anterior">⏮</button><button id="mplay" class="pri">${MUS.on?'Pausa':'Reproduir'}</button><button id="mnext" aria-label="Següent">⏭</button></div>
+    <label class="vol">Volum<input id="mvol" type="range" min="0" max="1" step=".01" value="${MUS.vol}"></label></div>
+    <div class="sec">Cançons de Ràdio Perla</div><div class="tl">${L.map((x,i)=>x.t?`<button data-i="${i}" class="${i===MUS.i?'on':''}"><b>${esc(x.nom)}</b><small>${esc(x.estil)} · ${x.t.bpm} bpm</small></button>`:'').join('')}</div>
+    <div class="sec">Les teves cançons</div><div class="tl">${MUS.songs.length?L.map((x,i)=>x.s?`<div class="us"><button data-i="${i}" class="${i===MUS.i?'on':''}"><b>${esc(x.nom)}</b><small>Del teu ordinador</small></button><button data-r="${MUS.songs.indexOf(x.s)}" aria-label="Treure ${esc(x.nom)}">✕</button></div>`:'').join(''):'<p class="note">Afegeix-hi les vostres cançons preferides. Es queden en aquest navegador i no es pugen enlloc.</p>'}</div>
+    <div class="row"><label class="opt addsong">+ Afegir cançons<input id="madd" type="file" accept="audio/*" multiple class="hide"></label></div>
+    <p class="note">La música continua sonant mentre passeges i condueixes. A la foto del mirador s'engega sola.</p>`;
+    $('mprev').onclick=()=>MUS.skip(-1);$('mnext').onclick=()=>MUS.skip(1);$('mplay').onclick=()=>MUS.toggle();$('mvol').oninput=e=>MUS.setVol(+e.target.value);
+    c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>MUS.play(+b.dataset.i));c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>MUS.remove(+b.dataset.r));
+    $('madd').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const n=MUS.list().length;await MUS.addFiles(fs);toast(fs.length>1?`${fs.length} cançons afegides`:'Cançó afegida');MUS.play(n)}}
   if(t==='mapa'){c.innerHTML=`<canvas id="map" width="600" height="600" aria-label="Mapa del Port de Perla"></canvas><div class="dl">${DEST.map(d=>`<button data-d="${d[0]}" class="${WP===d[0]?'on':''}">${d[1]}</button>`).join('')}</div>
     <div class="row"><button data-d="">Treure la destinació</button></div><p class="note">Toca una destinació per marcar-la al carrer.</p>`;drawMap($('map'));
     $('map').onpointerdown=e=>{const r=e.target.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*600,my=(e.clientY-r.top)/r.height*600;let best=null,bd=60;for(const d of DEST){const[x,y]=mapXY(d[2],d[3]),dd=Math.hypot(x-mx,y-my);if(dd<bd){bd=dd;best=d}}if(best){WP=best[0];showTab('mapa')}};
@@ -1026,15 +1170,11 @@ function showTab(t){phoneTab=t;for(const b of document.querySelectorAll('#phone 
     c.querySelectorAll('img').forEach(im=>im.onclick=()=>{const a=A[+im.dataset.i];showBig(a.img,`${a.tipus==='portada'?'Portada de Nacre':'Foto'} · Dia ${a.dia} · ${a.lloc||''}`,[['Tancar',()=>show('big',false),'pri']])})}
   if(t==='opc'){c.innerHTML=`<div class="sec">Indicacions</div><div class="row"><button id="o1" class="${p.indicacions?'pri':''}">${p.indicacions?'Ocultar les indicacions':'Mostrar les indicacions'}</button></div>
     <p class="note">${p.indicacions?'Amaga l\'encàrrec i el marcador per explorar lliurement. El pots reprendre quan vulguis.':'Exploració lliure. L\'encàrrec t\'espera.'}</p>
-    <div class="sec">Música de la foto al mirador</div><p class="note" id="mn">${MUS.nom?'Sona la teva cançó: '+MUS.nom.replace(/[<>&"]/g,''):'Sona la música original del joc, «Posta de Perla».'}</p>
-    <div class="row"><label class="opt" style="flex:1 1 140px;text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer">Triar una cançó del teu ordinador<input id="mf" type="file" accept="audio/*" class="hide"></label>
-    <button id="mp">${MUS.on?'Aturar':'Escoltar'}</button>${MUS.nom?'<button id="mx">Tornar a la música original</button>':''}</div>
-    <p class="note">La cançó es queda en aquest navegador i no es puja enlloc.</p>
+    <div class="sec">Música</div><div class="row"><button id="om">Obrir Ràdio Perla</button></div>
     <div class="sec">Ajuda</div><div class="row"><button id="o2">Recuperar la protagonista o el cotxe</button><button id="o3">Controls</button></div>
     <div class="sec">Partida</div><div class="row"><button id="o4">Desar ara</button><button id="o5">Menú principal</button></div><p class="note">${S.perfil.nom} · ${HEROES[S.perfil.hero].nom} · Partida ${S.slot}</p>`;
     $('o1').onclick=()=>{p.indicacions=!p.indicacions;save('progres');showTab('opc')};
-    $('mf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const was=MUS.on;MUS.stop();await MUS.setFile(f);toast('Cançó triada per a la foto del mirador');if(was)MUS.start();showTab('opc')};
-    $('mp').onclick=()=>{if(MUS.on)MUS.stop();else{AU.init();MUS.start()}showTab('opc')};if($('mx'))$('mx').onclick=async()=>{const was=MUS.on;MUS.stop();await MUS.clear();if(was)MUS.start();showTab('opc')};$('o2').onclick=()=>{closePhone();recover()};$('o3').onclick=()=>show('help');$('o4').onclick=()=>{save();toast('Partida desada')};$('o5').onclick=()=>{closePhone();toMenu()}}}
+    $('om').onclick=()=>showTab('musica');$('o2').onclick=()=>{closePhone();recover()};$('o3').onclick=()=>show('help');$('o4').onclick=()=>{save();toast('Partida desada')};$('o5').onclick=()=>{closePhone();toMenu()}}}
 const mapXY=(x,z)=>[(x+120)/240*600,(z+105)/240*600];
 function drawMap(m){const x=m.getContext('2d'),s=600/240,M=mapXY;x.fillStyle='#1d5f86';x.fillRect(0,0,600,600);x.fillStyle='#e9e0cd';let a=M(-140,-140),b=M(140,78);x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);a=M(48,78);b=M(84,98);x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
   x.fillStyle='#b9cf9d';a=M(-31,30.5);x.fillRect(a[0],a[1],62*s,15*s);a=M(60,16);x.fillRect(a[0],a[1],32*s,28*s);
@@ -1080,7 +1220,7 @@ $('pz1').onclick=()=>handleKey('Escape');$('pz2').onclick=()=>{save();toast('Par
 $('hx').onclick=()=>{show('help',false);if(S){S.progres.ajuda=true;save('progres')}};
 
 // ---------- menú i perfils ----------
-function toMenu(){if(S)save();S=null;mode='menu';cur='terrassa';show('hud',false);show('touch',false);show('speed',false);show('notif',false);
+function toMenu(){if(S)save();if(GATOR.n)GATOR.n.remove();if(LEASH)LEASH.remove();if(MUS.on){MUS.halt();MUS.on=false;radioUI()}S=null;mode='menu';cur='terrassa';show('hud',false);show('touch',false);show('speed',false);show('notif',false);
   const t=sc('terrassa');LIA.remove();BRUNA.remove();Object.values(HERO_CH).forEach((c,i)=>placeNPC(c,t.root,-1.6+i*1.6,9.6,Math.PI,'idle'));if(P.ch)P.ch.remove();if(CAR.node){CAR.node.remove();CAR.node=null;CAR.out=false}
   renderSlots();show('menu');show('newg',false)}
 function renderSlots(){$('slots').innerHTML=[1,2].map(n=>{const d=loadSlot(n);return d?`<div class="slot"><h3>Partida ${n} · ${d.perfil.nom}</h3><p>${HEROES[d.perfil.hero].nom} · ${d.diners.monedes} monedes · Dia ${d.progres.dia}${d.progres.missio>=3?' · Portada feta':''}</p>
@@ -1096,7 +1236,7 @@ function startGame(st){S=st;show('menu',false);show('newg',false);Object.values(
   WP=null;coverSrc=null;sc('ext');CAR.out=false;if(CAR.node){CAR.node.remove();CAR.node=null}if(S.cotxe.fora)spawnCar(S.cotxe.x,S.cotxe.z,S.cotxe.yaw);
   for(const id in GAR){GAR[id].remove();delete GAR[id]}const u=S.ubicacio;cur=u.escena;const s=sc(cur);s.root.add(P.ch);P.x=u.x;P.z=u.z;P.y=0;P.yaw=u.yaw;CAM.yaw=u.yaw;CAM.eye=null;mode='walk';
   if(u.enCotxe&&cur==='ext'&&CAR.out)enterCar();onEnter(cur);refreshBillboard();show('hud');show('touch',touchUI);startT=T;
-  if(!S.progres.ajuda)show('help');else toast(`Benvinguda de nou, ${S.perfil.nom}!`)}
+  if(!S.progres.ajuda)show('help');else toast(`Benvinguda de nou, ${S.perfil.nom}!`);if(MUS.want!==false&&!MUS.on)MUS.play()}
 
 // ---------- càmera ----------
 function camUpdate(dt){const s=sc(cur);let at,eye,neutral=false;
@@ -1117,6 +1257,22 @@ function camUpdate(dt){const s=sc(cur);let at,eye,neutral=false;
     const r=camRay(s,at,eye);eye=[lerp(at[0],eye[0],r),Math.max(at[1]-.6,lerp(at[1],eye[1],r)),lerp(at[2],eye[2],r)]}
   if(!CAM.eye)CAM.eye=eye.slice();const k=Math.min(1,dt*(mode==='drive'?9:12));CAM.eye=CAM.eye.map((v,i)=>lerp(v,eye[i],k));CAM.at=at;return false}
 
+
+// ---------- la Perla, el caimà albí amb corretja ----------
+const GATOR={n:null,x:0,z:0,yaw:0,spd:0};let LEASH=null;
+function gatorUpdate(dt){const on=S&&L_().caiman&&mode!=='menu';if(!on){if(GATOR.n)GATOR.n.remove();if(LEASH)LEASH.remove();return}
+  if(!GATOR.n){GATOR.n=makeGator();LEASH=new Node(MESH.cylL,{c:'#d8d8dc',m:MAT.chrome});GATOR.x=P.x-1;GATOR.z=P.z-1}
+  const g=GATOR.n,s=sc(cur),drv=mode==='drive'||(prevMode==='drive'&&(mode==='phone'||mode==='pause'));
+  if(drv&&CAR.node){if(g.parent!==CAR.node.P.body){CAR.node.P.body.add(g);g.p=[-.42,.62,-.45];g.r=[0,0,0];g.s=[.5,.5,.5]}LEASH.remove();animGator(g,T,0);GATOR.x=CAR.x;GATOR.z=CAR.z;return}
+  if(g.parent!==s.root){s.root.add(g);g.s=[1.1,1.1,1.1];const f=[Math.sin(P.yaw),Math.cos(P.yaw)];GATOR.x=P.x-f[0]*1.3+f[1]*.9;GATOR.z=P.z-f[1]*1.3-f[0]*.9;const r=collide(s,GATOR.x,GATOR.z,.35);GATOR.x=r.x;GATOR.z=r.z}
+  if(mode==='panel'){GATOR.x=P.x+1.7;GATOR.z=P.z-1.4;GATOR.yaw=-.5;g.p=[GATOR.x,0,GATOR.z];g.r=[0,GATOR.yaw,0];animGator(g,T,0);LEASH.remove();return}
+  const f=[Math.sin(P.yaw),Math.cos(P.yaw)],tx=P.x-f[0]*1.25+f[1]*.95,tz=P.z-f[1]*1.25-f[0]*.95,dx=tx-GATOR.x,dz=tz-GATOR.z,d=Math.hypot(dx,dz);
+  if(d>14){GATOR.x=tx;GATOR.z=tz}else if(d>.3){const st=Math.min(d,(.8+d*2.4)*dt);GATOR.x+=dx/d*st;GATOR.z+=dz/d*st;GATOR.yaw+=angDiff(GATOR.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6);GATOR.spd=lerp(GATOR.spd,Math.min(1,st/dt/2.5),dt*6);const r=collide(s,GATOR.x,GATOR.z,.35);GATOR.x=r.x;GATOR.z=r.z}
+  else{GATOR.spd=lerp(GATOR.spd,0,dt*5);GATOR.yaw+=angDiff(GATOR.yaw,P.yaw)*dt*2}
+  g.p=[GATOR.x,P.y>0&&mode==='photo'?0:0,GATOR.z];g.r=[0,GATOR.yaw,0];animGator(g,T,GATOR.spd);
+  if(P.ch.W&&g.P.collar.W&&!(mode==='photo'&&PH&&PH.route==='duo')&&mode!=='panel'){const a=worldPos(P.ch.P.hd[0]);a[1]-=.1;const b=worldPos(g.P.collar),v=sub(b,a),Ln=Math.hypot(v[0],v[1],v[2]);
+    if(Ln<4){if(LEASH.parent!==s.root)s.root.add(LEASH);LEASH.p=a;LEASH.s=[.007,Ln,.007];LEASH.r=[Math.acos(clamp(v[1]/Ln,-1,1)),Math.atan2(v[0],v[2]),0]}else LEASH.remove()}else LEASH.remove()}
+
 // ---------- bucle ----------
 function updateNPC(dt){for(const n of[LIA,BRUNA])if(n&&n.parent)setPose(n,n.pose||'idle',T+(n===LIA?1.7:0));
   for(const h in HERO_CH){const c=HERO_CH[h];if(c.parent)setPose(c,mode==='menu'&&!$('newg').classList.contains('hide')&&h===menuHero?'salutacio':(h==='mei'?'maluc':'idle'),T+h.length)}
@@ -1130,7 +1286,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
     if(S&&P.ch){if(mode==='drive')setPose(P.ch,'sit',T);else{P.ch.p=[P.x,P.y,P.z];P.ch.r=[0,P.yaw,0];
       setPose(P.ch,mode==='photo'?PH.pose:mode==='panel'&&PN.kind==='estetica'?'mani':P.spd>.15?'walk':'idle',T,P.spd/3.2)}
       if(mode==='photo'&&PH.route==='duo'){LIA.pose=PH.pose==='bracet'?'bracetE':PH.pose}}
-    updateNPC(dt);checkMirador&&S&&checkMirador(dt);
+    updateNPC(dt);checkMirador&&S&&checkMirador(dt);gatorUpdate(dt);
     const neutral=camUpdate(dt);const s=sc(cur);const L=s.outdoor?todLight(S?S.progres.hora:20.1):s.L;render(s,CAM,L,neutral,T);afterRender();
     if(S&&mode!=='menu'){hudUpdate(dt);saveT+=dt;if(saveT>12&&(mode==='walk'||mode==='drive')){saveT=0;save()}}AU.update();
     if(mode==='photo')layoutVF()}catch(err){console.error(err)}
@@ -1148,7 +1304,7 @@ addEventListener('resize',resize);resize();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SIGNS.forEach(f=>f())})})();
 requestAnimationFrame(frame);
 window.G={get S(){return S},P,CAR,CAM,sc,goScene,enterBuilding,openPanel,closePanel,startGame,newState,loadSlot,toMenu,handleKey,keys,joy,get mode(){return mode},get cur(){return cur},
-  get PH(){return PH},MUS,get PN(){return PN},advance,sleep,exitCar,enterCar,recover,save,get LIA(){return LIA},get BRUNA(){return BRUNA},setT:h=>S.progres.hora=h,shoot,showTab,openPhone,closePhone,beginRoute,startGala,miradorMeet};
+  get PH(){return PH},MUS,TRACKS,GATOR,get PN(){return PN},advance,sleep,exitCar,enterCar,recover,save,get LIA(){return LIA},get BRUNA(){return BRUNA},setT:h=>S.progres.hora=h,shoot,showTab,openPhone,closePhone,beginRoute,startGala,miradorMeet};
 })();
 </script>
 </body></html>
