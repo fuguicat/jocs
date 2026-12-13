@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>FPV FUGATECH SIMULATOR</title>
 <meta name="claude:search" content="FPV Fugatech Simulator: simulador 3D de dron FPV amb suport WebXR per a ulleres de realitat virtual com les Pico 4. Es vola amb càmera fixa al morro i inclinació regulable a través de portes en nou mapes, com una cresta amb rieres seques que baixen com carreteres, un penya-segat de 1.700 m de caiguda, una ciutat de gratacels com Nova York, prat, desert, ciutat, muntanyes nevades, costa i nit neó, amb quatre drones de potència i comportament diferents, en mode Angle o Acro, amb rates regulables com a Betaflight. Té menú dins del vol, i funciona amb comandaments VR, teclat o gamepad, com un simulador de drons de freestyle o de curses.">
 <style>
@@ -85,6 +85,26 @@ button:disabled{opacity:.5;cursor:wait}
 #ldBar{height:100%;width:0;background:linear-gradient(90deg,#ff8a2a,#5ec9ff);border-radius:6px;transition:width .25s linear}
 #ldText{color:#cfe0ea;font-size:13px;min-height:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Responsive layer: intro photo + in-flight buttons fit phones, tablets and PCs */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--joy:clamp(96px,min(30vw,34vh),170px)}
+#loading{flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+.ldLogo{position:relative;inset:auto;z-index:1;flex:0 1 auto;width:auto;height:auto;max-width:min(100%,1100px);max-height:calc(100dvh - 190px);object-fit:contain;border-radius:16px;box-shadow:0 24px 70px #000c}
+.ldInfo{position:relative;z-index:1;left:auto;bottom:auto;transform:none;width:min(440px,86vw)}
+@media (max-height:520px) and (orientation:landscape){#loading{flex-direction:row;gap:24px}.ldLogo{max-height:calc(100dvh - 32px);max-width:68vw}.ldInfo{width:min(240px,26vw)}}
+#menuBtn{top:calc(10px + var(--st));left:calc(10px + var(--sl))}
+body.dji #menuBtn{top:calc(80px + var(--st))}
+#bar{top:calc(10px + var(--st));max-width:calc(100vw - 260px)}
+#help{top:auto;bottom:calc(10px + var(--sb));white-space:normal;text-align:center;max-width:92vw}
+#flash{white-space:normal;text-align:center;max-width:92vw}
+.joy{width:var(--joy);height:var(--joy);bottom:calc(26px + var(--sb))}
+#joyL{left:calc(16px + var(--sl))}#joyR{right:calc(16px + var(--sr))}
+.knob{width:42%;height:42%;left:29%;top:29%;margin:0}
+#tBtns{bottom:calc(26px + var(--sb));flex-wrap:nowrap}#tBtns button{white-space:nowrap;min-width:48px;min-height:48px;padding:10px 14px;font-size:14px}
+@media (max-width:900px){#bar{top:calc(64px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));transform:none;max-width:none;font-size:12px;gap:3px 12px;padding:6px 10px}}
+@media (max-width:900px) and (orientation:landscape){#bar{top:calc(8px + var(--st));left:calc(120px + var(--sl));right:calc(8px + var(--sr));font-size:11.5px}}
+@media (orientation:portrait) and (max-width:700px){#tBtns{bottom:calc(var(--joy) + 50px + var(--sb))}}
+@media (max-height:420px){.joy span{display:none}.joy{bottom:calc(12px + var(--sb))}#tBtns{bottom:calc(12px + var(--sb))}#tBtns button{min-height:44px;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -178,7 +198,7 @@ button:disabled{opacity:.5;cursor:wait}
  window.__loadReady=()=>{ready=true;btns.forEach(id=>$(id).disabled=false);const n=$('notice');if(n&&isLoadMsg(n.textContent))n.textContent='';};
  // 5-second logo countdown shown after choosing a mode
  window.__intro=done=>{const l=$('loading'),c=$('ldCount'),bar=$('ldBar'),t0=performance.now(),DUR=5000;let last=-1;
-  l.classList.remove('hide');l.style.display='block';
+  l.classList.remove('hide');l.style.display='flex';
   const tick=()=>{const el=performance.now()-t0,left=Math.max(0,Math.ceil((DUR-el)/1000));
    if(left!==last){last=left;c.textContent=left>0?left:'GO!';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
    bar.style.width=Math.min(100,el/DUR*100)+'%';
