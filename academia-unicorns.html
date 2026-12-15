@@ -86,7 +86,7 @@ const SYL=['MA','ME','MI','MO','MU','PA','PE','PI','PO','SA','SE','SO','LA','LE'
 const TRL=[VOW,CON1,[...CON2,'R','N'],['MA','PA','SO','LA','TE','NU','DO','SE'],['SOL','GAT','COR','MAMA','PAPA','CASA','POMA','GOS'],['LLUNA','FLOR','PEIX','ARBRE','NÚVOL','CONILL','FADA','ESTEL'],['UNICORN','ESTRELLA','PAPALLONA','PRINCESA','ARC DE SANT MARTÍ']];
 const WORDS=[['GAT','🐱'],['SOL','☀️'],['COR','❤️'],['GOS','🐶'],['POP','🐙'],['OU','🥚'],['NAU','🚀'],['PEIX','🐟'],['FLOR','🌸'],['CASA','🏠'],['POMA','🍎'],['LLUNA','🌙'],['ARBRE','🌳'],['GELAT','🍦'],['COTXE','🚗'],['PILOTA','⚽'],['CONILL','🐰'],['GIRAFA','🦒'],['CARGOL','🐌'],['GALETA','🍪'],['LLIBRE','📖'],['SABATA','👟'],['RATOLÍ','🐭'],['PASTÍS','🎂'],['TORTUGA','🐢'],['MADUIXA','🍓'],['VAIXELL','⛵'],['UNICORN','🦄'],['ESTRELLA','⭐'],['PAPALLONA','🦋']];
 const FRIENDS=[['🐰','CONILL'],['🐱','GAT'],['🐶','GOS'],['🦊','GUINEU'],['🐼','PANDA'],['🐥','POLLET'],['🦄','UNICORN'],['🐻','ÓS'],['🐨','COALA'],['🦋','PAPALLONA'],['🐸','GRANOTA'],['🐧','PINGÜÍ']];
-const SHOP=[['rug','🌈','CATIFA',3,'r'],['flowers','💐','FLORS',3,'r'],['cake','🎂','PASTÍS',3,'r'],['lamp','💡','LLUM',4,'r'],['bed','🛏️','LLIT',5,'r'],['bear','🧸','ÓS',5,'r'],['mirror','🪞','MIRALL',6,'r'],['gem','💎','DIAMANT',7,'r'],['horse','🎠','CAVALLET',9,'r'],['castle','🏰','CASTELL',10,'r'],
+const SHOP=[['rug','🌈','CATIFA',3,'r'],['flowers','💐','FLORS',3,'r'],['cake','🎂','PASTÍS',3,'r'],['lamp','💡','LLUM',4,'r'],['bed','🛏️','LLIT',5,'r'],['bear','🧸','ÓS',5,'r'],['mirror','👗','VESTIT',6,'r'],['gem','💎','DIAMANT',7,'r'],['horse','🎠','CAVALLET',9,'r'],['castle','🏰','CASTELL',10,'r'],
  ['bow','🎀','LLAÇ',4,'l'],['mane-pink','💗','CRINERA ROSA',4,'l'],['mane-blue','💙','CRINERA BLAVA',4,'l'],['glitter','✨','PURPURINA',5,'l'],['cape','🦸','CAPA',6,'l'],['mane-gold','💛','CRINERA DAURADA',6,'l'],['crown','👑','CORONA',8,'l'],['wings','🕊️','ALES',8,'l']];
 const SENT=[['EL GAT DORM','🐱'],['EL SOL BRILLA','☀️'],['EL PEIX NEDA','🐟'],['LA FLOR ÉS ROSA','🌸'],['EL GOS CORRE','🐶'],['LA LLUNA SURT DE NIT','🌙'],['EL POP TÉ VUIT POTES','🐙'],['LA NAU VOLA ALT','🚀'],['EL CONILL MENJA','🐰'],['LA POMA ÉS VERMELLA','🍎'],['EL CARGOL VA A POC A POC','🐌'],['EL VAIXELL NAVEGA','⛵'],['LA GIRAFA ÉS MOLT ALTA','🦒'],['EL GELAT ÉS FRED','🍦'],['EL COTXE VA RÀPID','🚗'],['LA PAPALLONA VOLA','🦋']];
 const NUMS=['zero','u','dos','tres','quatre','cinc','sis','set','vuit','nou','deu','onze','dotze','tretze','catorze','quinze','setze','disset','divuit','dinou','vint'];
@@ -325,9 +325,9 @@ function shop(tab='r'){if(Date.now()<restUntil)return;clearStage();mode=tab==='r
    if(wallet()<cost){nope();return say(`Et falten ${cost-wallet()} estrelles`,`Et falten ${cost-wallet()} estrelles. Juga per guanyar-ne més!`)}
    spent+=cost;ls('uni-spent',String(spent));owned.push(id);ls('uni-owned',owned);if(isMane(id))ls('uni-mane',id);yay();placeItem(id,true);starP.userData.set();refresh();say(`Has comprat: ${tx(word)}!`,`Molt bé! Has comprat ${word.toLowerCase()}!`)});
   p.userData.refresh=()=>{const own=owned.includes(id);p.userData.set(tx(word),own?(isMane(id)?(ls('uni-mane')===id?'La porta!':'Posa-la'):'És teu!'):'★ '+cost,em)};p.userData.refresh();
-  p.position.set(c*.3,1.42-r*.31,-1.4+Math.abs(c)*.03);p.rotation.y=-c*.06;stage.add(p)});
- const t1=addHit(button('Habitació',.34,.11,tab==='r'?'#9b6bff':'rgba(255,255,255,.92)',tab==='r'?'#fff':'#7446dd',.45),()=>shop('r'));t1.position.set(-.2,.93,-1.42);stage.add(t1);
- const t2=addHit(button(uniName,.34,.11,tab==='l'?'#9b6bff':'rgba(255,255,255,.92)',tab==='l'?'#fff':'#7446dd',.45),()=>shop('l'));t2.position.set(.2,.93,-1.42);stage.add(t2)}
+  p.position.set(c*.3,1.45-r*.3,-1.4+Math.abs(c)*.03);p.rotation.y=-c*.06;stage.add(p)});
+ const t1=addHit(button('Habitació',.34,.11,tab==='r'?'#9b6bff':'rgba(255,255,255,.92)',tab==='r'?'#fff':'#7446dd',.45),()=>shop('r'));t1.position.set(-.2,.88,-1.42);stage.add(t1);
+ const t2=addHit(button(uniName,.34,.11,tab==='l'?'#9b6bff':'rgba(255,255,255,.92)',tab==='l'?'#fff':'#7446dd',.45),()=>shop('l'));t2.position.set(.2,.88,-1.42);stage.add(t2)}
 
 /* ---------- ratxes, errades, música, descans i pares ---------- */
 function pickT(pool){const m=pool.filter(p=>miss[p]);return m.length&&Math.random()<.45?rand(m):rand(pool)}
