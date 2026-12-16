@@ -329,6 +329,7 @@ const GAMES = [
   {id:"unicorns", title:"L'Acadèmia dels Unicorns",     cat:"Aprendre a llegir", vr:true,  icon:"🦄", c:["#86198f","#6d28d9"], url:"academia-unicorns.html",  desc:"Aprèn a llegir i escriure jugant amb unicorns."},
   {id:"zona",     title:"Zona controlada",              cat:"Entrenament",      vr:true,  icon:"☢️", c:["#854d0e","#b45309"], url:"zona-controlada.html",    desc:"Simulador de radioprotecció: manipula fonts radioactives vigilant la dosi, amb vestit NBQ."},
   {id:"fpv",      title:"FPV Simulator",                cat:"Drons",            vr:true,  icon:"🛸", c:["#1e3a8a","#0369a1"], url:"fpv-simulator.html",      desc:"Simulador de vol de drons FPV."},
+  {id:"missio",   title:"La gran missió",               cat:"Classe · Pissarra", vr:false, icon:"🎨", c:["#7c3aed","#f59e0b"], url:"gran-missio.html",        desc:"Joc de la classe per a la pissarra digital: reptes en equip per tornar els colors a l'escola."},
   {id:"vet",      title:"Gaia la veterinària",          cat:"Animals",          vr:false, icon:"🐶", c:["#be185d","#f97316"], url:"veterinaria/",            desc:"Cura els animals de la Clínica Pota Feliç, opera'ls al quiròfan i omple l'àlbum."},
   {id:"perla",    title:"Port de Perla",                cat:"Moda i ciutat 3D", vr:false, icon:"🐚", c:["#0e7490","#db2777"], url:"port-de-perla.html",      desc:"Moda, maquillatge i cotxes en una ciutat de la costa. Fet per la Lídia i la Gaia."},
   {id:"fuguibot", title:"FuguiBot",                     cat:"Trading BTC · demo", vr:false, icon:"🤖", c:["#a16207","#065f46"], url:"fuguibot.html",           desc:"Demo del bot de trading de bitcoin de FugaTech."},
@@ -341,6 +342,11 @@ const GAMES = [
 
 /* ============ DIBUIXOS DELS JOCS (SVG 320x180) ============ */
 const ART = {
+missio:`<rect width="320" height="180" fill="#fef3c7"/><rect x="28" y="18" width="264" height="128" rx="8" fill="#14532d" stroke="#92400e" stroke-width="8"/><rect x="40" y="146" width="240" height="8" rx="3" fill="#92400e"/>
+<g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800"><text x="56" y="64" font-size="26" fill="#fde047">2+3=</text><text x="56" y="108" font-size="24" fill="#fff">abc</text></g>
+<g transform="translate(212 82)"><path d="M0 -34 L10 -10 L36 -8 L16 8 L22 34 L0 20 L-22 34 L-16 8 L-36 -8 L-10 -10Z" fill="#facc15" stroke="#fff" stroke-width="3"/></g>
+<g><circle cx="156" cy="70" r="9" fill="#ef4444"/><circle cx="176" cy="96" r="9" fill="#3b82f6"/><circle cx="150" cy="116" r="9" fill="#22c55e"/></g>
+<g transform="translate(0 156)"><circle cx="70" cy="10" r="12" fill="#f9a8d4"/><circle cx="110" cy="10" r="12" fill="#93c5fd"/><circle cx="150" cy="10" r="12" fill="#fdba74"/><circle cx="190" cy="10" r="12" fill="#86efac"/><circle cx="230" cy="10" r="12" fill="#c4b5fd"/></g>`,
 pedres:`<rect width="320" height="180" fill="#bfe3d0"/><circle cx="262" cy="38" r="18" fill="#fff6c9"/>
 <path d="M0 120 Q60 95 120 115 T240 108 T320 112 V180 H0Z" fill="#5fae7c"/>
 <g fill="#2f6b4a"><path d="M24 128 L44 60 L64 128Z"/><path d="M52 132 L76 44 L100 132Z"/><path d="M250 130 L272 58 L294 130Z"/><path d="M278 134 L298 74 L318 134Z"/></g>
@@ -416,7 +422,7 @@ const USERS = {
   "manel": {"hash":"84108fe464257933b03eb14e68eed1e5580ead4cca4bf6f439e76d74d1578c6d","admin":true,"games":"*"},
   "lidia": {"hash":"fc4aef5af4a3a6f87aaae8003e4adc498e18efe1890811f5c14a08a7b7700919","admin":false,"games":["perla"]},
   "maria": {"hash":"072d288ab52fae7a74b5211b7ff18491009bb2ba7c4c0fa0463b9941ff95aa46","admin":false,"games":["fuguibot"]},
-  "gaia":  {"hash":"1cd9954ccd1efeeaa4b71d81e5035082e2bf1dc52da81b72f3c4061031af97a2","admin":false,"games":["unicorns","vet","perla","survival"]}
+  "gaia":  {"hash":"1cd9954ccd1efeeaa4b71d81e5035082e2bf1dc52da81b72f3c4061031af97a2","admin":false,"games":["unicorns","missio","vet","perla","survival"]}
 };
 /* --- FI CONFIG USUARIS --- */
 
