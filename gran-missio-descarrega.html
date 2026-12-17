@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descarrega La gran missió</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#57bdf0;color:#25203a;font:700 18px/1.45 "Baloo 2","Trebuchet MS",sans-serif;display:grid;place-items:center;padding:20px}
+main{background:#fffdf7;border-radius:32px;padding:32px;max-width:520px;box-shadow:0 10px 0 #25203a2e}h1{margin:0 0 8px;font-size:clamp(34px,9vw,52px);line-height:1.05}p{margin:0 0 18px;font-weight:400}
+button{width:100%;min-height:64px;border:0;border-radius:20px;background:#25203a;color:#fff;font:inherit;font-size:24px;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:4px solid #e8402f;outline-offset:3px}
+#m{margin:16px 0 0}
+</style></head><body><main><h1>La gran missió</h1><p id="c">El joc en un sol fitxer. Funciona sense internet: s'obre amb el navegador.</p><button id="d">Descarrega el joc</button><p id="m" role="status"></p></main>
+<script>
+{
+const $=i=>document.getElementById(i);let d=null;
+try{const h=location.hash.match(/^#c=([\w-]+)$/);if(h){const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(typeof j.c=='string'&&Array.isArray(j.n))d={c:j.c.slice(0,50),n:j.n.map(String).join('\n')}}}catch(e){}
+if(d)$('c').textContent='El joc preparat per a «'+d.c+'». Funciona sense internet: s\'obre amb el navegador.';
+$('d').onclick=async()=>{const b=$('d');b.disabled=true;$('m').textContent='Preparant el fitxer…';
+try{const r=await fetch('gran-missio.html',{cache:'no-cache'});if(!r.ok)throw 0;let t=await r.text();
+if(d){const q=s=>JSON.stringify(s).replace(/</g,'\\u003c'),a="const DEF={cls:'La nostra classe',names:'',";if(!t.includes(a))throw 0;t=t.replace(a,()=>'const DEF={cls:'+q(d.c)+',names:'+q(d.n)+',')}
+const u=URL.createObjectURL(new Blob([t],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download='La gran missio.html';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+$('m').textContent='Fet! Busca «La gran missio.html» a les teves descàrregues.'}
+catch(e){$('m').textContent='No s\'ha pogut descarregar. Comprova la connexió i torna-ho a provar.'}b.disabled=false};
+}
+</script></body></html>
