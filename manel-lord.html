@@ -131,6 +131,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .warn{color:#ffb39e;font-weight:600}
 .log{font-size:14px;margin:0;padding-left:16px;color:var(--mut)}
 .log li:first-child{color:var(--ink)}
+.warnl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.warnl button{width:100%;text-align:left;font-size:13px;line-height:1.3;padding:5px 8px;min-height:34px;display:block}.warnl i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px}.warnl b{font-weight:600;margin-right:5px}
 .rw{color:var(--mut);font-size:13px;white-space:nowrap}.rw .ri{width:13px;height:13px}
 .trade{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.trade td{padding:3px 2px;white-space:nowrap}.trade td.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:6px;color:var(--mut)}.trade .btn{min-height:34px;padding:3px 7px;font-size:13px;width:100%;justify-content:center}
 .leg{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px}
@@ -141,7 +142,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 <aside class="side" id="side"><div class="shead"><span>Panell del poble</span><button class="pb" id="sideX" aria-label="Tanca el panell">✕</button></div>
  <div class="tabs" role="tablist" id="tabs"><button class="pb tab on" data-tab="poble">Poble<i></i></button><button class="pb tab" data-tab="def">Defensa<i></i></button><button class="pb tab" data-tab="eco">Comerç<i></i></button><button class="pb tab" data-tab="leg">Llegenda<i></i></button></div>
- <div class="pane" id="p-poble"><div class="card" id="cSel"></div><div class="card" id="cObj"></div><div class="card" id="cApp"></div><div class="card" id="cLog"></div></div>
+ <div class="pane" id="p-poble"><div class="card" id="cSel"></div><div class="card" id="cWarn"></div><div class="card" id="cObj"></div><div class="card" id="cApp"></div><div class="card" id="cLog"></div></div>
  <div class="pane" id="p-def" hidden><div class="card" id="cDef"></div></div>
  <div class="pane" id="p-eco" hidden><div class="card" id="cEco"></div></div>
  <div class="pane" id="p-leg" hidden><div class="card"><h2>Llegenda del mapa</h2><ul class="leg" id="leg"></ul></div></div>
@@ -251,6 +252,7 @@ i_carn:["........","..rrr...",".rRrrr..",".rrrrrw.","..rrr.ww","......ww",".....
 i_gra:["...y....","..yYy...","...y.y..","..yYyYy.","...y.y..","...b....","...b....","...b...."],
 i_plata:["..SSSS..",".SsssSS.","SsSSSSsS","SsSssSsS","SsSSSSsS","SssssssS",".SsssSS.","..SSSS.."],
 i_fam:["...mm...","...mm...","..xxxx..",".xxxxxx.","..xxxx..","..x..x..","..k..k..","........"],
+i_feina:["......b.",".eee.bb.","eeeeebb.",".ee.bb..","...bb...","..bb....",".bb.....","bb......"],
 i_appr:["........",".pp.pp..","pPpppPp.","ppppppp.",".ppppp..","..ppp...","...p....","........"]};
 const IMG={},IURL={};
 for(const k in SPR){const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d');SPR[k].forEach((row,j)=>[...row].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}}));IMG[k]=c;if(k.startsWith("i_"))IURL[k.slice(2)]=c.toDataURL()}
@@ -324,7 +326,7 @@ function newGame(d){
   bandits:null,nextRaid:D.first+ri(0,5),won:false,run:false,log:[],short:{food:false,heat:false},spot:null,DF:null,dfDirty:true,
   md:[],st:{b:{},planted:0,wins:0,harvest:0}};
  build('manor',cx,cy);[[cx-2,cy],[cx-2,cy+1],[cx+3,cy],[cx+3,cy+1],[cx,cy+3]].slice(0,D.hs).forEach(([x,y])=>build('house',x,y));
- sel=null;tool=null;FL=[];ARW=[];AG.clear();TLdirty=true;assign();
+ sel=null;tool=null;FL=[];ARW=[];AG.clear();TLdirty=true;assign();scanIssues();
  msg('Arribes al teu nou feu amb 5 famílies.');
 }
 const season=()=>Math.floor(S.day/8)%4,year=()=>1+Math.floor(S.day/32);
@@ -340,7 +342,7 @@ function build(ty,x,y){
  S.bs.push(b);S.BI.set(b.id,b);if(ty=='farm')claimFields(b);if(ty=='wall')S.dfDirty=true;return b}
 function remove(b,refund){if(b.type=='manor')return;for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.occ[idx(b.x+i,b.y+j)]=-1;b.fields.forEach(k=>S.fld[k]=-1);if(b.fields.length)TLdirty=true;
  S.bs=S.bs.filter(o=>o!==b);S.BI.delete(b.id);if(sel===b.id)sel=null;if(b.type=='wall')S.dfDirty=true;
- if(refund)for(const k in BD[b.type].c)S.r[k]+=Math.floor(BD[b.type].c[k]/2);assign()}
+ if(refund)for(const k in BD[b.type].c)S.r[k]+=Math.floor(BD[b.type].c[k]/2);assign();scanIssues()}
 function upCost(b){const l=lv(b);if(b.type=='house')return l==1?{fusta:6,pedra:2}:{fusta:8,pedra:6,plata:5};const c=BD[b.type].c;return{fusta:(c.fusta||4)+2*l,pedra:3*l+(c.pedra?2:0)}}
 const canUp=b=>b&&UPG.has(b.type)&&lv(b)<3;
 const upTxt=b=>b.type=='house'?`hi podran viure ${lv(b)+1} famílies`:b.type=='barr'?'+3 places de milícia':b.type=='tower'?"més abast i més dany":b.type=='farm'?'+1 treballador i +2 camps':'+1 treballador i +25% per viatge';
@@ -366,13 +368,44 @@ function msg(t){S.log.unshift(t);S.log.length=Math.min(S.log.length,8);const el=
 function float(x,y,txt,col){FL.push({x,y,txt,col,l:1.4})}
 
 /* ---- famílies: llar i feina ---- */
-function assign(){const F=S.F;while(F.length<S.fam)F.push({id:S.fid++,home:-1,job:-1});if(F.length>S.fam)F.length=S.fam;
+function assign(){const F=S.F;while(F.length<S.fam)F.push({id:S.fid++,home:-1,job:-1,jt:null});
+ if(F.length>S.fam){const wk={};for(const f of F)if(f.job>=0)wk[f.job]=(wk[f.job]||0)+1;
+  const rank=f=>f.job==-1?-1000:f.job==-2?1000:-(wk[f.job]||0)*10-[...PRIO].reverse().indexOf(bById(f.job)?.type)*.1;
+  const out=new Set([...F].sort((a,b)=>rank(a)-rank(b)).slice(0,F.length-S.fam));S.F=F.filter(f=>!out.has(f));return assign()}
  const sl=[];for(const b of S.bs)if(b.type=='house')for(let k=0;k<lv(b);k++)sl.push(b.id);
  F.forEach((f,i)=>f.home=i<sl.length?sl[i]:-1);
- S.mil=Math.max(0,Math.min(S.mil,S.fam));const nw=S.fam-S.mil;
- for(const b of S.bs)b.wk=0;let q=0;
- for(const p of PRIO)for(const b of S.bs)if(b.type==p&&!b.pause){const n=Math.max(0,Math.min(slots(b),nw-q));for(let k=0;k<n;k++)F[q++].job=b.id;b.wk=n}
- for(let i=q;i<nw;i++)F[i].job=-1;for(let i=nw;i<S.fam;i++)F[i].job=-2;S.idle=nw-q}
+ S.mil=Math.max(0,Math.min(S.mil,S.fam));
+ for(const b of S.bs)b.wk=0;
+ for(const f of F){if(f.job<0)continue;const b=bById(f.job);
+  if(b&&!b.pause&&b.wk<slots(b)){b.wk++;continue}
+  const alt=S.bs.find(o=>o.type===(b?b.type:f.jt)&&!o.pause&&o.wk<slots(o));
+  if(alt){f.job=alt.id;f.jt=alt.type;alt.wk++}else f.job=-1}
+ const mil=F.filter(f=>f.job==-2);
+ while(mil.length>S.mil){mil.pop().job=-1}
+ if(mil.length<S.mil){const pool=[...F.filter(f=>f.job==-1),...[...PRIO].reverse().flatMap(t=>F.filter(f=>f.job>=0&&bById(f.job)?.type==t))];
+  while(mil.length<S.mil&&pool.length){const f=pool.shift();if(f.job>=0){const b=bById(f.job);if(b)b.wk--}f.job=-2;mil.push(f)}}
+ const free=F.filter(f=>f.job==-1);
+ const order=[...S.bs.filter(b=>b.pri&&!b.pause&&slots(b)),...PRIO.flatMap(t=>S.bs.filter(b=>b.type==t&&!b.pri&&!b.pause))];
+ for(const b of order)while(b.wk<slots(b)&&free.length){const f=free.shift();f.job=b.id;f.jt=b.type;b.wk++}
+ for(let g=0;g<50;g++){const empty=order.find(b=>b.wk==0&&slots(b)>0);if(!empty)break;const donor=S.bs.filter(b=>b.wk>=2).sort((a,b)=>b.wk-a.wk)[0];if(!donor)break;const f=F.find(f=>f.job===donor.id);f.job=empty.id;f.jt=empty.type;donor.wk--;empty.wk++}
+ S.idle=free.length;S.open=S.bs.reduce((a,b)=>a+(b.pause?0:Math.max(0,slots(b)-b.wk)),0)}
+function issue(b){const d=BD[b.type],se=season();
+ if(b.type=='house')return S.F.some(f=>f.home===b.id)?null:{t:'Casa buida',lv:1};
+ if(!d.w)return null;
+ if(b.pause)return{t:'Aturat per tu',lv:1};
+ if(!b.wk)return{t:'Sense treballadors: falten famílies lliures',lv:2};
+ if(b.type=='wood'&&!countR(b.x,b.y,4,1))return{t:'No queden arbres a prop',lv:2};
+ if(b.type=='gath'&&!countR(b.x,b.y,4,3))return{t:'No hi ha arbustos a prop',lv:2};
+ if(b.type=='gath'&&se==3)return{t:"A l'hivern no hi ha baies",lv:0};
+ if(b.type=='hunt'&&!countR(b.x,b.y,5,1))return{t:'No hi ha bosc per caçar',lv:2};
+ if(b.type=='hunt'&&S.game<15)return{t:'La caça és esgotada',lv:1};
+ if(b.type=='quarry'&&!countR(b.x,b.y,2,2))return{t:'No hi ha roques a 2 caselles',lv:2};
+ if(b.type=='forest'&&!freeAround(b.x,b.y,4))return{t:'No queda lloc per plantar',lv:2};
+ if(b.type=='farm'&&!b.fields.length)return{t:'No té camps',lv:2};
+ if(b.type=='fire'&&S.r.fusta<1)return{t:'No hi ha fusta per fer llenya',lv:2};
+ return null}
+function scanIssues(){const L=[];for(const b of S.bs){const is=issue(b),k=is?is.t:null;if(k&&k!==b.isk&&is.lv>=2&&S.day>1)msg('Atenció — '+BD[b.type].n+': '+is.t+'.');b.isk=k;b.is=is;if(is)L.push(b)}S.issues=L}
+
 
 /* ---- vilatans: rutina visible ---- */
 const PEO=['#c05040','#4060a0','#709040','#a07030','#8050a0','#3a8a8a'];
@@ -463,7 +496,7 @@ function dayTick(){
   else if(S.appr<DIFF[S.diff].leave&&S.fam>0){S.fam--;msg('Descontenta, una família abandona el poble.')}}
  if(dd==7&&S.tax){const t=Math.round(S.fam*[0,1.5,3][S.tax]);S.r.plata+=t;msg('Recaptes '+t+' de plata en impostos.')}
  if(S.day==S.nextRaid&&!S.bandits)spawn();
- assign();S.day++;
+ assign();scanIssues();S.day++;
  if(S.day%32==0)msg("Comença l'any "+year()+'.');
  if(!S.won&&S.fam>=25&&count('church')){S.won=true;S.run=false;modal('win')}
  if(S.fam<=0){S.run=false;modal('lose')}
@@ -615,7 +648,8 @@ function draw(time){
   if(b.type=='wall')drawWall(b,X,Y);else ctx.drawImage(IMG[b.type=='house'&&lv(b)>1?'house'+lv(b):b.type],X,Y,s,s);
   if(b.type!='house'&&lv(b)>1){ctx.fillStyle='#f0d060';for(let k=0;k<lv(b)-1;k++)ctx.fillRect(X+u*.3+k*1.6*u,Y+s-1.4*u,u*1.2,u*1.2)}
   if(b.pause){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(X,Y,s,s)}
-  else if(BD[b.type].w&&!b.wk){ctx.fillStyle='#ff4a2a';ctx.fillRect(X+6*u,Y,2*u,2*u)}
+  if(b.is&&b.is.lv>=1&&!b.pause){const c=b.is.lv>=2?'#ff4a2a':'#f0a030',bl=Math.floor(time/500)%2?1:.55;ctx.globalAlpha=bl;ctx.fillStyle='#1a120a';ctx.fillRect(X+s-3.4*u,Y-.4*u,3.4*u,3.4*u);ctx.fillStyle=c;ctx.fillRect(X+s-3*u,Y,2.6*u,2.6*u);ctx.fillStyle='#fff';ctx.fillRect(X+s-1.95*u,Y+.4*u,.6*u,1.1*u);ctx.fillRect(X+s-1.95*u,Y+1.8*u,.6*u,.5*u);ctx.globalAlpha=1}
+  if(b.pri){ctx.fillStyle='#f0d060';ctx.fillRect(X+.3*u,Y+.3*u,1.4*u,1.4*u)}
   if(b.type=='house'&&se==3)for(let k=0;k<2;k++){const ph=((time/900)+k*.5+b.id*.13)%1;ctx.fillStyle='rgba(220,220,220,'+(1-ph)*.7+')';ctx.fillRect(X+5*u+ph*2*u,Y-ph*6*u,u*1.5,u*1.5)}
   if(b.type=='tower'&&b.wk){ctx.drawImage(IMG.sold,X+2*u,Y-3*u,T*.6,T*.6)}
   if(sel===b.id){ctx.strokeStyle='#eab93a';ctx.lineWidth=Math.max(2,u/2);ctx.strokeRect(X,Y,s,s);if(BD[b.type].r)ring(b.x,b.y,BD[b.type].r+(b.type=='tower'?lv(b)-1:0))}
@@ -648,13 +682,13 @@ bar.innerHTML=GROUPS.map(([g,ks])=>`<div class="grp"><small>${g}</small><div>${k
  return `<button class="pb bt" data-t="${k}" data-tip="${tip.replace(/"/g,'&quot;')}" aria-label="${nm}"><canvas width="16" height="16"></canvas><span class="nm">${nm}</span><span class="co">${k=='demol'?'½':k=='upg'?'nivell':cost(d.c)}</span></button>`}).join('')}</div></div>`).join('');
 bar.querySelectorAll('.bt').forEach(b=>{const x=b.querySelector('canvas').getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(IMG[b.dataset.t],0,0,16,16)});
 bar.addEventListener('click',e=>{const b=e.target.closest('.bt');if(!b)return;tool=tool==b.dataset.t?null:b.dataset.t;sel=null;ui()});
-const LEG=[['g','Herba',"Terra lliure: aquí s'hi construeix."],['tree','Arbres (bosc)','Fusta per als llenyataires i caça per als caçadors.'],['bush','Arbustos amb baies',"Menjar per als collidors (no a l'hivern)."],['stone','Roques',"Veta de pedra: la pedrera ha d'estar a 2 caselles."],['c','Riu',"No s'hi pot construir."],['f','Camp de conreu','De la granja. Verd: creix; daurat: a punt; marró: collit.'],['manor','Casa senyorial',"El teu casal; la milícia s'hi reuneix."],['house3','Casa millorada','Nivell 2 i 3: hi viuen més famílies.'],['pip','Punts daurats','Nivell d\'un edifici de feina.'],['walk','Vilatans',"Cada família va de casa a la feina, porta el que recull i va a buscar menjar."],['dot','Punt vermell',"Un edifici sense ningú que hi treballi."],['spot','Marca daurada','El lloc que et recomana el conseller.'],['sold','Milicians','Els teus defensors, al voltant del casal.'],['merc','Mercenaris','Soldats a sou, més forts que la milícia.'],['tower','Torre','Un arquer hi dispara fletxes als bandits.'],['wall','Muralla','Els bandits l\'han de trencar per passar.'],['band','Bandits','Venen de la vora del mapa cap al casal.']];
+const LEG=[['g','Herba',"Terra lliure: aquí s'hi construeix."],['tree','Arbres (bosc)','Fusta per als llenyataires i caça per als caçadors.'],['bush','Arbustos amb baies',"Menjar per als collidors (no a l'hivern)."],['stone','Roques',"Veta de pedra: la pedrera ha d'estar a 2 caselles."],['c','Riu',"No s'hi pot construir."],['f','Camp de conreu','De la granja. Verd: creix; daurat: a punt; marró: collit.'],['manor','Casa senyorial',"El teu casal; la milícia s'hi reuneix."],['house3','Casa millorada','Nivell 2 i 3: hi viuen més famílies.'],['pip','Punts daurats','Nivell d\'un edifici de feina.'],['walk','Vilatans',"Cada família va de casa a la feina, porta el que recull i va a buscar menjar."],['dot','Avís vermell',"Edifici que no funciona: sense treballadors, sense recursos a prop… Mira la llista d'avisos."],['dot2','Avís taronja','Casa buida, edifici aturat o caça esgotada.'],['star','Quadrat daurat','Edifici amb prioritat alta: s\'omple primer.'],['spot','Marca daurada','El lloc que et recomana el conseller.'],['sold','Milicians','Els teus defensors, al voltant del casal.'],['merc','Mercenaris','Soldats a sou, més forts que la milícia.'],['tower','Torre','Un arquer hi dispara fletxes als bandits.'],['wall','Muralla','Els bandits l\'han de trencar per passar.'],['band','Bandits','Venen de la vora del mapa cap al casal.']];
 $('#leg').innerHTML=LEG.map(l=>`<li><canvas width="8" height="8" data-k="${l[0]}"></canvas><span><b>${l[1]}</b> · ${l[2]}</span></li>`).join('')+'<li><span></span><span class="mut">Els edificis tenen la mateixa icona que a la barra de construcció.</span></li>';
 $('#leg').querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d'),k=c.dataset.k;x.fillStyle='#5c9c3e';x.fillRect(0,0,8,8);
  if(IMG[k])x.drawImage(IMG[k],0,0);else if(k=='c'){x.fillStyle='#3d7ab8';x.fillRect(0,0,8,8);x.fillStyle='rgba(255,255,255,.4)';x.fillRect(2,3,3,1)}
  else if(k=='f'){x.fillStyle='#b8962e';x.fillRect(0,0,8,8);x.fillStyle='#e3c24a';for(let i=0;i<4;i++)x.fillRect(1,1+i*2,6,1)}
  else if(k=='walk'){x.fillStyle='#e0b090';x.fillRect(3,1,2,2);x.fillStyle='#c05040';x.fillRect(2,3,4,3);x.fillStyle='#c08a4a';x.fillRect(5,1,2,2)}
- else if(k=='dot'){x.fillStyle='#ff4a2a';x.fillRect(5,0,3,3)}
+ else if(k=='dot'||k=='dot2'){x.drawImage(IMG.quarry,0,0);x.fillStyle=k=='dot'?'#ff4a2a':'#f0a030';x.fillRect(5,0,3,3);x.fillStyle='#fff';x.fillRect(6,0,1,2)}else if(k=='star'){x.drawImage(IMG.wood,0,0);x.fillStyle='#f0d060';x.fillRect(0,0,2,2)}
  else if(k=='pip'){x.drawImage(IMG.wood,0,0);x.fillStyle='#f0d060';x.fillRect(0,6,1,1);x.fillRect(2,6,1,1)}
  else if(k=='spot'){x.strokeStyle='#ffe27a';x.lineWidth=1;x.strokeRect(1.5,1.5,5,5)}});
 const TR=[['fusta',5,8],['pedra',7,11],['llenya',5,8],['baies',4,7],['carn',5,8],['gra',5,8]];
@@ -662,12 +696,12 @@ const TN=['Herba (lliure)','Arbre: fusta i caça','Roques: pedra','Arbustos amb 
 function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p-'+t)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.tab)});
 function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
-const NM={fam:'Famílies',appr:'Aprovació',fusta:'Fusta',pedra:'Pedra',llenya:'Llenya',baies:'Baies',carn:'Carn',gra:'Gra',plata:'Plata'};
+const NM={feina:'Sense feina',fam:'Famílies',appr:'Aprovació',fusta:'Fusta',pedra:'Pedra',llenya:'Llenya',baies:'Baies',carn:'Carn',gra:'Gra',plata:'Plata'};
 const chip=(k,v,bad,tip)=>`<span class="chip${bad?' bad':''}" data-tip="<b>${NM[k]}</b>${tip?'<br>'+tip:''}">${ic(k)}<span class="l">${NM[k]}</span><b>${v}</b></span>`;
 function ui(){
  checkMis();
  const cap=capH(),homeless=Math.max(0,S.fam-cap),se=season(),F=Math.floor,food=FOOD.reduce((a,k)=>a+S.r[k],0);
- setHTML($('#res'),chip('fam',S.fam+'/'+cap,homeless>0,'Famílies / places a les cases')+chip('appr',Math.round(S.appr)+'%',S.appr<30,'Cal '+DIFF[S.diff].join+'% perquè arribin famílies')+
+ setHTML($('#res'),chip('fam',S.fam+'/'+cap,homeless>0,'Famílies / places a les cases')+chip('feina',S.idle||0,S.idle>0,(S.idle||0)+' famílies sense feina · '+(S.open||0)+' llocs de treball buits'+(S.idle>0?'<br>Construeix o millora tallers per donar-los feina.':S.open>0?'<br>Falten famílies per omplir totes les feines.':''))+chip('appr',Math.round(S.appr)+'%',S.appr<30,'Cal '+DIFF[S.diff].join+'% perquè arribin famílies')+
   ['fusta','pedra','llenya'].map(k=>chip(k,F(S.r[k]),k=='llenya'&&se>=2&&S.r.llenya<S.fam*3,k=='llenya'?"Es crema a l'hivern":'')).join('')+
   FOOD.map(k=>chip(k,F(S.r[k]),S.short.food,'Menjar total: '+F(food)+' (uns '+F(food/Math.max(.1,S.fam*DIFF[S.diff].eat))+' dies)')).join('')+chip('plata',F(S.r.plata),false,'Impostos, mercat, missions i botí'));
  setHTML($('#date'),MOB()?['Prim.','Estiu','Tard.','Hivern'][se]+' A'+year()+' · '+(S.day%8+1)+'/8':SEAS[se]+' · any '+year()+' · dia '+(S.day%8+1)+'/8');hint();
@@ -676,16 +710,20 @@ function ui(){
  $('#advB').textContent=ADV.b||(tool===ADV.tool?'Seleccionat':(MOB()?'▶ ':'Mostra-m\'ho: ')+tName(ADV.tool));
  const act=[];MIS.forEach((m,i)=>{if(!S.md[i]&&act.length<3)act.push(m)});const nd=S.md.filter(Boolean).length;
  setHTML($('#cObj'),`<h2>Missions <span class="mut" style="font-family:Signika">${nd}/${MIS.length}</span></h2><ul class="obj">${act.map(m=>`<li>${m[0]} <span class="rw">${rwTxt(m[2])}</span></li>`).join('')}</ul><p class="mut">Objectiu: 25 famílies i una església per ser vila.</p>${S.idle?`<p class="mut">${S.idle} famílies sense feina.</p>`:''}`);
+ const IS=(S.issues||[]).filter(b=>b.is&&b.is.lv>=1).sort((a,b)=>b.is.lv-a.is.lv);
+ $('.tab[data-tab=poble]').classList.toggle('alert',IS.some(b=>b.is.lv>=2));
+ setHTML($('#cWarn'),IS.length?`<h2>Avisos <span class="mut" style="font-family:Signika">${IS.length}</span></h2><ul class="warnl">${IS.slice(0,8).map(b=>`<li><button class="pb" data-a="go${b.id}"><i style="background:${b.is.lv>=2?'#ff4a2a':'#f0a030'}"></i><b>${BD[b.type].n}</b> ${b.is.t}</button></li>`).join('')}</ul>${IS.length>8?`<p class="mut">I ${IS.length-8} més.</p>`:''}`:'');
  const b=S.bs.find(o=>o.id===sel);let h='';
  if(b){const d=BD[b.type];h=`<h2>${d.n}${UPG.has(b.type)?' · nivell '+lv(b):''}</h2><p class="mut">${d.d}</p>`;
   if(b.type=='house'){const n=S.F.filter(f=>f.home===b.id).length;h+=`<p>Hi viuen <b>${n}/${lv(b)}</b> famílies</p>`}
   if(d.w)h+=`<p>Treballadors <b>${b.wk}/${slots(b)}</b> · Eficiència <b>${Math.round(b.eff*100)}%</b></p>${b.wk<slots(b)&&!b.pause?'<p class="mut">Falten famílies lliures per omplir aquesta feina.</p>':''}`;
+  if(b.is)h+=`<p class="warn">${b.is.t}</p>`;
   if(b.type=='farm')h+=`<p>Camps ${b.fields.length} · Collita prevista <b>${Math.round(b.crop)}</b> gra</p>`;
   if(b.type=='wall')h+=`<p>Resistència <b>${Math.ceil(b.hp)}/30</b></p>`;
   if(d.r&&b.type!='tower'){const v=b.type=='gath'?3:b.type=='quarry'?2:b.type=='forest'?0:1;h+=`<p class="mut">A l'abast: ${b.type=='forest'?freeAround(b.x,b.y,4)+' caselles lliures per plantar':countR(b.x,b.y,d.r,v)+' '+['','arbres','vetes de pedra','arbustos'][v]}</p>`}
   if(b.type=='hunt')h+=`<p class="mut">Caça al territori: ${Math.round(S.game)}%</p>`;
   if(b.type!='manor'){h+='<div class="btns">';if(canUp(b)){const c=upCost(b);h+=`<button class="pb btn on" data-a="upg" ${afford(c)?'':'disabled'} data-tip="Nivell ${lv(b)+1}: ${upTxt(b)}">Millora ${cost(c)}</button>`}
-   h+=`${d.w?`<button class="pb btn" data-a="pause">${b.pause?'Reprèn':'Atura'}</button>`:''}<button class="pb btn" data-a="demol">Enderroca</button><button class="pb btn" data-a="desel">Tanca</button></div>`;if(canUp(b))h+=`<p class="mut">Nivell ${lv(b)+1}: ${upTxt(b)}.</p>`}}
+   h+=`${d.w?`<button class="pb btn${b.pri?' on':''}" data-a="pri" data-tip="Les famílies lliures ompliran primer aquest edifici">★ Prioritat</button><button class="pb btn" data-a="pause">${b.pause?'Reprèn':'Atura'}</button>`:''}<button class="pb btn" data-a="demol">Enderroca</button><button class="pb btn" data-a="desel">Tanca</button></div>`;if(canUp(b))h+=`<p class="mut">Nivell ${lv(b)+1}: ${upTxt(b)}.</p>`}}
  else if(tool)h=`<h2>${tName(tool)}</h2><p class="mut">${TOOLN[tool]?TOOLN[tool][1]:BD[tool].d}</p><p class="mut">${tool=='wall'?'Arrossega per fer trams. ':''}Queda seleccionat per construir-ne més. Clic dret o Esc per deixar-lo.</p>`;
  setHTML($('#cSel'),h);
  const col=S.appr>=55?'#9bd660':S.appr>=30?'#eab93a':'#e2603f';
@@ -704,7 +742,9 @@ function ui(){
  setHTML($('#cLog'),'<h2>Crònica</h2><ol class="log">'+S.log.map(t=>`<li>${t}</li>`).join('')+'</ol>');
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,b=S.bs.find(o=>o.id===sel);
- if(k=='pause'&&b){b.pause=!b.pause;assign()}else if(k=='demol'&&b)remove(b,true);else if(k=='desel')sel=null;else if(k=='upg'&&b)upgrade(b);
+ if(/^go\d+$/.test(k)){const g=bById(+k.slice(2));if(g){sel=g.id;tool=null;cam.z=Math.max(cam.z,2.2);focus(g.x+.5,g.y+.5)}}
+ else if(k=='pri'&&b){b.pri=!b.pri;assign();msg(b.pri?BD[b.type].n+': prioritat alta, s\'omplirà primer.':BD[b.type].n+': prioritat normal.')}
+ else if(k=='pause'&&b){b.pause=!b.pause;assign();scanIssues()}else if(k=='demol'&&b)remove(b,true);else if(k=='desel')sel=null;else if(k=='upg'&&b)upgrade(b);
  else if(k=='mil+'){S.mil=Math.min(S.mil+1,S.fam,milMax());assign()}else if(k=='mil-'){S.mil=Math.max(0,S.mil-1);assign()}
  else if(/^merc\d$/.test(k)){const [n,c,t]=MERC[+k[4]];if(S.r.plata>=c){S.r.plata-=c;S.merc+=n;msg(`Has contractat ${n} mercenaris (${t.toLowerCase()}) fins al final de la propera batalla.`)}}
  else if(k.startsWith('tax'))S.tax=+k[3];
@@ -720,7 +760,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a
 function tileAt(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width,x=Math.floor(((e.clientX-r.left)*d-ox)/T),y=Math.floor(((e.clientY-r.top)*d-oy)/T);return inb(x,y)?{x,y}:null}
 function placeAt(p,quiet){const d=BD[tool];if(!afford(d.c)){if(!quiet)msg('No tens prou recursos per a: '+d.n+'.');return false}if(!canPlace(tool,p.x,p.y)){if(!quiet)msg("Cal una casella d'herba lliure.");return false}
  for(const k in d.c)S.r[k]-=d.c[k];build(tool,p.x,p.y);S.st.b[tool]=(S.st.b[tool]||0)+1;if(S.spot&&S.spot.x==p.x&&S.spot.y==p.y)S.spot=null;
- if(tool=='quarry'&&!countR(p.x,p.y,2,2))msg('Atenció: aquesta pedrera no té pedra a prop.');assign();return true}
+ if(tool=='quarry'&&!countR(p.x,p.y,2,2))msg('Atenció: aquesta pedrera no té roques a 2 caselles.');assign();scanIssues();return true}
 const PT=new Map();let drag=null,pinch=0;
 cv.addEventListener('pointerdown',e=>{if(e.button==2)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,moved:false,paint:false};
  if(PT.size==2){const [a,b]=[...PT.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);drag.moved=true;drag.paint=false;return}
@@ -772,7 +812,7 @@ function startScreen(v){if(S)S.run=false;tip.hidden=true;const sb=$('#sbox');
   preview($('#prev'),genMap(MO))}
  else sb.innerHTML=`<canvas class="crest" id="crest" width="8" height="8"></canvas><h2>Manel Lord</h2><p class="sub">Funda un poble. Sobreviu als hiverns. Fes-ne una vila.</p>
   <div class="smenu">${started&&S.fam>0?'<button class="pb on" data-a="cont">Continua la partida</button>':''}
-  <button class="pb${started&&S.fam>0?'':' on'}" data-a="setup">Partida nova</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:12px 0 0">Versió 2.0 · millores, torres, muralles i sembrador</p>`;
+  <button class="pb${started&&S.fam>0?'':' on'}" data-a="setup">Partida nova</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:12px 0 0">Versió 2.2 · feines estables, avisos i mòbil</p>`;
  const c=$('#crest');if(c)c.getContext('2d').drawImage(IMG.crest,0,0);
  $('#start').hidden=false}
 function closeStart(){$('#start').hidden=true;S.run=true;ui()}
