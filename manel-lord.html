@@ -348,9 +348,10 @@ const capH=()=>S.bs.reduce((a,b)=>a+(b.type=='house'?lv(b):0),0);
 const milMax=()=>3+S.bs.reduce((a,b)=>a+(b.type=='barr'?6+3*(lv(b)-1):0),0);
 const bById=id=>S.BI.get(id);
 let TLdirty=true;
-function setT(k,v){if(S.t[k]!==v){if(S.t[k]==1||v==1){S.passDirty=true;S.dfDirty=true}S.t[k]=v;TLdirty=true}}
+const TLD=new Set();
+function setT(k,v){if(S.t[k]!==v){const o=S.t[k];S.t[k]=v;if(o==1||v==1){S.passDirty=true;S.dfDirty=true;if((o==1&&v==0)||(o==0&&v==1))TLD.add(k);else TLdirty=true}else TLdirty=true}}
 function newGame(d){
- const g=genMap(MO),D=DIFF[d];W=g.w;H=g.h;const t=g.t,cx=g.cx,cy=g.cy;TL=null;
+ const g=genMap(MO),D=DIFF[d];W=g.w;H=g.h;const t=g.t,cx=g.cx,cy=g.cy;TL=null;TJ=null;
  cam={x:cx+1,y:cy+1,z:ZS[MO.size]};
  const m=v=>Math.round(v*D.res);
  S={t,occ:new Int16Array(W*H).fill(-1),fld:new Int16Array(W*H).fill(-1),bs:[],BI:new Map(),nid:0,cx,cy,diff:d,F:[],fid:0,
@@ -704,7 +705,8 @@ $('#face').getContext('2d').drawImage(IMG.lord,0,0);
 
 /* ---- dibuix ---- */
 const cv=$('#map'),ctx=cv.getContext('2d');let T=16,ox=0,oy=0;
-function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);layout()}
+const DPR=()=>Math.min(2,devicePixelRatio||1),CR=()=>cv.width/Math.max(1,cv.getBoundingClientRect().width);
+function resize(){const r=cv.getBoundingClientRect(),d=DPR();cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);layout()}
 const ZMAX=()=>Math.max(4,W/10);
 function layout(){const base=Math.min(cv.width/W,cv.height/H),zmin=(typeof MOB=='function'&&MOB())?Math.max(cv.width/W,cv.height/H)/base:1;cam.z=Math.max(zmin,Math.min(Math.max(ZMAX(),zmin),cam.z));T=Math.max(2,Math.round(base*cam.z));
  const vw=cv.width/T,vh=cv.height/T;cam.x=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,cam.x));cam.y=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,cam.y));
@@ -713,7 +715,7 @@ function zoomAt(f,px,py){if(px==null){px=cv.width/2;py=cv.height/2}const wx=(px-
 function focus(x,y){cam.x=x;cam.y=y;layout()}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const GR=[['#5c9c3e','#55933a'],['#6ea442','#669b3d'],['#a39540','#998b3a'],['#dfe6ea','#d2dadf']];
-let TL=null,TLT=null,TLkey='',TS=8;
+let TL=null,TLT=null,TLkey='',TS=8,TJ=null;
 const hsh=(x,y)=>(((x*73856093)^(y*19349663))>>>0)%9973;
 function treeArt(x,y,se){const h=hsh(x,y),pine=h%5==0;if(se==3)return pine||h%3==0?ART.snowpine:ART.dead;if(pine)return h%2?ART.pine0:ART.pine1;if(se==2)return h%4?ART.autumn:ART.tree1;if(se==0&&h%14==0)return ART.pink;return [ART.tree0,ART.tree1,ART.tree2][h%3]}
 function fieldArt(se,dd){return se==0?(dd<4?ART.plowed:ART.sprouts):se==1?ART.wheat:se==2?(dd<4?ART.golden:ART.plowed):ART.snow1}
@@ -722,19 +724,27 @@ function fitAt(c,img,X,Y,s,sc){const w=s*sc,h=w*img.height/img.width;c.drawImage
 function terrain(){const se=season(),dd=S.day%8,key=se+'-'+(se==2&&dd<4?1:0)+'-'+(se==0&&dd<4?1:0)+ARTOK;
  if(!ARTOK){
   if(!TL||TL.width!=W*8||TL.height!=H*8){TL=document.createElement('canvas');TL.width=W*8;TL.height=H*8;TLdirty=true}
-  if(!TLdirty&&key==TLkey)return;TLkey=key;TLdirty=false;const c=TL.getContext('2d');c.imageSmoothingEnabled=false;
+  if(TLD.size){TLdirty=true;TLD.clear()}if(!TLdirty&&key==TLkey)return;TLkey=key;TLdirty=false;const c=TL.getContext('2d');c.imageSmoothingEnabled=false;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y),X=x*8,Y=y*8,t=S.t[i];
    if(t==4){c.fillStyle=se==3?'#9cc0d8':'#3d7ab8';c.fillRect(X,Y,8,8);continue}
    c.fillStyle=GR[se][(x*7+y*13)%3?0:1];c.fillRect(X,Y,8,8);
    if(S.fld[i]>=0){const f=se==0?['#86c255','#5a8a34']:se==1?['#e3c24a','#b8962e']:se==2&&dd<4?['#e6b83c','#a8862a']:se==3?['#e8e8e0','#8a6a44']:['#9a7448','#7a5634'];c.fillStyle=f[1];c.fillRect(X,Y,8,8);c.fillStyle=f[0];for(let k=0;k<4;k++)c.fillRect(X+1,Y+1+k*2,6,1)}
    if(t==1)c.drawImage(IMG.tree,X,Y);else if(t==2)c.drawImage(IMG.stone,X,Y);else if(t==3)c.drawImage(IMG.bush,X,Y)}
   return}
- TS=Math.max(8,Math.min(40,Math.floor(Math.sqrt(6e6/(W*H)))));
- if(!TL||TL.width!=W*TS||TL.height!=H*TS){TL=document.createElement('canvas');TL.width=W*TS;TL.height=H*TS;TLT=document.createElement('canvas');TLT.width=W*TS;TLT.height=H*TS;TLdirty=true}
- if(!TLdirty&&key==TLkey)return;TLkey=key;TLdirty=false;
- const c=TL.getContext('2d'),ct=TLT.getContext('2d');c.imageSmoothingEnabled=ct.imageSmoothingEnabled=true;ct.clearRect(0,0,TLT.width,TLT.height);
+ TS=Math.max(8,Math.min(32,Math.floor(Math.sqrt(3.5e6/(W*H)))));
+ const mkc=()=>{const c=document.createElement('canvas');c.width=W*TS;c.height=H*TS;return c};
+ const sized=TL&&TL.width==W*TS&&TL.height==H*TS;
+ if((TLdirty||key!=TLkey)&&!(TJ&&TJ.key==key&&!TLdirty)){TJ={key,y:0,g:mkc(),t:mkc()};TLkey=key;TLdirty=false}
+ if(TJ){const t0=performance.now(),sync=!sized;
+  while(TJ.y<H&&(sync||performance.now()-t0<4)){terrRow(TJ.g.getContext('2d'),TJ.t.getContext('2d'),TJ.y,se,dd);TJ.y++}
+  if(TJ.y>=H){TL=TJ.g;TLT=TJ.t;TJ=null}else if(!sized)return}
+ if(!TJ&&TLD.size){const ct=TLT.getContext('2d');ct.imageSmoothingEnabled=true;
+  for(const k of TLD){const x=k%W,y=(k/W)|0,rx=(x-.25)*TS,ry=(y-.7)*TS,rw=1.5*TS,rh=1.7*TS;ct.save();ct.beginPath();ct.rect(rx,ry,rw,rh);ct.clip();ct.clearRect(rx,ry,rw,rh);
+   for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)if(S.t[idx(xx,yy)]==1)drawTreeAt(ct,treeArt(xx,yy,se),xx*TS+TS/2,yy*TS+TS*1.02,TS*1.25,0);ct.restore()}
+  TLD.clear()}}
+function terrRow(c,ct,y,se,dd){c.imageSmoothingEnabled=ct.imageSmoothingEnabled=true;
  const G=se==3?[ART.snow0,ART.snow1,ART.snow0]:[ART.grass0,ART.grass1,ART.grass2];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y),X=x*TS,Y=y*TS,t=S.t[i],h=hsh(x,y);
+ for(let x=0;x<W;x++){const i=idx(x,y),X=x*TS,Y=y*TS,t=S.t[i],h=hsh(x,y);
   if(t==4){c.drawImage(se==3?ART.water2:ART.water0,X,Y,TS+.6,TS+.6);if(h%23==0)c.drawImage(ART.lily,X,Y,TS,TS);continue}
   c.drawImage(G[h%3],X,Y,TS+.6,TS+.6);
   if(se==2){c.fillStyle='rgba(190,140,40,.16)';c.fillRect(X,Y,TS+.6,TS+.6)}
@@ -742,7 +752,6 @@ function terrain(){const se=season(),dd=S.day%8,key=se+'-'+(se==2&&dd<4?1:0)+'-'
   if(t==2)fitAt(c,[ART.rocks,ART.smallrocks,ART.boulder][h%3],X,Y,TS,1);
   else if(t==3)fitAt(c,se==3?ART.hedge:ART.berrybush,X,Y,TS,.95);
   else if(t==1)drawTreeAt(ct,treeArt(x,y,se),X+TS/2,Y+TS*1.02,TS*1.25,0)}}
-
 function drawWall(b,X,Y){if(ARTOK){const img=b.type=='gate'?ART.palgate:ART.stonewall,w=T*1.04,h=w*img.height/img.width;ctx.drawImage(img,X+T/2-w/2,Y+T-h,w,h);const mh=b.type=='gate'?50:30;if(b.hp<mh){ctx.fillStyle='rgba(30,20,15,'+(.55*(1-b.hp/mh))+')';ctx.fillRect(X+T*.2,Y+T-h*.8,T*.6,h*.7)}return}const u=T/8,n=(dx,dy)=>{if(!inb(b.x+dx,b.y+dy))return false;const o=S.occ[idx(b.x+dx,b.y+dy)];return o>=0&&isWallish(bById(o))};
  const dmg=b.hp<(b.type=='gate'?50:30);ctx.fillStyle='#5d5b58';ctx.fillRect(X+2*u,Y+2*u,4*u,5*u);
  if(n(-1,0))ctx.fillRect(X,Y+2*u,2*u,5*u);if(n(1,0))ctx.fillRect(X+6*u,Y+2*u,2*u,5*u);if(n(0,-1))ctx.fillRect(X+2*u,Y,4*u,2*u);if(n(0,1))ctx.fillRect(X+2*u,Y+7*u,4*u,u);
@@ -897,7 +906,7 @@ const PT=new Map();let drag=null,pinch=0;
 cv.addEventListener('pointerdown',e=>{if(e.button==2)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,moved:false,paint:false};
  if(PT.size==2){const [a,b]=[...PT.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);drag.moved=true;drag.paint=false;return}
  if(tool=='wall'||tool=='gate'){const p=tileAt(e);if(p){drag.paint=true;drag.last=p.x+','+p.y;placeAt(p);ui()}}});
-cv.addEventListener('pointermove',e=>{const d=devicePixelRatio||1,q=PT.get(e.pointerId);
+cv.addEventListener('pointermove',e=>{const d=CR(),q=PT.get(e.pointerId);
  if(q&&PT.size==2){q.x=e.clientX;q.y=e.clientY;const [a,b]=[...PT.values()],nd=Math.hypot(a.x-b.x,a.y-b.y),r=cv.getBoundingClientRect();if(pinch)zoomAt(nd/pinch,((a.x+b.x)/2-r.left)*d,((a.y+b.y)/2-r.top)*d);pinch=nd;return}
  if(q&&drag&&drag.paint){const p=tileAt(e);if(p&&drag.last!=p.x+','+p.y){drag.last=p.x+','+p.y;placeAt(p,true)}q.x=e.clientX;q.y=e.clientY}
  else if(q&&drag){const dx=e.clientX-q.x,dy=e.clientY-q.y;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;if(drag.moved){cam.x-=dx*d/T;cam.y-=dy*d/T;layout();cv.style.cursor='grabbing'}q.x=e.clientX;q.y=e.clientY}
@@ -905,7 +914,7 @@ cv.addEventListener('pointermove',e=>{const d=devicePixelRatio||1,q=PT.get(e.poi
 const endPt=e=>{const was=drag&&!drag.moved&&!drag.paint&&PT.size==1;PT.delete(e.pointerId);if(PT.size<2)pinch=0;cv.style.cursor='';if(was&&e.type=='pointerup')clickTile(e);if(!PT.size)drag=null};
 cv.addEventListener('pointerup',endPt);cv.addEventListener('pointercancel',endPt);
 cv.addEventListener('pointerleave',()=>{if(!PT.size){hov=null;hint()}});
-cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;zoomAt(e.deltaY<0?1.15:1/1.15,(e.clientX-r.left)*d,(e.clientY-r.top)*d)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=CR();zoomAt(e.deltaY<0?1.15:1/1.15,(e.clientX-r.left)*d,(e.clientY-r.top)*d)},{passive:false});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(tool){tool=null;S.spot=null}else sel=null;ui()});
 function clickTile(e){const p=tileAt(e);if(!p)return;hov=p;const id=S.occ[idx(p.x,p.y)],b=id>=0?bById(id):null;
  if(tool=='demol'){if(b&&b.type!='manor'){remove(b,true);float(p.x+.5,p.y,'Enderrocat','#eab93a')}}
@@ -944,7 +953,7 @@ function startScreen(v){if(S)S.run=false;tip.hidden=true;const sb=$('#sbox');
   preview($('#prev'),genMap(MO))}
  else sb.innerHTML=`<canvas class="crest" id="crest" width="8" height="8"></canvas><h2>Manel Lord</h2><p class="sub">Funda un poble. Sobreviu als hiverns. Fes-ne una vila.</p>
   <div class="smenu">${started&&S.fam>0?'<button class="pb on" data-a="cont">Continua la partida</button>':''}
-  <button class="pb${started&&S.fam>0?'':' on'}" data-a="setup">Partida nova</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:12px 0 0">Versió 3.0 · gràfics nous i animats</p>`;
+  <button class="pb${started&&S.fam>0?'':' on'}" data-a="setup">Partida nova</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:12px 0 0">Versió 3.1 · més fluid amb pobles grans</p>`;
  const c=$('#crest');if(c)c.getContext('2d').drawImage(IMG.crest,0,0);
  $('#start').hidden=false}
 function closeStart(){$('#start').hidden=true;S.run=true;ui()}
