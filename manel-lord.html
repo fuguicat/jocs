@@ -48,12 +48,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .trk{list-style:none;margin:8px 0;padding:0;display:grid;gap:3px}
 .trk button{width:100%;text-align:left;min-height:34px;padding:3px 9px;font-size:14px}
 .own{display:flex;justify-content:center;width:100%;min-height:38px;align-items:center;font-size:14px;cursor:pointer}
-@media(max-width:760px){.mbtn{min-width:44px;height:42px}.mp{top:auto;bottom:12px;right:12px;left:12px;width:auto}}
+@media(max-width:760px),(max-height:500px){.mbtn{min-width:44px;height:42px}.mp{top:auto;bottom:12px;right:12px;left:12px;width:auto}}
 
 .chip .l{display:none}
 @media(max-width:1350px){.res{order:9;flex-basis:100%}.date{margin-left:auto}}
 @media(max-width:1000px) and (min-width:761px){.date{font-size:14px;padding:4px 6px}.spd button{min-width:34px}.chip{font-size:13px;padding:2px 6px 2px 4px}}
-@media(max-width:760px){.top{gap:6px}.res{flex-basis:100%;order:3}.spd button,.menu{min-width:44px;height:42px}}
+@media(max-width:760px),(max-height:500px){.top{gap:6px}.res{flex-basis:100%;order:3}.spd button,.menu{min-width:44px;height:42px}}
 
 </style>
 <header class="top">
@@ -62,7 +62,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  <div class="date" id="date"></div>
  <div class="spd" id="spd"><button class="pb" data-s="0" data-tip="Pausa (Espai)">II</button><button class="pb on" data-s="1" data-tip="Velocitat normal">▶</button><button class="pb" data-s="2" data-tip="Ràpid">▶▶</button><button class="pb" data-s="4" data-tip="Molt ràpid">▶▶▶</button></div>
  <button class="pb mbtn" id="musB" data-tip="Música">♪</button>
- <button class="pb menu" id="menuB" data-tip="Torna a la pantalla d&#39;inici (pausa el joc)">⌂ Inici</button>
+ <button class="pb menu" id="menuB" data-tip="Torna a la pantalla d&#39;inici (pausa el joc)">⌂<span class="mtxt"> Inici</span></button>
+ <button class="pb mbtn" id="panB" aria-label="Panell">☰</button>
 </header>
 
 <style>
@@ -90,7 +91,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .bt .co .ri{width:12px;height:12px;vertical-align:-1px}
 .bt.no{opacity:.45}
 @media(max-height:720px) and (min-width:761px){.grp>small{display:none}.bt{min-height:46px;padding:2px}.bt canvas{width:24px;height:24px}.adv{padding:4px 10px}.adv .face{width:28px;height:28px}.adv button{min-height:32px}.top h1{font-size:20px}}
-@media(max-width:760px){.bt{min-width:66px}.bt .nm{display:block;font-size:12px}.adv{flex-wrap:wrap}.adv p{min-width:60%}.bar{justify-content:center}}
+@media(max-width:760px),(max-height:500px){.bt{min-width:66px}.bt .nm{display:block;font-size:12px}.adv{flex-wrap:wrap}.adv p{min-width:60%}.bar{justify-content:center}}
 .tip{position:fixed;z-index:20;pointer-events:none;background:#1a120a;border:2px solid var(--gold);border-radius:5px;padding:5px 9px;font-size:14px;max-width:260px;box-shadow:0 3px 0 var(--edge)}
 .tip b{font-family:"Pixelify Sans",monospace;color:var(--gold)}
 .tip[hidden]{display:none}
@@ -136,9 +137,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .leg li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center}
 .leg canvas{width:26px;height:26px;image-rendering:pixelated;border-radius:3px}
 .leg b{font-weight:600}
-@media(max-width:760px){body{display:block;height:auto}.main{grid-template-columns:1fr}.fig{flex:none;aspect-ratio:3/2;min-height:0}.side{border-left:0;border-top:3px solid var(--edge)}.tab{min-height:44px}}
+
 </style>
-<aside class="side">
+<aside class="side" id="side"><div class="shead"><span>Panell del poble</span><button class="pb" id="sideX" aria-label="Tanca el panell">✕</button></div>
  <div class="tabs" role="tablist" id="tabs"><button class="pb tab on" data-tab="poble">Poble<i></i></button><button class="pb tab" data-tab="def">Defensa<i></i></button><button class="pb tab" data-tab="eco">Comerç<i></i></button><button class="pb tab" data-tab="leg">Llegenda<i></i></button></div>
  <div class="pane" id="p-poble"><div class="card" id="cSel"></div><div class="card" id="cObj"></div><div class="card" id="cApp"></div><div class="card" id="cLog"></div></div>
  <div class="pane" id="p-def" hidden><div class="card" id="cDef"></div></div>
@@ -174,6 +175,33 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .how h3{font-family:"Pixelify Sans",monospace;color:var(--gold);margin:0 0 4px;font-size:22px;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(10,14,6,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:11}
 .modal[hidden]{display:none}
+
+#panB,.shead{display:none}
+@media(max-width:760px),(max-height:500px){
+ html,body{height:100%;overflow:hidden}
+ body{display:flex;flex-direction:column;height:100dvh}
+ .top{padding:4px 6px;gap:4px}.top h1{display:none}.mtxt{display:none}
+ .date{font-size:12px;padding:3px 5px;margin-left:0;margin-right:auto;white-space:nowrap}
+ .spd button,.menu,.mbtn,#panB{min-width:31px;height:36px;padding:0 3px;font-size:12px}.spd{gap:2px}#panB{display:block;font-size:17px}
+ .res{gap:3px}.chip{font-size:13px;padding:1px 5px 1px 3px;gap:3px}.chip .ri{width:14px;height:14px}
+ .main{display:flex;flex-direction:column;flex:1;min-height:0;height:auto}
+ .mapw{flex:1;min-height:0}.fig{flex:1;aspect-ratio:auto;min-height:0}
+ .zoom{right:6px;top:6px;gap:3px}.zoom .pb{width:34px;height:34px;font-size:17px}
+ .toast{font-size:13px;top:6px;max-width:70%}.hint{font-size:12px;left:6px;bottom:6px}
+ .adv{padding:4px 6px;gap:6px;flex-wrap:nowrap}.adv .face{width:26px;height:26px}
+ .adv p{font-size:12.5px;line-height:1.25;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.adv p b{display:none}
+ .adv button{min-height:34px;padding:2px 8px;font-size:13px;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:3px;padding:4px 5px 6px}
+ .grp,.grp>div{display:contents}.grp>small{display:none}
+ .bt{min-width:0;min-height:44px;padding:2px 0;gap:0}.bt canvas{width:24px;height:24px}.bt .nm{display:none}
+ .bt .co{font-size:11px;gap:1px;padding:0}.bt .co .ri{width:10px;height:10px}.bt .co span:nth-child(n+2){display:none}
+ .side{position:fixed;left:0;right:0;bottom:0;height:64dvh;z-index:8;border-left:0;border-top:3px solid var(--gold);border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.6);transform:translateY(105%);transition:transform .25s}
+ .side.open{transform:none}
+ .shead{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 12px;background:#221a10;font-family:"Pixelify Sans",monospace;color:var(--gold)}
+ .shead .pb{width:40px;height:36px;font-size:16px}
+ .tab{min-height:40px}
+}
+@media(max-height:520px){.adv{display:none}.bar{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}.bt{min-height:38px}.bt canvas{width:20px;height:20px}.bt .co{display:none}.res{order:0;flex-basis:auto}}
 </style>
 <div class="start" id="start">
  <div class="sbox" id="sbox"></div>
@@ -541,7 +569,7 @@ function advice(){
  return{t:`El poble va bé. Continua creixent i completant missions.`,tool:'house'}}
 const tName=t=>TOOLN[t]?TOOLN[t][0]:BD[t].n;
 function doAdvice(){const A=ADV;if(!A)return;
- if(A.a=='arm'){const B=S.bandits;S.mil=Math.min(milMax(),S.fam,Math.max(S.mil,B?Math.ceil(B.str):3));assign();setTab('def')}
+ if(A.a=='arm'){const B=S.bandits;S.mil=Math.min(milMax(),S.fam,Math.max(S.mil,B?Math.ceil(B.str):3));assign();setTab('def');if(MOB())side.classList.add('open')}
  else if(A.a=='unarm'){S.mil=0;assign()}
  else if(A.tool){tool=A.tool;sel=null;S.spot=A.tool=='wall'?null:bestSpot(A.tool);if(S.spot)focus(S.spot.x+.5,S.spot.y+.5);else if(A.tool!='wall')msg('No trobo cap lloc bo per a: '+tName(A.tool)+'.');if(BD[A.tool]&&!afford(BD[A.tool].c))msg('Encara no tens prou recursos per a: '+tName(A.tool)+'.')}
  ui()}
@@ -552,7 +580,7 @@ $('#face').getContext('2d').drawImage(IMG.lord,0,0);
 const cv=$('#map'),ctx=cv.getContext('2d');let T=16,ox=0,oy=0;
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);layout()}
 const ZMAX=()=>Math.max(4,W/10);
-function layout(){const base=Math.min(cv.width/W,cv.height/H);cam.z=Math.max(1,Math.min(ZMAX(),cam.z));T=Math.max(2,Math.round(base*cam.z));
+function layout(){const base=Math.min(cv.width/W,cv.height/H),zmin=(typeof MOB=='function'&&MOB())?Math.max(cv.width/W,cv.height/H)/base:1;cam.z=Math.max(zmin,Math.min(Math.max(ZMAX(),zmin),cam.z));T=Math.max(2,Math.round(base*cam.z));
  const vw=cv.width/T,vh=cv.height/T;cam.x=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,cam.x));cam.y=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,cam.y));
  ox=Math.round(cv.width/2-cam.x*T);oy=Math.round(cv.height/2-cam.y*T)}
 function zoomAt(f,px,py){if(px==null){px=cv.width/2;py=cv.height/2}const wx=(px-ox)/T,wy=(py-oy)/T;cam.z*=f;layout();cam.x=wx-(px-cv.width/2)/T;cam.y=wy-(py-cv.height/2)/T;layout()}
@@ -642,10 +670,10 @@ function ui(){
  setHTML($('#res'),chip('fam',S.fam+'/'+cap,homeless>0,'Famílies / places a les cases')+chip('appr',Math.round(S.appr)+'%',S.appr<30,'Cal '+DIFF[S.diff].join+'% perquè arribin famílies')+
   ['fusta','pedra','llenya'].map(k=>chip(k,F(S.r[k]),k=='llenya'&&se>=2&&S.r.llenya<S.fam*3,k=='llenya'?"Es crema a l'hivern":'')).join('')+
   FOOD.map(k=>chip(k,F(S.r[k]),S.short.food,'Menjar total: '+F(food)+' (uns '+F(food/Math.max(.1,S.fam*DIFF[S.diff].eat))+' dies)')).join('')+chip('plata',F(S.r.plata),false,'Impostos, mercat, missions i botí'));
- setHTML($('#date'),SEAS[se]+' · any '+year()+' · dia '+(S.day%8+1)+'/8');
+ setHTML($('#date'),MOB()?['Prim.','Estiu','Tard.','Hivern'][se]+' A'+year()+' · '+(S.day%8+1)+'/8':SEAS[se]+' · any '+year()+' · dia '+(S.day%8+1)+'/8');hint();
  bar.querySelectorAll('.bt').forEach(b=>{const k=b.dataset.t;b.classList.toggle('on',tool==k);b.classList.toggle('no',!!BD[k]&&!afford(BD[k].c))});
  ADV=advice();setHTML($('#advT'),'<b>Conseller</b>'+ADV.t);
- $('#advB').textContent=ADV.b||(tool===ADV.tool?'Seleccionat':'Mostra-m\'ho: '+tName(ADV.tool));
+ $('#advB').textContent=ADV.b||(tool===ADV.tool?'Seleccionat':(MOB()?'▶ ':'Mostra-m\'ho: ')+tName(ADV.tool));
  const act=[];MIS.forEach((m,i)=>{if(!S.md[i]&&act.length<3)act.push(m)});const nd=S.md.filter(Boolean).length;
  setHTML($('#cObj'),`<h2>Missions <span class="mut" style="font-family:Signika">${nd}/${MIS.length}</span></h2><ul class="obj">${act.map(m=>`<li>${m[0]} <span class="rw">${rwTxt(m[2])}</span></li>`).join('')}</ul><p class="mut">Objectiu: 25 famílies i una església per ser vila.</p>${S.idle?`<p class="mut">${S.idle} famílies sense feina.</p>`:''}`);
  const b=S.bs.find(o=>o.id===sel);let h='';
@@ -711,11 +739,12 @@ function clickTile(e){const p=tileAt(e);if(!p)return;hov=p;const id=S.occ[idx(p.
  if(tool=='demol'){if(b&&b.type!='manor'){remove(b,true);float(p.x+.5,p.y,'Enderrocat','#eab93a')}}
  else if(tool=='upg'){if(b)upgrade(b);if(S.spot&&S.spot.t=='upg')S.spot=bestSpot('upg')}
  else if(tool)placeAt(p);
- else{sel=b?id:null;if(sel!==null)setTab('poble')}
+ else{sel=b?id:null;if(sel!==null){setTab('poble');if(MOB())side.classList.add('open')}}
  hint();ui()}
-function hint(){let t='';if(hov){const d=BD[tool],b=bById(S.occ[idx(hov.x,hov.y)]);
+function hint(){let t='';if(tool&&!hov){t=tName(tool)+(BD[tool]?' · '+Object.entries(BD[tool].c).map(([k,v])=>v+' '+k).join(', '):'')+(MOB()?' · torna a tocar el botó per deixar-lo':' · clic dret o Esc per deixar-lo')}if(hov){const d=BD[tool],b=bById(S.occ[idx(hov.x,hov.y)]);
  if(d&&d.r){const v=tool=='gath'?3:tool=='quarry'?2:tool=='forest'?0:1;t=tool=='tower'?'Torre: abast de '+d.r+' caselles':tool=='forest'?'Sembrador: '+freeAround(hov.x,hov.y,4)+' caselles lliures per plantar':d.n+': '+countR(hov.x,hov.y,d.r,v)+' '+['','arbres','vetes de pedra','arbustos'][v]+" a l'abast"}
  else if(tool=='upg'){t=b?(canUp(b)?BD[b.type].n+' → nivell '+(lv(b)+1)+': '+Object.entries(upCost(b)).map(([k,v])=>v+' '+k).join(', '):BD[b.type].n+': no es pot millorar més'):'Toca un edifici per millorar-lo'}
+ else if(tool&&BD[tool])t=tName(tool)+' · '+Object.entries(BD[tool].c).map(([k,v])=>v+' '+k).join(', ');
  else if(!tool){const B=S.bandits;
   if(B&&Math.hypot(B.x-hov.x-.5,B.y-hov.y-.5)<1.3)t='Bandits · força '+Math.ceil(B.str);
   else if(b)t=BD[b.type].n+(UPG.has(b.type)?' (nivell '+lv(b)+')':'')+(b.type=='house'?' · '+S.F.filter(f=>f.home===b.id).length+'/'+lv(b)+' famílies':'')+(BD[b.type].w?' · '+b.wk+'/'+slots(b)+' treballadors':'')+(b.type=='wall'?' · resistència '+Math.ceil(b.hp):'');
@@ -723,6 +752,8 @@ function hint(){let t='';if(hov){const d=BD[tool],b=bById(S.occ[idx(hov.x,hov.y)
  $('#hint').textContent=t}
 $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.s;$('#spd').querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b))});
 $('#menuB').addEventListener('click',()=>startScreen('menu'));
+const MOB=()=>innerWidth<=760||innerHeight<=500;const side=$('#side');
+$('#panB').addEventListener('click',()=>side.classList.toggle('open'));$('#sideX').addEventListener('click',()=>side.classList.remove('open'));
 $('#zIn').addEventListener('click',()=>zoomAt(1.4));$('#zOut').addEventListener('click',()=>zoomAt(1/1.4));$('#zFit').addEventListener('click',()=>{cam.z=1;layout()});$('#zHome').addEventListener('click',()=>{cam.z=Math.max(cam.z,2);focus(S.cx+1,S.cy+1)});
 document.addEventListener('keydown',e=>{if(!$('#start').hidden||e.target.tagName=='INPUT')return;const k=e.key,P=3;if(k=='+'||k=='=')zoomAt(1.25);else if(k=='-')zoomAt(.8);else if(k=='0'){cam.z=1;layout()}else if(k=='c'||k=='C'){cam.z=Math.max(cam.z,2);focus(S.cx+1,S.cy+1)}else if(k=='ArrowLeft'||k=='a'){cam.x-=P;layout()}else if(k=='ArrowRight'||k=='d'){cam.x+=P;layout()}else if(k=='ArrowUp'||k=='w'){e.preventDefault();cam.y-=P;layout()}else if(k=='ArrowDown'||k=='s'){e.preventDefault();cam.y+=P;layout()}
  if(e.key=='Escape'){tool=null;sel=null;S.spot=null;ui()}else if(e.key==' '&&e.target===document.body){e.preventDefault();const bs=$('#spd').querySelectorAll('button');(spd?bs[0]:bs[1]).click()}});
