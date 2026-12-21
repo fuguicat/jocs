@@ -168,7 +168,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .start[data-v=menu]{align-items:flex-end;padding-bottom:11vh}
 .start[data-v=menu] .sbox{width:min(380px,90vw);background:rgba(36,27,17,.84);backdrop-filter:blur(3px)}
 .start.splash{cursor:pointer}
-.start.splash .sbox{opacity:0;transform:translateY(24px);pointer-events:none}
+.start.splash .sbox{opacity:0;transform:translateY(24px);pointer-events:none;visibility:hidden;transition:none}
 .world{display:block;width:100%;max-width:min(100%,calc(38dvh * 1.25));margin:0 auto;aspect-ratio:5/4;border:3px solid var(--edge);border-radius:6px;cursor:pointer;touch-action:manipulation}
 .zinfo{text-align:left;font-size:14px;line-height:1.35;background:#1f170e;border:2px solid var(--edge);border-radius:6px;padding:6px 10px;margin:6px 0}
 .zinfo b.zn{font-family:"Pixelify Sans",monospace;color:var(--gold);font-size:18px}
@@ -226,7 +226,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 }
 @media(max-height:520px){.adv{display:none}.bar{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}.bt{min-height:38px}.bt canvas{width:20px;height:20px}.bt .co{display:none}.res{order:0;flex-basis:auto}}
 </style>
-<div class="start" id="start" data-v="menu"><div class="sbg" id="sbg"></div><div class="cover" id="cover" role="img" aria-label="Portada de Manel Lords"></div><div class="sbox" id="sbox"></div></div>
+<div class="start splash" id="start" data-v="menu"><div class="sbg" id="sbg"></div><div class="cover" id="cover" role="img" aria-label="Portada de Manel Lords"></div><div class="sbox" id="sbox"></div></div>
 <div class="modal" id="modal" hidden><div class="sbox" id="mbox"></div></div>
 
 <script>
@@ -341,7 +341,13 @@ const BD={
  chick:{n:'Galliner',c:{fusta:5},w:1,r:5,d:'Les gallines ponen ous cada dia i adoben els camps propers (+15% de gra).'},
  wall:{n:'Muralla',c:{fusta:1,pedra:1},w:0,d:"Els bandits l'han de trencar per passar. Arrossega per fer-ne trams."},
  church:{n:'Església',c:{fusta:10,pedra:15,plata:20},w:0,d:"+12 d'aprovació. Imprescindible per ser vila."},
- manor:{n:'Casa senyorial',c:{},w:0,d:'El teu casal. Aquí es reuneix la milícia.'}};
+ manor:{n:'Casa senyorial',c:{},w:0,d:'El teu casal. Aquí es reuneix la milícia.'},
+ rmanor:{n:'Castell del rival',c:{},w:0,d:"El casal del senyor rival. D'aquí surten els seus soldats."},
+ rhouse:{n:'Casa del rival',c:{},w:0,d:'Hi viuen famílies del senyor rival.'},
+ rfarm:{n:'Granja del rival',c:{},w:0,d:'Dona menjar al poble rival.'},
+ rwood:{n:'Llenyataires del rival',c:{},w:0,d:'Talla el bosc per al poble rival.'},
+ rtower:{n:'Torre del rival',c:{},w:0,d:'Defensa el poble rival quan l\'ataques.'}};
+const RVT={rmanor:'manor',rhouse:'house',rfarm:'farm',rwood:'wood',rtower:'towerw'};
 const TOOLN={demol:['Enderroca','Treu un edifici i recupera la meitat del cost.'],upg:['Millora','Toca un edifici per pujar-lo de nivell (fins al 3).']};
 const UPG=new Set(['keeper','house','wood','forest','gath','hunt','farm','quarry','fire','market','barr','tower','towerw','pigs','chick']);
 const GROUPS=[['Llar',['house']],['Recursos',['wood','forest','quarry','fire']],['Menjar',['gath','hunt','keeper','farm','pigs','chick']],['Serveis',['well','market','church']],['Defensa',['barr','towerw','tower','wall','gate']],['Eines',['upg','demol']]];
@@ -357,7 +363,7 @@ const SIZES=[[28,18,'Petit'],[36,24,'Mitjà'],[52,34,'Gran'],[72,46,'Enorme'],[1
 const ZS=[1,1,1.8,2.6,3.6,5];
 const RES=[{n:'Pocs',f:.55},{n:'Normals',f:1},{n:'Molts',f:1.7}];
 const WAT=[{n:'Sec',riv:0,lak:0},{n:'Normal',riv:1,lak:.6},{n:'Molta',riv:2,lak:2.5}];
-const MO={size:1,res:1,water:1,seed:Math.floor(Math.random()*99999)};
+const MO={size:4,res:2,water:1,rival:0,seed:Math.floor(Math.random()*99999)};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function genMap(o){const [w,h]=SIZES[o.size],M=rng(o.seed*7919+o.size*13+o.res*101+o.water*1009),rr=(a,b)=>a+Math.floor(M()*(b-a+1)),t=new Uint8Array(w*h),I=(x,y)=>y*w+x,ok=(x,y)=>x>=0&&y>=0&&x<w&&y<h;
  const cx=Math.floor(w/2)-1,cy=Math.floor(h/2)-1,area=w*h/864,rf=RES[o.res].f,wa=WAT[o.water];
@@ -398,7 +404,7 @@ function newGame(d){
   bandits:null,nextRaid:D.first+ri(0,5),won:false,run:false,log:[],short:{food:false,heat:false},spot:null,DF:null,dfDirty:true,
   md:[],st:{b:{},planted:0,wins:0,harvest:0,hired:0}};
  build('manor',cx,cy);[[cx-2,cy],[cx-2,cy+1],[cx+3,cy],[cx+3,cy+1],[cx,cy+3]].slice(0,D.hs).forEach(([x,y])=>build('house',x,y));
- S.R0=g.R0;initWild();sel=null;tool=null;FL=[];ARW=[];AG.clear();TLdirty=true;assign();scanIssues();
+ S.R0=g.R0;if(MO.rival)rivalInit();initWild();sel=null;tool=null;FL=[];ARW=[];AG.clear();TLdirty=true;assign();scanIssues();
  msg('Arribes al teu nou feu amb 5 famílies.');
 }
 const season=()=>Math.floor(S.day/8)%4,year=()=>1+Math.floor(S.day/32);
@@ -409,15 +415,15 @@ function claimFields(b){const want=6+2*(lv(b)-1),r=lv(b)>=3?3:2;if(b.fields.leng
  for(let j=b.y-r;j<=b.y+r;j++)for(let i=b.x-r;i<=b.x+r;i++){if(!inb(i,j))continue;const k=idx(i,j);if(S.t[k]==0&&S.occ[k]<0&&S.fld[k]<0)c.push([k,(i-b.x)**2+(j-b.y)**2])}
  c.sort((a,b)=>a[1]-b[1]).slice(0,want-b.fields.length).forEach(([k])=>{S.fld[k]=b.id;b.fields.push(k)});TLdirty=true}
 function build(ty,x,y){
- const b={id:S.nid++,type:ty,x,y,s:ty=='manor'?2:1,wk:0,lv:1,pause:false,acc:0,crop:0,fields:[],eff:0,hp:ty=='wall'?30:ty=='gate'?50:0,cd:0};
+ const b={id:S.nid++,type:ty,x,y,s:ty=='manor'||ty=='rmanor'?2:1,ow:RVT[ty]?1:0,wk:0,lv:1,pause:false,acc:0,crop:0,fields:[],eff:0,hp:ty=='wall'?30:ty=='gate'?50:0,cd:0};
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.occ[idx(x+i,y+j)]=b.id;
  S.bs.push(b);S.BI.set(b.id,b);if(ty=='farm')claimFields(b);if(ty=='wall'||ty=='gate'){S.dfDirty=true;S.passDirty=true}return b}
-function remove(b,refund){if(b.type=='manor')return;for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.occ[idx(b.x+i,b.y+j)]=-1;b.fields.forEach(k=>S.fld[k]=-1);if(b.fields.length)TLdirty=true;
+function remove(b,refund){if(b.type=='manor'||(refund&&b.ow))return;for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.occ[idx(b.x+i,b.y+j)]=-1;b.fields.forEach(k=>S.fld[k]=-1);if(b.fields.length)TLdirty=true;
  S.bs=S.bs.filter(o=>o!==b);S.BI.delete(b.id);if(sel===b.id)sel=null;if(isWallish(b)){S.dfDirty=true;S.passDirty=true}
  if(refund)for(const k in BD[b.type].c)S.r[k]+=Math.floor(BD[b.type].c[k]/2);assign();scanIssues()}
 function upCost(b){const l=lv(b);if(b.type=='house')return l==1?{fusta:6,pedra:2}:{fusta:8,pedra:6,plata:5};const c=BD[b.type].c;return{fusta:(c.fusta||4)+2*l,pedra:3*l+(c.pedra?2:0)}}
 const canUp=b=>b&&UPG.has(b.type)&&lv(b)<3;
-const upTxt=b=>b.type=='house'?`hi podran viure ${hcap(b)+HCAP} famílies`:b.type=='barr'?'+3 places de milícia':isTower(b)?"un arquer més, més abast i més dany":b.type=='pigs'||b.type=='chick'?'+1 treballador i +25% de producció':b.type=='farm'?'+1 treballador i +2 camps':'+1 treballador i +25% per viatge';
+const upTxt=b=>b.type=='house'?`hi podran viure ${hcap(b)+HCAP} famílies`:b.type=='barr'?'+3 places de milícia':isTower(b)?"un arquer més, més abast i més dany":b.type=='pigs'||b.type=='chick'?'+1 treballador i +25% de producció':b.type=='farm'?'+1 treballador i +2 camps':b.type=='market'&&lv(b)==1?'+1 treballador i compres automàtiques':'+1 treballador i +25% per viatge';
 function upgrade(b){if(!canUp(b)){msg(b&&lv(b)>=3?'Ja és al nivell màxim.':'Aquest edifici no es pot millorar.');return}
  const c=upCost(b);if(!afford(c)){msg('Et falten recursos per millorar: '+BD[b.type].n+'.');return}
  for(const k in c)S.r[k]-=c[k];b.lv=lv(b)+1;if(b.type=='farm')claimFields(b);float(b.x+.5,b.y,'Nivell '+b.lv,'#eab93a');assign()}
@@ -611,9 +617,10 @@ function dayTick(){
   else if(S.appr<DIFF[S.diff].leave&&S.fam>0){S.fam--;msg('Descontenta, una família abandona el poble.')}}
  if(dd==7&&S.tax){const t=Math.round(S.fam*[0,1.5,3][S.tax]);S.r.plata+=t;msg('Recaptes '+t+' de plata en impostos.')}
  if(S.day==S.nextRaid&&!S.bandits)spawn();
+ autoBuy();if(S.rv)rivalTick();
  assign();scanIssues();S.day++;
  if(S.day%32==0)msg("Comença l'any "+year()+'.');
- if(!S.zone&&!S.won&&S.fam>=25&&count('church')){S.won=true;S.run=false;modal('win')}
+ if(!S.zone&&!S.rv&&!S.won&&S.fam>=25&&count('church')){S.won=true;S.run=false;modal('win')}
  if(S.zone&&!S.zwon&&zoneDone(S.zone.goal)){S.zwon=true;S.run=false;if(!CP.conq.includes(S.zone.id))CP.conq.push(S.zone.id);saveCP();modal('zone')}
  if(S.fam<=0){S.run=false;modal('lose')}
 }
@@ -637,7 +644,8 @@ function spawn(){distField();const c=[];
  const st=Math.max(2,Math.round((3+year()*2+ri(0,2))*DIFF[S.diff].band*(S.bm||1)));S.bandits={x:x+.5,y:y+.5,sx:x+.5,sy:y+.5,str:st,max:st,st:'march',clock:0,tg:null,atk:null};S.dead=0;S.milD=0;
  msg("Bandits a l'horitzó! Força: "+st+'. Han trobat un pas pel bosc.')}
 function endRaid(){S.mc={ll:0,ar:0,ca:0}}
-function winRaid(){const B=S.bandits,rw=10+year()*4;S.r.plata+=rw;B.st='leave';B.atk=null;endRaid();S.raidPen=-10;S.st.wins++;
+function gone(B){if(B&&!B.cnt){B.cnt=1;S.st.wins++}}
+function winRaid(){const B=S.bandits,rw=10+year()*4;S.r.plata+=rw;B.st='leave';B.atk=null;endRaid();S.raidPen=-10;gone(B);if(B.rv&&S.rv){const k=Math.max(1,Math.round(B.max*.3));S.rv.fam=Math.max(0,S.rv.fam-k);msg('El rival perd '+k+' famílies en la derrota.')}
  msg('Victòria! Els bandits fugen. Botí: +'+rw+' plata'+(S.dead?'. Han mort '+S.dead+' milicians.':'.'))}
 function fightStep(){const B=S.bandits,M=S.mc,barr=count('barr')>0,pm=barr?1.4:.8,arm=barr?1.6:1,atManor=Math.hypot(S.cx+1-B.x,S.cy+1-B.y)<3.2;
  const melee=(atManor?S.mil*pm+M.ll*2+M.ar*.5:0)+M.ca*3.5;
@@ -650,9 +658,9 @@ function fightStep(){const B=S.bandits,M=S.mc,barr=count('barr')>0,pm=barr?1.4:.
  else if(!atManor&&M.ca<=0){B.st='march';B.tg=null;msg('Els cavallers han caigut. Els bandits continuen cap al poble!')}
  assign()}
 function pillage(){S.r.plata*=.5;for(const k of [...FOOD,'fusta'])S.r[k]*=.6;
- const c=S.bs.filter(b=>b.type!='manor'&&!isWallish(b));
+ const c=S.bs.filter(b=>b.type!='manor'&&!b.ow&&!isWallish(b));
  if(c.length&&R()<(S.diff?.75:0)){const b=c[ri(0,c.length-1)];float(b.x+.5,b.y,'Cremat!','#ff6a3a');remove(b);msg('Els bandits saquegen el poble i cremen: '+BD[b.type].n+'.')}else msg('Els bandits saquegen els magatzems.');
- S.raidPen=25;S.bandits.st='leave';S.bandits.atk=null;endRaid()}
+ S.raidPen=25;gone(S.bandits);S.bandits.st='leave';S.bandits.atk=null;endRaid()}
 function archerMap(){const TW=S.bs.filter(isTower),m=new Map(),a=Math.ceil(S.mc.ar);TW.forEach((t,i)=>m.set(t.id,Math.floor(a/TW.length)+(i<a%TW.length?1:0)));return m}
 function update(dd){const B=S.bandits;
  for(const a of ARW){a.t+=dd*5;if(a.t>=1&&!a.hit){a.hit=1;if(B&&B.st!='leave'){B.str-=a.dmg;float(B.x,B.y-.4,'-'+a.dmg.toFixed(1),'#ffd27a');if(B.str<=B.max*.3)winRaid()}}}
@@ -669,11 +677,52 @@ function update(dd){const B=S.bandits;
   if(dM<2.2){if(S.mil+mercN()>0){B.st='fight';msg("La milícia s'enfronta als bandits!")}else pillage();return}
   if(!B.tg||Math.hypot(B.tg.x-B.x,B.tg.y-B.y)<.06){const x=Math.floor(B.x),y=Math.floor(B.y),cur=S.DF[idx(x,y)];let bn=-1,bd=cur;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(!inb(X,Y))continue;const n=idx(X,Y);if(S.DF[n]<bd){bd=S.DF[n];bn=n}}
-   if(bn<0){if(cur>=1e8){B.st='leave';msg("Els bandits s'han quedat sense pas pel bosc i se'n van.");return}B.tg={x:S.cx+1,y:S.cy+1}}
+   if(bn<0){if(cur>=1e8){B.st='leave';gone(B);msg("Els bandits s'han quedat sense pas pel bosc i se'n van.");return}B.tg={x:S.cx+1,y:S.cy+1}}
    else{const o=S.occ[bn],w=o>=0?bById(o):null;if(isWallish(w)){B.atk=w.id;return}B.tg={x:bn%W+.5,y:Math.floor(bn/W)+.5}}}
   const dx=B.tg.x-B.x,dy=B.tg.y-B.y,d=Math.hypot(dx,dy),v=Math.min(d,2*Math.max(1,(W+H)/60)*dd);if(d>0){B.x+=dx/d*v;B.y+=dy/d*v}}
  else if(B.st=='fight'){B.clock+=dd;while(B.clock>=.25&&B.st=='fight'){B.clock-=.25;fightStep()}}
- else{const dx=B.sx-B.x,dy=B.sy-B.y,d=Math.hypot(dx,dy);if(d<.5){S.bandits=null;const g=DIFF[S.diff].gap;S.nextRaid=S.day+ri(g[0],g[1])}else{const v=Math.min(d,3*Math.max(1,(W+H)/60)*dd);B.x+=dx/d*v;B.y+=dy/d*v}}}
+ else{const dx=B.sx-B.x,dy=B.sy-B.y,d=Math.hypot(dx,dy);if(d<.5){S.bandits=null;const g=DIFF[S.diff].gap;if(!B.rv&&!S.rv)S.nextRaid=S.day+ri(g[0],g[1])}else{const v=Math.min(d,3*Math.max(1,(W+H)/60)*dd);B.x+=dx/d*v;B.y+=dy/d*v}}}
+
+/* ---- senyor rival ---- */
+const RGOAL=40;
+function rivalInit(){const cx=S.cx+1,cy=S.cy+1,cand=[[.15,.2],[.85,.2],[.15,.8],[.85,.8]].map(([a,b])=>[Math.round(W*a),Math.round(H*b)]);
+ let best=cand[0],bd=-1;for(const c of cand){const d=Math.hypot(c[0]-cx,c[1]-cy);if(d>bd){bd=d;best=c}}
+ const [rx,ry]=best,Rr=6;
+ for(let y=ry-Rr-3;y<=ry+Rr+3;y++)for(let x=rx-Rr-3;x<=rx+Rr+3;x++){if(!inb(x,y))continue;const k=idx(x,y),d=Math.hypot(x+.5-rx,y+.5-ry);if(d<Rr)S.t[k]=0;else if(d<Rr+2.3&&S.t[k]!=4)S.t[k]=1}
+ S.rv={x:rx-1,y:ry-1,fam:5,gr:0,next:[44,36,28][S.diff]||36,cut:null,atkCd:0,lost:0};
+ build('rmanor',rx-1,ry-1);[[-3,0],[3,0],[0,3]].forEach(([dx,dy])=>{if(canPlace('house',rx+dx,ry+dy))build('rhouse',rx+dx,ry+dy)});
+ S.nextRaid=1e9;S.dfDirty=true;S.passDirty=true;TLdirty=true}
+const rCount=t=>S.bs.reduce((a,b)=>a+(b.type==t?1:0),0);
+const rCap=()=>5+5*rCount('rhouse');
+function rivalSpot(){const V=S.rv,cx=V.x+1,cy=V.y+1;let best=null,bd=1e9;
+ for(let r=2;r<=12&&!best;r++)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(!inb(x,y))continue;const d=Math.hypot(x-cx,y-cy);if(d>r||d<1.5)continue;const k=idx(x,y);
+  if(S.t[k]==1&&d<r-1){setT(k,0)}if(canPlace('house',x,y)&&!(V.path&&V.path.has(k))&&d<bd){bd=d;best=[x,y]}}
+ return best}
+function rivalPath(){const V=S.rv,ax=V.x+1,ay=V.y+1,bx=S.cx+1,by=S.cy+1,n=Math.ceil(Math.hypot(bx-ax,by-ay)),P=[];
+ for(let i=0;i<=n;i++){const x=Math.round(ax+(bx-ax)*i/n),y=Math.round(ay+(by-ay)*i/n);for(const [X,Y] of [[x,y],[x+1,y],[x,y+1],[x+1,y+1]])if(inb(X,Y))P.push(idx(X,Y))}V.path=new Set(P);return P}
+function rivalTick(){const V=S.rv,D=S.diff;if(V.dead)return;
+ V.gr+=[.14,.2,.26][D]||.2;while(V.gr>=1){V.gr--;if(V.fam<rCap())V.fam++}
+ if(S.day%3==1){const sp=rivalSpot();if(sp){const h=rCount('rhouse'),f=rCount('rfarm'),w=rCount('rwood'),t=rCount('rtower');
+  const ty=V.fam>=rCap()-2?'rhouse':f<Math.ceil(V.fam/8)?'rfarm':w<Math.ceil(V.fam/12)?'rwood':(t<4&&S.day>40&&t<h/4)?'rtower':'rhouse';build(ty,sp[0],sp[1]);S.dfDirty=true;S.passDirty=true}}
+ if(V.cut&&V.cut.length){let c=0;while(V.cut.length&&c<3){const k=V.cut.shift();if(S.t[k]==1){setT(k,0);c++}}if(!V.cut.length)msg("Els llenyataires del rival han obert un camí pel bosc fins al teu poble!")}
+ if(S.day>=V.next&&!S.bandits){if(S.dfDirty||!S.DF)distField();const k=idx(V.x+2,V.y+1);
+  if(S.DF[k]<1e8){const st=Math.max(3,Math.round((2+V.fam*.42)*DIFF[D].band));const x=V.x+2.5,y=V.y+1.5;
+   S.bandits={x,y,sx:x,sy:y,str:st,max:st,st:'march',clock:0,tg:null,atk:null,rv:1};S.dead=0;S.milD=0;V.next=S.day+ri(22,32);msg('El senyor rival envia '+st+' soldats contra el teu poble!')}
+  else if(!V.cut||!V.cut.length){V.cut=rivalPath().filter(k=>S.t[k]==1);V.next=S.day+2;if(V.cut.length)msg('El rival ha posat llenyataires a obrir un camí pel bosc cap al teu poble.')}
+  else V.next=S.day+1}
+ if(V.atkCd>0)V.atkCd--;
+ if(!S.rwon&&(S.fam>=RGOAL||V.fam<=0)){S.rwon=true;S.run=false;if(V.fam<=0)V.dead=1;modal('rwin')}
+ else if(!S.rwon&&!S.rlost&&V.fam>=RGOAL){S.rlost=true;S.run=false;modal('rlose')}}
+const armyPow=()=>{const barr=count('barr')>0;return S.mil*(barr?1.4:.8)+S.mc.ll*2+S.mc.ar*1.2+S.mc.ca*3.5};
+const rivDef=()=>(S.rv.fam*.38+rCount('rtower')*3)*(DIFF[S.diff].band||1);
+function attackRival(){const V=S.rv;if(!V||V.dead||V.atkCd>0||S.bandits&&S.bandits.st!='leave')return;const P=armyPow();if(P<=0){msg('Necessites milícia o mercenaris per atacar el rival.');return}
+ const ratio=P/Math.max(1,rivDef())*(.8+R()*.4),mx=V.x+1,my=V.y;V.atkCd=8;
+ if(ratio>=1){const k=Math.ceil(V.fam*.35+2),loot=20+V.fam*2;V.fam=Math.max(0,V.fam-k);S.r.plata+=loot;S.st.rwins=(S.st.rwins||0)+1;
+  const hs=S.bs.filter(b=>b.ow&&b.type!='rmanor');for(let i=0;i<Math.min(2,hs.length);i++){const b=hs[ri(0,hs.length-1)];if(S.bs.includes(b)){float(b.x+.5,b.y,'Cremat!','#ff6a3a');remove(b)}}
+  const lost=Math.floor(S.mil*.15);S.mil-=lost;S.fam-=lost;endRaid();float(mx,my,'Victòria!','#ffd27a');
+  msg(`Has atacat el rival i l'has vençut! Perd ${k} famílies. Botí: +${loot} plata${lost?'. Han mort '+lost+' milicians':''}.`)}
+ else{const lost=Math.ceil(S.mil*.5);S.mil-=lost;S.fam-=lost;endRaid();float(mx,my,'Derrota','#ff9a80');msg(`L'atac contra el rival ha fracassat${lost?': han mort '+lost+' milicians':''}. Calen més soldats.`)}
+ assign();ui()}
 
 /* ---- missions ---- */
 const MIS=[
@@ -720,11 +769,11 @@ const MIS=[
  ['Planta 60 arbres',()=>S.st.planted>=60,{plata:30}],
  ['Millora 5 cases al nivell 3',()=>S.bs.filter(b=>b.type=='house'&&lv(b)>=3).length>=5,{pedra:30}],
  ['Contracta cavallers',()=>(S.st.cav||0)>0,{plata:15}],
- ['Derrota 5 bandes de bandits',()=>S.st.wins>=5,{plata:60}],
+ ['Fes fora 5 bandes de bandits (es van sumant)',()=>S.st.wins>=5,{plata:60}],
  ['Construeix 30 trams de muralla',()=>count('wall')>=30,{pedra:30}],
  ["Arriba al 90% d'aprovació",()=>S.appr>=90,{plata:50}],
  ['Acumula 500 de plata',()=>S.r.plata>=500,{pedra:50}],
- ['Derrota 10 bandes de bandits',()=>S.st.wins>=10,{plata:100}],
+ ['Fes fora 10 bandes de bandits (es van sumant)',()=>S.st.wins>=10,{plata:100}],
  ['Arriba a 40 famílies',()=>S.fam>=40,{plata:80}],
  ['Arriba a 60 famílies',()=>S.fam>=60,{plata:150}]];
 const rwTxt=rw=>Object.entries(rw).map(([k,v])=>`+${v}${ic(k)}`).join(' ');
@@ -840,7 +889,7 @@ function draw(time){
   ctx.drawImage(img,0,0,img.width,cut,X,Yb-H2,w,H2-wd);ctx.drawImage(img,0,cut,img.width,img.height-cut,X,Yb-wd,w,wd);
   for(let k=0;k<Math.min(3,c.w);k++){const ph=((time/1000)+k*.37+c.x*.13)%1;ctx.fillStyle='rgba(225,225,225,'+(1-ph)*.6+')';ctx.fillRect(X+w*(.2+.3*k)+ph*2*u,Yb-H2-ph*6*u,u*1.5,u*1.5)}};
  const drawBld=b=>{const X=ox+b.x*T,Y=oy+b.y*T,s=T*b.s,cl=HCm.get(b.id);
-  if(cl){if(cl.anchor===b.id)drawCl(cl)}else if(isWallish(b))drawWall(b,X,Y);else drawB(IMG[b.type=='house'&&lv(b)>1?'house'+lv(b):b.type],X,Y,s);
+  if(cl){if(cl.anchor===b.id)drawCl(cl)}else if(isWallish(b))drawWall(b,X,Y);else {drawB(IMG[b.type=='house'&&lv(b)>1?'house'+lv(b):(RVT[b.type]||b.type)],X,Y,s);if(b.ow){const u2=Math.max(1,T/16);ctx.fillStyle='#3a2108';ctx.fillRect(X+s*.78,Y-s*.32,u2,s*.5);ctx.fillStyle='#c8202a';ctx.fillRect(X+s*.78+u2,Y-s*.32,s*.22,s*.16);ctx.fillStyle='#111';ctx.fillRect(X+s*.84+u2,Y-s*.28,s*.08,s*.08)}}
   if(ARTOK&&b.type=='manor'){const f=ART.flag,fh=T*.95,fw=fh*f.width/f.height;ctx.save();ctx.translate(X+s*.86,Y+s*.02);ctx.transform(1,Math.sin(time/260)*.07,0,1,0,0);ctx.scale(.82+.18*Math.sin(time/320),1);ctx.drawImage(f,0,-fh,fw,fh);ctx.restore()}
   if(b.type!='house'&&lv(b)>1){ctx.fillStyle='#f0d060';for(let k=0;k<lv(b)-1;k++)ctx.fillRect(X+u*.3+k*1.6*u,Y+s-1.4*u,u*1.2,u*1.2)}
   if(b.pause){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(X,Y,s,s)}
@@ -900,6 +949,10 @@ function paintLeg(){$('#leg').querySelectorAll('canvas').forEach(c=>{const k=c.d
  else if(k=='dot'||k=='dot2'){x.drawImage(IMG.quarry,0,0);x.fillStyle=k=='dot'?'#ff4a2a':'#f0a030';x.fillRect(5,0,3,3);x.fillStyle='#fff';x.fillRect(6,0,1,2)}else if(k=='star'){x.drawImage(IMG.wood,0,0);x.fillStyle='#f0d060';x.fillRect(0,0,2,2)}
  else if(k=='pip'){x.drawImage(IMG.wood,0,0);x.fillStyle='#f0d060';x.fillRect(0,6,1,1);x.fillRect(2,6,1,1)}
  else if(k=='spot'){x.strokeStyle='#ffe27a';x.lineWidth=1;x.strokeRect(1.5,1.5,5,5)}});}paintLeg();
+const mkLv=()=>S.bs.reduce((a,b)=>b.type=='market'?Math.max(a,lv(b)):a,0);
+function autoBuy(){if(mkLv()<2||!S.ab)return;const w=count('market',1)>0;let n=0,sp=0;
+ for(const [k,,bv] of TR){if(!S.ab[k])continue;const c=w?bv:bv+1;if(S.r[k]<5)while(S.r[k]<10&&S.r.plata>=c){S.r.plata-=c;S.r[k]+=10;sp+=c;n++}}
+ if(n)msg('Compres automàtiques del mercat: '+n+' lots per '+sp+' de plata.')}
 const TR=[['fusta',5,8],['pedra',7,11],['llenya',5,8],['baies',4,7],['carn',5,8],['gra',5,8],['ous',4,7]];
 const TN=['Herba (lliure)','Arbre: fusta i caça · no deixa passar ningú','Roques: pedra','Arbustos amb baies','Riu'];
 function refreshIcons(){paintBar();paintLeg();const m=$('#cDef');if(m)m._h='';TLdirty=true}
@@ -934,7 +987,8 @@ function ui(){
   if(d.r&&!isTower(b)&&b.type!='pigs'&&b.type!='chick'&&b.type!='keeper'){const v=b.type=='gath'?3:b.type=='quarry'?2:b.type=='forest'?0:1;h+=`<p class="mut">A l'abast: ${b.type=='forest'?freeAround(b.x,b.y,4)+' caselles lliures per plantar':countR(b.x,b.y,d.r,v)+' '+['','arbres','vetes de pedra','arbustos'][v]}</p>`}
   if(b.type=='hunt')h+=`<p class="mut">Caça al territori: ${Math.round(S.game)} / ${gameCap()}${keeperNear(b)?' · Guardabosc a prop: +30% de carn':' · Sense guardabosc a prop'}</p>`;
   if(b.type=='keeper')h+=`<p class="mut">Caça al territori: ${Math.round(S.game)} / ${gameCap()}. Els caçadors a ${BD.keeper.r+lv(b)-1} caselles porten +30% de carn.</p>`;
-  if(b.type!='manor'){h+='<div class="btns">';if(canUp(b)){const c=upCost(b);h+=`<button class="pb btn on" data-a="upg" ${afford(c)?'':'disabled'} data-tip="Nivell ${lv(b)+1}: ${upTxt(b)}">Millora ${cost(c)}</button>`}
+  if(b.ow&&S.rv)h+=`<p>Poble rival: <b>${S.rv.fam}</b> famílies</p>`;
+  if(b.type!='manor'&&!b.ow){h+='<div class="btns">';if(canUp(b)){const c=upCost(b);h+=`<button class="pb btn on" data-a="upg" ${afford(c)?'':'disabled'} data-tip="Nivell ${lv(b)+1}: ${upTxt(b)}">Millora ${cost(c)}</button>`}
    h+=`${d.w?`<button class="pb btn${b.pri?' on':''}" data-a="pri" data-tip="Les famílies lliures ompliran primer aquest edifici">★ Prioritat</button><button class="pb btn" data-a="pause">${b.pause?'Reprèn':'Atura'}</button>`:''}<button class="pb btn" data-a="demol">Enderroca</button><button class="pb btn" data-a="desel">Tanca</button></div>`;if(canUp(b))h+=`<p class="mut">Nivell ${lv(b)+1}: ${upTxt(b)}.</p>`}}
  else if(tool)h=`<h2>${tName(tool)}</h2><p class="mut">${TOOLN[tool]?TOOLN[tool][1]:BD[tool].d}</p><p class="mut">${tool=='wall'?'Arrossega per fer trams. ':''}Queda seleccionat per construir-ne més. Clic dret o Esc per deixar-lo.</p>`;
  setHTML($('#cSel'),h);
@@ -942,7 +996,7 @@ function ui(){
  setHTML($('#cApp'),`<h2>Aprovació ${Math.round(S.appr)}%</h2><div class="meter"><div style="width:${S.appr}%;background:${col}"></div></div><div class="why">${S.why.map(([t,v])=>`<span>${t}</span><b style="color:${v>0?'#9bd660':'#ff9a80'}">${v>0?'+':''}${v}</b>`).join('')}</div>`);
  const B=S.bandits,mx=milMax();
  $('.tab[data-tab=def]').classList.toggle('alert',!!B&&B.st!='leave');
- setHTML($('#cDef'),`<h2>Defensa</h2>${B?`<p class="warn">${B.st=='march'?(B.atk?'Els bandits ataquen la muralla! ':'Bandits en camí! ')+'Força '+Math.ceil(B.str):B.st=='fight'?'Batalla! Bandits: '+Math.ceil(B.str):'Els bandits fugen.'}</p>`:`<p class="mut">${S.nextRaid-S.day<=6?'Es diu que hi ha bandits a la rodalia…':'Tot tranquil.'}</p>`}
+ setHTML($('#cDef'),`${S.rv?`<h2>Senyor rival</h2><p>Objectiu: arriba a <b>${RGOAL}</b> famílies abans que ell, o destrueix-lo.</p><div class="why"><span>El teu poble</span><b>${S.fam}/${RGOAL}</b><span>Poble rival</span><b style="color:#ff9a80">${S.rv.fam}/${RGOAL}</b></div><div class="meter"><div style="width:${Math.min(100,S.fam/RGOAL*100)}%;background:var(--grn)"></div></div><div class="meter"><div style="width:${Math.min(100,S.rv.fam/RGOAL*100)}%;background:var(--red)"></div></div><p class="mut">${S.rv.cut&&S.rv.cut.length?'El rival està obrint un camí pel bosc cap a tu.':S.rv.next-S.day<=5?'Els espies diuen que el rival prepara un atac…':'El rival creix i construeix.'}</p><p>Força del teu exèrcit <b>${Math.round(armyPow())}</b> · defensa del rival <b>~${Math.round(rivDef())}</b></p><div class="btns"><button class="pb btn on" data-a="ratk" ${S.rv.atkCd>0||armyPow()<=0||(S.bandits&&S.bandits.st!='leave')?'disabled':''}>⚔ Ataca el rival${S.rv.atkCd>0?' ('+S.rv.atkCd+' dies)':''}</button><button class="pb btn" data-a="rsee">Mira el rival</button></div><p class="mut">Ataca amb la milícia i els mercenaris. Si guanyes, el rival perd famílies i edificis.</p><h2 style="margin-top:10px">Defensa</h2>`:'<h2>Defensa</h2>'}${B?`<p class="warn">${B.st=='march'?(B.atk?(B.rv?'Els soldats del rival':'Els bandits')+' ataquen la muralla! ':B.rv?'Soldats del rival en camí! ':'Bandits en camí! ')+'Força '+Math.ceil(B.str):B.st=='fight'?'Batalla! Bandits: '+Math.ceil(B.str):'Els bandits fugen.'}</p>`:`<p class="mut">${S.nextRaid-S.day<=6?'Es diu que hi ha bandits a la rodalia…':'Tot tranquil.'}</p>`}
   <p>Milícia <b>${S.mil}/${mx}</b></p><p class="mut">Els milicians no treballen mentre estan allistats.${count('barr')?'':' Sense caserna lluiten amb forques.'}</p>
   <div class="btns"><button class="pb btn" data-a="mil-" ${S.mil?'':'disabled'}>− Llicencia</button><button class="pb btn" data-a="mil+" ${S.mil<mx&&S.mil<S.fam?'':'disabled'}>+ Allista</button></div>
   <h2 style="margin-top:10px">Tria mercenaris</h2><p class="mut">Es queden fins al final de la propera batalla i no són famílies teves.</p>
@@ -951,7 +1005,7 @@ function ui(){
  document.querySelectorAll('#cDef canvas[data-mi]').forEach(c=>{if(c._d===ARTOK+1)return;c._d=ARTOK+1;paintIcon(c,IMG[c.dataset.mi],ARTOK?32:8)});
  const mk=count('market')>0,mkw=count('market',1)>0;
  setHTML($('#cEco'),`<h2>Impostos</h2><div class="btns">${['Cap (+10)','Normals','Alts (−15)'].map((t,i)=>`<button class="pb btn${S.tax==i?' on':''}" data-a="tax${i}">${t}</button>`).join('')}</div><p class="mut">Es cobren al final de cada estació.</p>
-  <h2 style="margin-top:10px">Mercat</h2>${mk?`<p class="mut">Ven o compra de 10 en 10.${mkw?'':' El mercat no té treballador: els preus són una mica pitjors.'}</p><table class="trade"><tbody>${TR.map(([k,sv,bv])=>{const v=mkw?sv:sv-1,c=mkw?bv:bv+1;return `<tr><td>${ic(k)} ${NM[k]}</td><td class="n">${Math.floor(S.r[k])}</td><td><button class="pb btn" data-a="sell-${k}" ${S.r[k]>=10?'':'disabled'} data-tip="Ven 10 ${NM[k].toLowerCase()} per ${v} de plata">Ven +${v}${ic('plata')}</button></td><td><button class="pb btn" data-a="buy-${k}" ${S.r.plata>=c?'':'disabled'} data-tip="Compra 10 ${NM[k].toLowerCase()} per ${c} de plata">Compra −${c}${ic('plata')}</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mut">Construeix un mercat per poder vendre i comprar materials.</p>'}`);
+  <h2 style="margin-top:10px">Mercat</h2>${mk?`<p class="mut">Ven o compra de 10 en 10.${mkw?'':' El mercat no té treballador: els preus són una mica pitjors.'}</p><p class="mut">${mkLv()>=2?'<b style="color:var(--gold)">Compra automàtica</b>: marca «Auto» i, quan un producte baixi de 5, el mercat en comprarà 10 perquè sempre n\'hi hagi 10.':'Millora el mercat al nivell 2 per activar les compres automàtiques.'}</p><table class="trade"><tbody>${TR.map(([k,sv,bv])=>{const v=mkw?sv:sv-1,c=mkw?bv:bv+1;return `<tr><td>${ic(k)} ${NM[k]}</td><td class="n">${Math.floor(S.r[k])}</td><td><button class="pb btn" data-a="sell-${k}" ${S.r[k]>=10?'':'disabled'} data-tip="Ven 10 ${NM[k].toLowerCase()} per ${v} de plata">Ven +${v}${ic('plata')}</button></td><td><button class="pb btn" data-a="buy-${k}" ${S.r.plata>=c?'':'disabled'} data-tip="Compra 10 ${NM[k].toLowerCase()} per ${c} de plata">Compra −${c}${ic('plata')}</button></td>${mkLv()>=2?`<td><button class="pb btn${S.ab&&S.ab[k]?' on':''}" data-a="ab-${k}" data-tip="Compra automàtica: si baixa de 5, en compra 10">Auto</button></td>`:''}</tr>`}).join('')}</tbody></table>`:'<p class="mut">Construeix un mercat per poder vendre i comprar materials.</p>'}`);
  setHTML($('#cLog'),'<h2>Crònica</h2><ol class="log">'+S.log.map(t=>`<li>${t}</li>`).join('')+'</ol>');
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,b=S.bs.find(o=>o.id===sel);
@@ -961,12 +1015,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a
  else if(k=='mil+'){S.mil=Math.min(S.mil+1,S.fam,milMax());assign()}else if(k=='mil-'){S.mil=Math.max(0,S.mil-1);assign()}
  else if(/^merc\d$/.test(k)){const m=MERC[+k[4]];if(S.r.plata>=m.c){S.r.plata-=m.c;S.mc[m.k]+=m.q;S.st.hired++;if(m.k=='ca')S.st.cav=(S.st.cav||0)+1;msg(`Has contractat ${m.q} ${m.n.toLowerCase()} fins al final de la propera batalla.`)}}
  else if(k.startsWith('tax'))S.tax=+k[3];
+ else if(k=='ratk')attackRival();else if(k=='rsee'&&S.rv){cam.z=Math.max(cam.z,1.6);focus(S.rv.x+1,S.rv.y+1)}
+ else if(k.startsWith('ab-')){const r=k.slice(3);S.ab=S.ab||{};S.ab[r]=!S.ab[r];msg(S.ab[r]?'Compra automàtica activada: '+NM[r].toLowerCase()+'.':'Compra automàtica aturada: '+NM[r].toLowerCase()+'.');if(S.ab[r])autoBuy()}
  else if(k.startsWith('sell-')||k.startsWith('buy-')){const [op,r]=k.split('-'),t=TR.find(x=>x[0]==r),w=count('market',1)>0,v=w?t[1]:t[1]-1,c=w?t[2]:t[2]+1;if(count('market')){if(op=='sell'&&S.r[r]>=10){S.r[r]-=10;S.r.plata+=v}else if(op=='buy'&&S.r.plata>=c){S.r.plata-=c;S.r[r]+=10}if(op=='sell')S.st.sold=(S.st.sold||0)+1}}
  else if(k=='new'){MO.st=MO.bu=1;newGame(diff);started=true;closeStart();musAuto()}
  else if(k=='cont'){closeStart();musAuto()}
  else if(k=='how')startScreen('how');else if(k=='back')startScreen('menu');
  else if(/^d\d$/.test(k)){diff=+k[1];startScreen('setup')}
- else if(k=='setup')startScreen('setup');else if(k=='world')startScreen('world');else if(/^w\d$/.test(k)){diff=+k[1];startScreen('world')}else if(k=='zgo')startZone(selZ);else if(k=='tomap'){$('#modal').hidden=true;startScreen('world')}else if(k=='cpreset'){CP={seed:1+Math.floor(Math.random()*99999),conq:[]};saveCP();selZ=ZSTART;startScreen('world')}else if(/^(sz|rs|wt)\d$/.test(k)){MO[{sz:'size',rs:'res',wt:'water'}[k.slice(0,2)]]=+k[2];startScreen('setup')}else if(k=='seed'){MO.seed=Math.floor(Math.random()*99999);startScreen('setup')}
+ else if(k=='setup'){MO.rival=0;startScreen('setup')}else if(k=='rsetup'){MO.rival=1;startScreen('setup')}else if(k=='world')startScreen('world');else if(/^w\d$/.test(k)){diff=+k[1];startScreen('world')}else if(k=='zgo')startZone(selZ);else if(k=='tomap'){$('#modal').hidden=true;startScreen('world')}else if(k=='cpreset'){CP={seed:1+Math.floor(Math.random()*99999),conq:[]};saveCP();selZ=ZSTART;startScreen('world')}else if(/^(sz|rs|wt)\d$/.test(k)){MO[{sz:'size',rs:'res',wt:'water'}[k.slice(0,2)]]=+k[2];startScreen('setup')}else if(k=='seed'){MO.seed=Math.floor(Math.random()*99999);startScreen('setup')}
  else if(k=='keep'){$('#modal').hidden=true;S.run=true}
  else if(k=='tomenu'){$('#modal').hidden=true;startScreen('menu')}
  ui()});
@@ -1025,7 +1081,7 @@ function saveCP(){try{localStorage.setItem('manel-campanya',JSON.stringify(CP))}
 loadCP();
 function zone(id){const x=id%ZW,y=(id/ZW)|0,sx=ZSTART%ZW,sy=(ZSTART/ZW)|0,dist=Math.abs(x-sx)+Math.abs(y-sy),M=rng(CP.seed*977+id*131),b=id==ZSTART?0:Math.floor(M()*BIO.length),bio=BIO[b];
  const size=Math.min(5,1+Math.floor(dist*.9)+(M()<.3?1:0)),n=10+dist*5+Math.floor(M()*3),gt=id==ZSTART?0:Math.floor(M()*6),wb=1+Math.ceil(dist/2),pl=100+dist*60,h3=2+dist;
- const goal=[{t:`Arriba a ${n} famílies`,k:'fam',n},{t:`Fes-te vila: ${n+5} famílies i una església`,k:'vila',n:n+5},{t:`Derrota ${wb} bandes de bandits`,k:'wins',n:wb},{t:`Acumula ${pl} de plata`,k:'plata',n:pl},{t:`Millora ${h3} cases al nivell 3`,k:'h3',n:h3},{t:`Arriba al 80% d'aprovació amb ${n} famílies`,k:'appr',n}][gt];
+ const goal=[{t:`Arriba a ${n} famílies`,k:'fam',n},{t:`Fes-te vila: ${n+5} famílies i una església`,k:'vila',n:n+5},{t:`Fes fora ${wb} bandes de bandits (es van sumant)`,k:'wins',n:wb},{t:`Acumula ${pl} de plata`,k:'plata',n:pl},{t:`Millora ${h3} cases al nivell 3`,k:'h3',n:h3},{t:`Arriba al 80% d'aprovació amb ${n} famílies`,k:'appr',n}][gt];
  return{id,x,y,dist,name:ZN[(id+CP.seed)%ZN.length],bio,b,size,goal,band:1+.15*dist}}
 const h3n=()=>S.bs.filter(b=>b.type=='house'&&lv(b)>=3).length;
 function zoneDone(g){return g.k=='fam'?S.fam>=g.n:g.k=='vila'?S.fam>=g.n&&count('church')>0:g.k=='wins'?S.st.wins>=g.n:g.k=='plata'?S.r.plata>=g.n:g.k=='h3'?h3n()>=g.n:S.appr>=80&&S.fam>=g.n}
@@ -1043,7 +1099,7 @@ function drawWorld(c){const W2=c.width=600,H2=c.height=480,x=c.getContext('2d'),
   if(selZ==id){x.strokeStyle='#ffffff';x.lineWidth=5;x.strokeRect(X+4,Y+4,cw-8,ch-8)}
   x.font='600 13px Signika,sans-serif';x.textAlign='center';const tw=x.measureText(z.name).width+10;x.fillStyle='rgba(26,18,10,.78)';x.fillRect(X+cw/2-tw/2,Y+6,tw,18);x.fillStyle=cq?'#ffe27a':'#f3e8d0';x.fillText(z.name,X+cw/2,Y+19)}
  x.strokeStyle='#5d4629';x.lineWidth=3;x.strokeRect(1.5,1.5,W2-3,H2-3)}
-function startZone(id){const z=zone(id);if(!zAvail(id)&&!CP.conq.includes(id))return;
+function startZone(id){MO.rival=0;const z=zone(id);if(!zAvail(id)&&!CP.conq.includes(id))return;
  MO.size=z.size;MO.res=z.bio.res;MO.water=z.bio.water;MO.st=z.bio.st;MO.bu=z.bio.bu;MO.seed=CP.seed*31+id;
  newGame(diff);S.zone=z;S.bm=z.band;const c=CP.conq.length;for(const k in S.r)S.r[k]=Math.round(S.r[k]*(1+.1*c));S.r.plata+=20*c;
  msg(`Comences la conquesta de ${z.name}. Objectiu: ${z.goal.t}.`);started=true;closeStart();musAuto()}
@@ -1054,7 +1110,7 @@ function startScreen(v){if(S)S.run=false;tip.hidden=true;const sb=$('#sbox'),st=
  const seg=(lab,arr,cur,key,cols)=>`<div class="dlab">${lab}</div><div class="diff" style="grid-template-columns:repeat(${cols||arr.length},1fr)">${arr.map((o,i)=>`<button class="pb${cur==i?' on':''}" data-a="${key}${i}">${o}</button>`).join('')}</div>`;
  if(v=='how')sb.innerHTML=`<div class="how"><h3>Com es juga</h3><ul><li><b>Campanya</b>: el regne és una quadrícula de 20 zones. Cada partida és una zona amb el seu objectiu; quan el compleixes la conquereixes i s'obren les zones veïnes. A la <b>partida lliure</b>, l'objectiu és arribar a 25 famílies i una església.</li><li><b>Objectiu</b>: Les <b>missions</b> et donen recompenses pel camí.</li><li><b>Construeix</b>: tria un edifici a la barra de baix i toca una casella d'herba. Queda seleccionat per fer-ne més; clic dret o Esc per deixar-lo.</li><li><b>Famílies</b>: cada família viu en una casa i treballa en un lloc. Si no hi ha famílies lliures, les feines queden buides. Veuràs cada vilatà anar a la feina, recollir, portar-ho al taller, anar a buscar menjar i tornar a casa.</li><li><b>Millores</b>: amb l'eina Millora (o des del panell de l'edifici) puges cases i tallers fins al nivell 3. Cada casa allotja 5 famílies i cada nivell de millora n'hi suma 5 més: una casa de nivell 3 allotja 15 famílies.</li><li><b>Felicitat</b>: més pous (fins a 4), més menjar guardat, més varietat i cases millorades la fan pujar.</li><li><b>Caça</b>: els caçadors esgoten els animals. El guardabosc els fa créixer i els caçadors que té a prop porten més carn.</li><li><b>Estacions</b>: la granja cull a la tardor, a l'hivern no hi ha baies i cal llenya. El sembrador replanta el bosc.</li><li><b>El bosc</b>: el poble comença en una clariana envoltada d'arbres. Els arbres no deixen passar ningú: si en tales, obres camins per als teus vilatans… i també per als bandits.</li><li><b>Defensa</b>: milícia, mercenaris (llancers, arquers o cavallers), torres de fusta o de pedra amb arquers al voltant, i muralles amb portes perquè hi passin els vilatans.</li><li><b>Mapa</b>: roda del ratolí o + / − per fer zoom, arrossega per moure't (al mòbil, pessiga i arrossega). ⌂ centra el poble.</li></ul><div class="smenu"><button class="pb" data-a="back">Tornar</button></div></div>`;
  else if(v=='setup'){MO.st=MO.bu=1;
-  sb.innerHTML=`<div class="how"><h3>Partida lliure</h3></div>${seg('Dificultat',DIFF.map(d=>d.n),diff,'d')}${seg('Mida del mapa',SIZES.map(z=>z[2]),MO.size,'sz',3)}${seg('Recursos',RES.map(z=>z.n),MO.res,'rs')}${seg('Aigua',WAT.map(z=>z.n),MO.water,'wt')}
+  sb.innerHTML=`<div class="how"><h3>${MO.rival?'Tu contra un rival':'Partida lliure'}</h3>${MO.rival?`<p class="mut" style="margin:2px 0 6px">Un altre senyor funda el seu poble a l'altra punta del mapa. Guanya qui arribi primer a ${RGOAL} famílies. T'enviarà soldats i tu el pots atacar.</p>`:''}</div>${seg('Dificultat',DIFF.map(d=>d.n),diff,'d')}${seg('Mida del mapa',SIZES.map(z=>z[2]),MO.size,'sz',3)}${seg('Recursos',RES.map(z=>z.n),MO.res,'rs')}${seg('Aigua',WAT.map(z=>z.n),MO.water,'wt')}
   <canvas class="prev" id="prev"></canvas><p class="mut" style="margin:2px 0 8px">${SIZES[MO.size][0]}×${SIZES[MO.size][1]} caselles · llavor ${MO.seed}</p>
   <div class="smenu"><button class="pb" data-a="seed">Genera un altre mapa</button><button class="pb on" data-a="new">Comença</button><button class="pb" data-a="back">Tornar</button></div>`;
   preview($('#prev'),genMap(MO))}
@@ -1068,13 +1124,15 @@ function startScreen(v){if(S)S.run=false;tip.hidden=true;const sb=$('#sbox'),st=
   const c=$('#world');drawWorld(c);c.onclick=e=>{const r=c.getBoundingClientRect(),zx=Math.floor((e.clientX-r.left)/r.width*ZW),zy=Math.floor((e.clientY-r.top)/r.height*ZH);if(zx>=0&&zy>=0&&zx<ZW&&zy<ZH){selZ=zy*ZW+zx;startScreen('world')}}}
  else sb.innerHTML=`<p class="sub" style="margin:0 0 12px">Funda un poble. Sobreviu als hiverns. Conquereix el regne.</p>
   <div class="smenu">${started&&S.fam>0?'<button class="pb on" data-a="cont">Continua la partida</button>':''}
-  <button class="pb${started&&S.fam>0?'':' on'}" data-a="world">Campanya de conquesta</button><button class="pb" data-a="setup">Partida lliure</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:10px 0 0;font-size:13px">Versió 4.4 · portada per a PC</p>`;
+  <button class="pb${started&&S.fam>0?'':' on'}" data-a="world">Campanya de conquesta</button><button class="pb" data-a="setup">Partida lliure</button><button class="pb" data-a="rsetup">Tu contra un rival</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:10px 0 0;font-size:13px">Versió 4.5 · tu contra un rival</p>`;
  $('#start').hidden=false}
 $('#start').style.setProperty('--cp',`url(${COVER})`);$('#start').style.setProperty('--cl',`url(${COVERL})`);
 function closeStart(){$('#start').hidden=true;S.run=true;ui()}
 function modal(k){const m={
  win:`<h2>Ara ets senyor d'una vila!</h2><p class="sub">Amb ${S.fam} famílies i una església, el rei reconeix el teu poble com a vila. Han passat ${year()} anys.</p><div class="smenu"><button class="pb on" data-a="keep">Continua jugant</button><button class="pb" data-a="tomenu">Pantalla d&#39;inici</button></div>`,
  lose:`<h2>El poble ha quedat buit</h2><p class="sub">Totes les famílies han marxat. El bosc recupera el terreny.</p><div class="smenu">${S.zone?'<button class="pb on" data-a="tomap">Mapa de conquesta</button>':''}<button class="pb${S.zone?'':' on'}" data-a="tomenu">Pantalla d&#39;inici</button></div>`,
+ rwin:`<h2>Has guanyat el senyor rival!</h2><p class="sub">${S.rv&&S.rv.dead?'El poble rival ha quedat buit: les seves terres són teves.':'Has arribat a '+RGOAL+' famílies abans que ell.'} Han passat ${year()} anys.</p><div class="smenu"><button class="pb on" data-a="keep">Continua jugant</button><button class="pb" data-a="tomenu">Pantalla d&#39;inici</button></div>`,
+ rlose:`<h2>El rival t'ha guanyat</h2><p class="sub">El senyor rival ha arribat a ${RGOAL} famílies abans que tu. Pots continuar jugant o tornar a provar-ho.</p><div class="smenu"><button class="pb on" data-a="keep">Continua jugant</button><button class="pb" data-a="tomenu">Pantalla d&#39;inici</button></div>`,
  zone:`<h2>Has conquerit ${S.zone?S.zone.name:''}!</h2><p class="sub">${S.zone?S.zone.goal.t:''}. ${CP.conq.length>=ZW*ZH?'Ja domines tot el regne. Ets el gran senyor de totes les terres!':`Ja tens ${CP.conq.length} de ${ZW*ZH} zones. S'obren les zones veïnes al mapa de conquesta.`}</p><div class="smenu"><button class="pb on" data-a="tomap">Mapa de conquesta</button><button class="pb" data-a="keep">Continua jugant aquí</button></div>`}[k];
  $('#mbox').innerHTML=m;$('#modal').hidden=false}
 
@@ -1144,7 +1202,7 @@ $('#mpFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)retur
  mus.own=new Audio(URL.createObjectURL(f));mus.own.loop=true;mus.ownName=f.name.replace(/\.[^.]+$/,'');mus.on=false;musPlay();e.target.value=''});
 function musAuto(){if(mus.want&&!mus.on)musPlay()}
 newGame(1);resize();ui();startScreen('menu');mpUI();
-{const st=$('#start'),end=()=>{st.classList.remove('splash');st.removeEventListener('pointerdown',end)};st.classList.add('splash');st.addEventListener('pointerdown',end);setTimeout(end,5000)}
+{const st=$('#start');let done=0,tm=0;const end=()=>{if(done)return;done=1;clearTimeout(tm);st.classList.remove('splash');st.removeEventListener('pointerdown',end)};st.addEventListener('pointerdown',end);const go=()=>{if(!tm&&!done)tm=setTimeout(end,5000)},im=new Image();im.onload=im.onerror=go;im.src=matchMedia('(max-aspect-ratio:9/10)').matches?COVER:COVERL;setTimeout(go,1500)}
 let last=performance.now();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.run&&spd>0){const dd=dt*spd/DAY;S.prog+=dd;while(S.prog>=1&&S.run){S.prog-=1;dayTick()}update(dd)}
