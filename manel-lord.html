@@ -1330,7 +1330,7 @@ requestAnimationFrame(frame);
 <style>
 /* ===== mapa a pantalla completa (v4.7) ===== */
 :root{--sw:clamp(230px,26vw,310px)}
-.fig{position:fixed!important;inset:0;z-index:0;background:#1d3410}
+.fig{position:fixed!important;inset:0;z-index:0;background:#1d3410;pointer-events:auto}.fig canvas,.zoom,.zoom .pb{pointer-events:auto}
 .top{position:fixed;top:0;left:0;right:var(--sw);z-index:5;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none;padding:8px 12px}
 .top>*{pointer-events:auto}.top>.res{pointer-events:none}.top>.res>*{pointer-events:auto}
 .top h1.logo img{filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(0,0,0,.35))}
