@@ -227,6 +227,10 @@ input[type=text],textarea{background:#fffaf0;border:3px solid var(--wd)}
 @media (max-aspect-ratio:1/1){.say span{display:none}.say{padding:.3em .55em}}
 @media (max-aspect-ratio:1/1) and (max-height:720px){#gw{display:none!important}#panel,#panel.wide{top:calc(var(--pt) + var(--sw)/2.4 + 10px)!important}}
 </style>
+<style>
+.say.on{background:#86e05e;animation:bt .9s ease-in-out infinite}
+#voice{font:400 16px/1.3 Andika,sans-serif;min-height:48px;padding:8px 10px;border:3px solid #a86b36;border-radius:14px;background:#fffaf0;color:#3a2412;max-width:100%;flex:1 1 220px}
+</style>
 <main id="panel" aria-live="polite"></main><p id="mt" role="status"></p><div id="conf" aria-hidden="true"></div>
 <section id="full" hidden aria-label="Full de comptes"><div><p id="fq"></p><button class="sec" id="fu">Desfés</button><button class="sec" id="fe">Esborra-ho tot</button><button class="go" id="fc">Torna al repte</button></div><canvas id="fk"></canvas></section>
 <script>
@@ -368,13 +372,20 @@ const total=()=>{const n=names().length;return n?Math.max(n,Math.ceil(6/n)*n)*C.
 const fresh=()=>({tot:total(),on:[],ci:0,k:0,used:[],lk:{},q:null,sq:[],ord:shuf(names().map((_,i)=>i)),ti:0,nm:names(),pz:shuf(PAU)});
 const who=()=>S.nm.length?S.ord[S.ti%S.ord.length]:-1;
 const nextKid=()=>{S.ti++;if(S.ord.length>2&&S.ti%S.ord.length==0){const l=S.ord[S.ord.length-1];do S.ord=shuf(S.ord);while(S.ord[0]==l)}};
-const say=()=>{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];return vs.find(v=>/^ca/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null};
+/* veu: tria la més natural i llegeix a poc a poc, frase a frase */
+const vScore=v=>(/^ca/i.test(v.lang)?100:/^es-ES/i.test(v.lang)?55:/^es/i.test(v.lang)?50:0)+(/natural|neural|online|premium|enhanced|siri/i.test(v.name)?40:/google/i.test(v.name)?25:0)+(/joana|montserrat|elvira|monica|mónica|laura|helena|paulina|lucia|lucía|ximena|dalia|abril|elena|marisol|paloma|female|dona/i.test(v.name)?12:0)+(v.localService===false?3:0);
+const voices=()=>(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>vScore(v)>=50).sort((a,b)=>vScore(b)-vScore(a));
+const say=()=>{const vs=voices();return vs.find(v=>v.name==C.voice)||vs[0]||null};
+let spk=0;const speak=(tx,btn)=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const id=++spk,b=P.querySelector('.say');if(btn&&b&&b.classList.contains('on')){b.classList.remove('on');duck(0);return}
+const v=say(),nat=v&&/natural|neural|online|premium|enhanced|siri/i.test(v.name),parts=String(tx).replace(/\s+/g,' ').split(/(?<=[.?!:;])\s+/).filter(x=>x.trim());
+if(b)b.classList.add('on');duck(1);parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);if(v){try{u.voice=v}catch(e){}u.lang=v.lang}else u.lang='ca-ES';u.rate=nat?.92:.84;u.pitch=nat?1.05:1.15;u.volume=1;if(i==parts.length-1)u.onend=u.onerror=()=>{if(id==spk){duck(0);const c=P.querySelector('.say');if(c)c.classList.remove('on')}};speechSynthesis.speak(u)})};
+const duck=on=>{try{if(MU.bus&&!C.mute)MU.bus.gain.setTargetAtTime(on?.1:.5,AC.currentTime,.15)}catch(e){}};
 const V={
 start(){P.innerHTML=`<p>${esc(C.cls)}</p><h1>La gran missió</h1><p>En Grisot és un monstre gris i rondinaire que vol tenir colors. Vigileu, que té els ulls clavats a la vostra escola!</p><div class="row push">${S?'<button class="go" data-a="cont">Continua</button><button class="sec" data-a="new">Partida nova</button>':'<button class="go" data-a="new">Comença</button>'}<button class="sec" data-a="prep">Prepara la partida</button></div>`},
 prep(){const r=(n,o)=>`<div class="seg">${o.map(([v,t])=>`<label><input type="radio" name="${n}" id="${n}${v}" value="${v}" ${C[n]==v?'checked':''}><span>${t}</span></label>`).join('')}</div>`,k=(n,t)=>`<label><input type="checkbox" id="k${n}" name="${n}" ${C[n]?'checked':''}><span>${t}</span></label>`;
 P.innerHTML=`<h2>Prepara la partida</h2><label>Nom de la classe<input type="text" id="cls" maxlength="50" value="${esc(C.cls)}"></label><label>Qui juga? Un nom a cada línia<textarea id="names" rows="7">${esc(C.names)}</textarea></label><p class="sm">Feu servir només noms de pila. Els canvis es guarden en aquest ordinador i no s'envien enlloc. Si ho deixeu en blanc, juga tota la classe alhora.</p>
 <fieldset><legend>Què treballem?</legend><div class="seg">${k('m','Matemàtiques')}${k('c','Català')}${k('n','Medi')}</div></fieldset><fieldset><legend>Dificultat</legend>${r('lv',[[1,'Fàcil'],[2,'Normal'],[3,'Difícil']])}</fieldset><fieldset><legend>Operacions de mates</legend>${r('esc',[[1,'Escriure el resultat'],[0,'Triar la resposta']])}</fieldset><fieldset><legend>Durada</legend>${r('rnd',[[1,'Una ronda'],[2,'Dues rondes']])}<p class="sm" id="tor"></p></fieldset><fieldset><legend>Pauses per moure's</legend><div class="seg">${k('pz','Amb pauses')}</div></fieldset>
-<label>Preguntes pròpies<textarea id="own" rows="4" placeholder="Com es diu el riu del poble? | Ter | Ebre | Segre">${esc(C.own)}</textarea></label><p class="sm" id="ownn"></p><div class="row"><button class="go" data-a="new">Comença</button><button class="sec" data-a="back">Desa i torna</button></div>`;ownn();torns()},
+<fieldset><legend>Veu per llegir l'enunciat</legend><div class="row"><select id="voice" aria-label="Veu"></select><button class="sec" data-a="tryv">Prova la veu</button></div><p class="sm" id="vnote"></p></fieldset><label>Preguntes pròpies<textarea id="own" rows="4" placeholder="Com es diu el riu del poble? | Ter | Ebre | Segre">${esc(C.own)}</textarea></label><p class="sm" id="ownn"></p><div class="row"><button class="go" data-a="new">Comença</button><button class="sec" data-a="back">Desa i torna</button></div>`;ownn();torns();vlist()},
 steal(){P.innerHTML=`<h2>Oh, no! En Grisot s'ha endut els colors de l'escola!</h2><div class="row"><p>Cada repte que resolgueu omple un pot. Amb el pot ple, el color torna.</p><button class="go" data-a="play">Recuperem-los!</button></div>`},
 play(){if(!S.q)mkq();const q=S.q,w=who(),c=COL[S.ci],sv=say();let b='';
 if(q.t=='ord')b=`<div class="slots ${q.ok?'ok':''}">${q.a.map((_,i)=>q.sel[i]!=null?`<button class="f" data-a="un" data-i="${i}" ${q.ok?'disabled':''}>${esc(q.sy[q.sel[i]])}</button>`:'<span></span>').join('')}</div>${q.ok?'':`<div class="slots push">${q.sy.map((s,i)=>`<button class="f" data-a="sy" data-i="${i}" ${q.sel.includes(i)?'disabled':''}>${esc(s)}</button>`).join('')}</div>`}`;
@@ -435,6 +446,8 @@ const rain=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 const good=m=>{const q=S.q;q.ok=1;q.pr=m||pick(['Molt ben pensat!','Exacte!','Ho has trobat!','Genial!','Perfecte!']);snd.ok();hop();red()};
 const bad=()=>{S.q.hs=1;S.q.f++;snd.no();red();P.querySelector('.hint').classList.add('bad')};
 const ownn=()=>{const e=$('#ownn'),t=$('#own').value.split('\n').filter(l=>l.trim()).length,n=own().length;e.textContent='Una pregunta per línia: pregunta | resposta bona | dolenta | dolenta. El joc barreja les respostes.'+(t?` Preguntes correctes: ${n} de ${t}.`:'')};
+const vlist=()=>{const e=$('#voice');if(!e)return;const vs=voices(),cur=say();e.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name==cur.name?'selected':''}>${esc(v.name.replace(/^Microsoft |^Google /,''))} (${esc(v.lang)})</option>`).join(''):'<option value="">Veu de l\'aparell</option>';$('#vnote').textContent=vs.some(v=>/^ca/i.test(v.lang))?(vs.some(v=>/^ca/i.test(v.lang)&&/natural|neural|online/i.test(v.name))?'Les veus «Natural» o «Online» són les que sonen més reals.':'Aquest aparell no té veu catalana natural. Amb el navegador Edge n\'hi ha una de molt bona (Joana).'):'Aquest aparell no té veu en català: es llegirà amb una veu en castellà. Amb el navegador Edge hi ha veus catalanes naturals.'};
+if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',()=>{if(view=='prep')vlist()});
 const torns=()=>{const n=names().length,e=$('#tor');if(e)e.textContent=n?`${total()} reptes: tothom juga ${total()/n==1?'una vegada':total()/n+' vegades'}.`:`${total()} reptes per a tota la classe.`};
 const A={
 new(){S=fresh();snd.lose();view='steal';S.on=[0,1,2,3,4,5];show('steal');const me=S;COL.forEach((_,i)=>setTimeout(()=>{if(S!==me||S.go)return;S.on=S.on.filter(x=>x!=i);if(view=='steal'){paint();if(i==5)hop()}},300+i*400))},
@@ -449,7 +462,8 @@ del(){const q=S.q;let[k,i]=q.at;if(q[k][i]==null){const o=q.col?q.v.map((_,j)=>j
 chk(){const q=S.q,a=String(q.a);if(q.v.some(x=>x==null))return;if(q.v.join('')==a)return good();q.v=q.v.map((x,i)=>x==a[i]?x:null);q.at=['v',nextE(q)];bad()},
 sol(){const q=S.q;if(q.t=='num')q.v=String(q.a).split('').map(Number);else if(q.t=='ord'){const u=[];q.sel=q.a.map(s=>{const i=q.sy.findIndex((x,j)=>x==s&&!u.includes(j));u.push(i);return i})}else{let l=q.a;q.sel=[];for(const c of[...q.cs].reverse())while(l>=c){l-=c;q.sel.push(c)}}good('Ara ja sabem com es fa!')},
 chg(){S.q=null;red()},skip(){nextKid();red()},
-say(){const q=S.q,sp=x=>String(x).replace(/×/g,' per ').replace(/−/g,' menys ').replace(/\+/g,' més ').replace(/_/g,'...'),op=q.t=='bin'?q.o.map(i=>'contenidor '+BIN[i][0].slice(3)):q.t?[]:(q.o||[]).map(String),tx=[q.p,q.ex?sp(q.ex):q.col?sp(q.col.join(' ')):'',q.sr?sp(q.sr):'',q.q||'',op.length?'Les respostes són: '+op.join(', ')+'.':''].filter(Boolean).join('. ');const u=new SpeechSynthesisUtterance(tx);const v=say();if(v)u.voice=v;u.lang='ca-ES';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)},
+say(){const q=S.q,sp=x=>String(x).replace(/×/g,' per ').replace(/−/g,' menys ').replace(/\+/g,' més ').replace(/_/g,'...'),op=q.t=='bin'?q.o.map(i=>'contenidor '+BIN[i][0].slice(3)):q.t?[]:(q.o||[]).map(String),tx=[q.p,q.ex?sp(q.ex):q.col?sp(q.col.join(' ')):'',q.sr?sp(q.sr):'',q.q||'',op.length?'Les respostes són: '+op.join(', ')+'.':''].filter(Boolean).join('. ');speak(tx,1)},
+tryv(){speak('Hola! Soc la veu de la gran missió. Quant fan dos més tres? Molt bé, ho has trobat!')},
 next(){S.q=null;S.k++;nextKid();if(S.k>=need(S.ci)){S.on.push(S.ci);snd.win();hop();show('got')}else{show('play')}},
 after(){if(S.on.length==6){snd.win();show('end');rain();return}const p=C.pz&&S.on.length%2==0;S.ci++;S.k=0;if(p){S.pt=S.pz.pop();show('pause')}else show('play')},
 pgo(){let n=40;clearInterval(tmr);P.querySelector('[data-a=pgo]').hidden=true;tmr=setInterval(()=>{n--;snd.beat(39-n);$('#tt').textContent=Math.ceil(n/2);$('#arc').setAttribute('stroke-dashoffset',314.2*(1-n/40));if(n<=0){clearInterval(tmr);snd.ok();$('#tt').textContent='0'}},500)},
