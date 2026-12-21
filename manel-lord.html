@@ -404,7 +404,7 @@ function newGame(d){
   bandits:null,nextRaid:D.first+ri(0,5),won:false,run:false,log:[],short:{food:false,heat:false},spot:null,DF:null,dfDirty:true,
   md:[],st:{b:{},planted:0,wins:0,harvest:0,hired:0}};
  build('manor',cx,cy);[[cx-2,cy],[cx-2,cy+1],[cx+3,cy],[cx+3,cy+1],[cx,cy+3]].slice(0,D.hs).forEach(([x,y])=>build('house',x,y));
- S.R0=g.R0;if(MO.rival)rivalInit();initWild();sel=null;tool=null;FL=[];ARW=[];AG.clear();TLdirty=true;assign();scanIssues();
+ S.R0=g.R0;SEL.clear();if(MO.rival)rivalInit();initWild();sel=null;tool=null;FL=[];ARW=[];AG.clear();TLdirty=true;assign();scanIssues();
  msg('Arribes al teu nou feu amb 5 famílies.');
 }
 const season=()=>Math.floor(S.day/8)%4,year=()=>1+Math.floor(S.day/32);
@@ -423,7 +423,7 @@ function remove(b,refund){if(b.type=='manor'||(refund&&b.ow))return;for(let j=0;
  if(refund)for(const k in BD[b.type].c)S.r[k]+=Math.floor(BD[b.type].c[k]/2);assign();scanIssues()}
 function upCost(b){const l=lv(b);if(b.type=='house')return l==1?{fusta:6,pedra:2}:{fusta:8,pedra:6,plata:5};const c=BD[b.type].c;return{fusta:(c.fusta||4)+2*l,pedra:3*l+(c.pedra?2:0)}}
 const canUp=b=>b&&UPG.has(b.type)&&lv(b)<3;
-const upTxt=b=>b.type=='house'?`hi podran viure ${hcap(b)+HCAP} famílies`:b.type=='barr'?'+3 places de milícia':isTower(b)?"un arquer més, més abast i més dany":b.type=='pigs'||b.type=='chick'?'+1 treballador i +25% de producció':b.type=='farm'?'+1 treballador i +2 camps':b.type=='market'&&lv(b)==1?'+1 treballador i compres automàtiques':'+1 treballador i +25% per viatge';
+const upTxt=b=>b.type=='house'?`hi podran viure ${hcap(b)+HCAP} famílies`:b.type=='barr'?(lv(b)==1?'+3 places de milícia i reposició automàtica de tropes':'+3 places de milícia'):isTower(b)?"un arquer més, més abast i més dany":b.type=='pigs'||b.type=='chick'?'+1 treballador i +25% de producció':b.type=='farm'?'+1 treballador i +2 camps':b.type=='market'&&lv(b)==1?'+1 treballador i compres automàtiques':'+1 treballador i +25% per viatge';
 function upgrade(b){if(!canUp(b)){msg(b&&lv(b)>=3?'Ja és al nivell màxim.':'Aquest edifici no es pot millorar.');return}
  const c=upCost(b);if(!afford(c)){msg('Et falten recursos per millorar: '+BD[b.type].n+'.');return}
  for(const k in c)S.r[k]-=c[k];b.lv=lv(b)+1;if(b.type=='farm')claimFields(b);float(b.x+.5,b.y,'Nivell '+b.lv,'#eab93a');assign()}
@@ -617,7 +617,7 @@ function dayTick(){
   else if(S.appr<DIFF[S.diff].leave&&S.fam>0){S.fam--;msg('Descontenta, una família abandona el poble.')}}
  if(dd==7&&S.tax){const t=Math.round(S.fam*[0,1.5,3][S.tax]);S.r.plata+=t;msg('Recaptes '+t+' de plata en impostos.')}
  if(S.day==S.nextRaid&&!S.bandits)spawn();
- autoBuy();if(S.rv)rivalTick();
+ autoBuy();if(S.rv)rivalTick();if(S.bandits&&S.bandits.st!='leave'||S.nextRaid-S.day<=2||(S.rv&&S.rv.next-S.day<=2))reinforce();
  assign();scanIssues();S.day++;
  if(S.day%32==0)msg("Comença l'any "+year()+'.');
  if(!S.zone&&!S.rv&&!S.won&&S.fam>=25&&count('church')){S.won=true;S.run=false;modal('win')}
@@ -627,6 +627,46 @@ function dayTick(){
 
 /* ---- bandits, torres, muralles i mercenaris ---- */
 const mercN=()=>S.mc.ll+S.mc.ar+S.mc.ca;
+/* ---- esquadres que es poden moure ---- */
+const SQK=['mil','ll','ar','ca'],SQN={mil:'Milícia',ll:'Llancers',ar:'Arquers',ca:'Cavallers'},SQI={mil:'sold',ll:'merc',ar:'archm',ca:'cav'};
+const SQH={mil:[.4,2.8],ll:[1.6,2.8],ar:[-.8,2.8],ca:[2.8,2.8]};
+let SEL=new Set();
+const sqN=k=>k=='mil'?S.mil:Math.ceil(S.mc[k]||0);
+const sqHome=k=>({x:S.cx+1+SQH[k][0]-.5,y:S.cy+SQH[k][1]-.5});
+function sqInit(){if(S.sq)return;S.sq={};for(const k of SQK){const h=sqHome(k);S.sq[k]={x:h.x,y:h.y,man:false,tx:h.x,ty:h.y,path:null,pk:-1}}}
+const barrLv=()=>S.bs.reduce((a,b)=>b.type=='barr'?Math.max(a,lv(b)):a,0);
+function sqPass(k){const o=S.occ[k];if(o>=0){const b=bById(o);if(b&&b.type=='wall')return false}return true}
+let SBF=null,SBQ=null;
+function sqBfs(s,goal){const N=W*H;if(!SBF||SBF.length!=N){SBF=new Int32Array(N);SBQ=new Int32Array(N)}SBF.fill(-2);let h=0,t=0;SBF[s]=-1;SBQ[t++]=s;
+ const add=(n,k)=>{if(SBF[n]==-2&&sqPass(n)){SBF[n]=k;SBQ[t++]=n}};
+ while(h<t){const k=SBQ[h++];if(goal(k)){const p=[];let c=k;while(c!=-1){p.push(c);c=SBF[c]}return p.reverse()}
+  const x=k%W;if(x>0)add(k-1,k);if(x<W-1)add(k+1,k);if(k>=W)add(k-W,k);if(k<W*(H-1))add(k+W,k)}
+ return null}
+function sqPath(q,tx,ty){const s=idx(Math.max(0,Math.min(W-1,Math.floor(q.x))),Math.max(0,Math.min(H-1,Math.floor(q.y)))),t=idx(Math.max(0,Math.min(W-1,Math.floor(tx))),Math.max(0,Math.min(H-1,Math.floor(ty))));if(q.pk===t&&q.path)return true;
+ const gx=t%W,gy=(t/W)|0,ok=sqPass(t);const p=sqBfs(s,k=>ok?k===t:Math.abs(k%W-gx)+Math.abs(((k/W)|0)-gy)<=2);q.pk=t;q.path=p?p.slice(1):null;return !!p}
+function orderSq(tx,ty){sqInit();let ok=0;const ks=[...SEL].filter(k=>sqN(k)>0);ks.forEach((k,i)=>{const q=S.sq[k],ox2=(i%2)*.9-.45,oy2=Math.floor(i/2)*.9-.45;q.man=true;q.tx=tx+ox2;q.ty=ty+oy2;q.pk=-1;if(sqPath(q,q.tx,q.ty))ok++;else q.path=null});
+ if(ks.length){if(!ok)msg("L'exèrcit no hi pot arribar: una muralla talla el pas.");else{float(tx,ty-.2,'⚑ Cap aquí!','#ffd27a');}}}
+function sqAuto(){sqInit();for(const k of SEL){const q=S.sq[k];q.man=false;q.pk=-1}}
+function moveSquads(dd){sqInit();for(const k of SEL)if(!sqN(k))SEL.delete(k);const B=S.bandits,act=B&&B.st!='leave',sc=Math.max(1,(W+H)/60),mx=S.cx+1,my=S.cy+1;
+ for(const k of SQK){const q=S.sq[k],n=sqN(k);if(!n){if(!q.man){const h=sqHome(k);q.x=h.x;q.y=h.y}continue}
+  let tx=q.tx,ty=q.ty;
+  if(act&&!(k=='ar'&&!q.man&&S.bs.some(isTower))){const dB=Math.hypot(B.x-q.x,B.y-q.y),dM=Math.hypot(B.x-mx,B.y-my);
+   const eng=q.man?dB<4.5:(dM<(k=='ca'?12:k=='ar'?7:6));if(eng){if(k=='ar'){if(dB>3.8){tx=B.x;ty=B.y}else{tx=q.x;ty=q.y}}else{tx=B.x;ty=B.y}}else if(!q.man){const h=sqHome(k);tx=h.x;ty=h.y}}
+  else if(!q.man){const h=sqHome(k);tx=h.x;ty=h.y}
+  if(Math.hypot(tx-q.x,ty-q.y)<.15)continue;
+  const tk=S.t[idx(Math.max(0,Math.min(W-1,Math.floor(q.x))),Math.max(0,Math.min(H-1,Math.floor(q.y))))],v=(k=='ca'?7:4.5)*sc*dd*(tk==1||tk==4?.4:1);
+  if(!sqPath(q,tx,ty)||!q.path){continue}
+  let left=v,g=0;while(left>1e-6&&g++<20){let gx=tx,gy=ty;const pl=q.path.length;if(pl){const c=q.path[0];gx=c%W+.5;gy=((c/W)|0)+.5}
+   const dx=gx-q.x,dy=gy-q.y,d=Math.hypot(dx,dy);if(d<=left){q.x=gx;q.y=gy;left-=d;if(pl)q.path.shift();else break}else{q.x+=dx/d*left;q.y+=dy/d*left;left=0}}}
+ if(S.rv&&!S.rv.dead){const ax=S.rv.x+1,ay=S.rv.y+1;const near=SQK.filter(k=>k!='mil'||true).filter(k=>sqN(k)>0&&S.sq[k].man&&Math.hypot(S.sq[k].x-ax,S.sq[k].y-ay)<4.2);
+  if(near.length&&S.rv.atkCd<=0)attackRival(near)}}
+const nearB=(k,r)=>{const B=S.bandits,q=S.sq&&S.sq[k];return B&&q&&sqN(k)>0&&Math.hypot(B.x-q.x,B.y-q.y)<=r};
+const meleeNear=()=>['mil','ll','ca'].some(k=>nearB(k,1.5));
+function reinforce(){if(barrLv()<2||S.autoR===false||!S.want)return;let did=[];
+ const w=S.want;if(w.mil&&S.mil<w.mil&&S.mil<milMax()&&S.mil<S.fam-1){S.mil++;did.push('1 milicià')}
+ for(const m of MERC){const k=m.k;if(w[k]&&S.mc[k]<w[k]-.5&&S.r.plata>=m.c){S.r.plata-=m.c;S.mc[k]+=m.q;S.st.hired++;did.push(m.q+' '+m.n.toLowerCase())}}
+ if(did.length){msg('Reposició automàtica de la caserna: '+did.join(', ')+'.');assign()}}
+
 function distField(){const N=W*H,D=new Float32Array(N).fill(1e9),hp=[];
  const push=(d,k)=>{hp.push([d,k]);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p}};
  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m==i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return top};
@@ -647,34 +687,36 @@ function endRaid(){S.mc={ll:0,ar:0,ca:0}}
 function gone(B){if(B&&!B.cnt){B.cnt=1;S.st.wins++}}
 function winRaid(){const B=S.bandits,rw=10+year()*4;S.r.plata+=rw;B.st='leave';B.atk=null;endRaid();S.raidPen=-10;gone(B);if(B.rv&&S.rv){const k=Math.max(1,Math.round(B.max*.3));S.rv.fam=Math.max(0,S.rv.fam-k);msg('El rival perd '+k+' famílies en la derrota.')}
  msg('Victòria! Els bandits fugen. Botí: +'+rw+' plata'+(S.dead?'. Han mort '+S.dead+' milicians.':'.'))}
-function fightStep(){const B=S.bandits,M=S.mc,barr=count('barr')>0,pm=barr?1.4:.8,arm=barr?1.6:1,atManor=Math.hypot(S.cx+1-B.x,S.cy+1-B.y)<3.2;
- const melee=(atManor?S.mil*pm+M.ll*2+M.ar*.5:0)+M.ca*3.5;
+function fightStep(){const B=S.bandits,M=S.mc,barr=count('barr')>0,pm=barr?1.4:.8,arm=barr?1.6:1;reinforce();
+ const nm=nearB('mil',1.6),nl=nearB('ll',1.6),nc=nearB('ca',1.8),na=nearB('ar',1.6);
+ const melee=(nm?S.mil*pm:0)+(nl?M.ll*2:0)+(nc?M.ca*3.5:0)+(na?M.ar*.5:0);
+ if(melee<=0){B.st='march';B.tg=null;msg("No queda ningú lluitant: els bandits continuen cap al poble!");return}
  B.str-=melee*.3*(.7+R()*.6);
  let loss=B.str>0?B.str*.22*(.7+R()*.6):0;
  const take=(k,f)=>{if(M[k]>0&&loss>0){const m=Math.min(M[k],loss/f);M[k]-=m;loss-=m*f;if(M[k]<.5)M[k]=0}};
- take('ca',2);if(atManor){take('ll',1.5);S.milD+=Math.max(0,loss)/arm;loss=0;while(S.milD>=1&&S.mil>0){S.milD--;S.mil--;S.fam--;S.dead++}if(S.milD>=1){loss=S.milD;S.milD=0;take('ar',1)}}
+ if(nc)take('ca',2);if(nl)take('ll',1.5);
+ if(nm&&loss>0){S.milD+=loss/arm;loss=0;while(S.milD>=1&&S.mil>0){S.milD--;S.mil--;S.fam--;S.dead++}if(S.milD>=1){loss=S.milD;S.milD=0}}
+ if(na)take('ar',1);if(loss>0){take('ca',2);take('ll',1.5)}
  if(B.str<=B.max*.3)winRaid();
- else if(atManor&&S.mil+mercN()<=0)pillage();
- else if(!atManor&&M.ca<=0){B.st='march';B.tg=null;msg('Els cavallers han caigut. Els bandits continuen cap al poble!')}
  assign()}
 function pillage(){S.r.plata*=.5;for(const k of [...FOOD,'fusta'])S.r[k]*=.6;
  const c=S.bs.filter(b=>b.type!='manor'&&!b.ow&&!isWallish(b));
  if(c.length&&R()<(S.diff?.75:0)){const b=c[ri(0,c.length-1)];float(b.x+.5,b.y,'Cremat!','#ff6a3a');remove(b);msg('Els bandits saquegen el poble i cremen: '+BD[b.type].n+'.')}else msg('Els bandits saquegen els magatzems.');
  S.raidPen=25;gone(S.bandits);S.bandits.st='leave';S.bandits.atk=null;endRaid()}
-function archerMap(){const TW=S.bs.filter(isTower),m=new Map(),a=Math.ceil(S.mc.ar);TW.forEach((t,i)=>m.set(t.id,Math.floor(a/TW.length)+(i<a%TW.length?1:0)));return m}
-function update(dd){const B=S.bandits;
+function archerMap(){const TW=S.bs.filter(isTower),m=new Map(),a=S.sq&&S.sq.ar.man?0:Math.ceil(S.mc.ar);TW.forEach((t,i)=>m.set(t.id,Math.floor(a/TW.length)+(i<a%TW.length?1:0)));return m}
+function update(dd){moveSquads(dd);const B=S.bandits;
  for(const a of ARW){a.t+=dd*5;if(a.t>=1&&!a.hit){a.hit=1;if(B&&B.st!='leave'){B.str-=a.dmg;float(B.x,B.y-.4,'-'+a.dmg.toFixed(1),'#ffd27a');if(B.str<=B.max*.3)winRaid()}}}
  ARW=ARW.filter(a=>a.t<1);
  if(!B)return;
  if(B.st!='leave'){const am=archerMap();
   for(const t of S.bs)if(isTower(t)){const n=t.wk+(am.get(t.id)||0);if(!n)continue;t.cd-=dd*n;const rg=BD[t.type].r+lv(t)-1;
    if(t.cd<=0&&Math.hypot(t.x+.5-B.x,t.y+.5-B.y)<=rg){t.cd=.32;ARW.push({x:t.x+.5,y:t.y+.1,tx:B.x,ty:B.y,t:0,dmg:BD[t.type].dmg+.15*(lv(t)-1)})}}
-  if(!am.size&&S.mc.ar>0){S.mcd=(S.mcd||0)-dd*Math.ceil(S.mc.ar);if(S.mcd<=0&&Math.hypot(S.cx+1-B.x,S.cy+1-B.y)<=4.5){S.mcd=.32;ARW.push({x:S.cx+1,y:S.cy+.5,tx:B.x,ty:B.y,t:0,dmg:.3})}}}
+  const qa=S.sq&&S.sq.ar;if(qa&&(!am.size||qa.man)&&S.mc.ar>0){S.mcd=(S.mcd||0)-dd*Math.ceil(S.mc.ar);if(S.mcd<=0&&Math.hypot(qa.x-B.x,qa.y-B.y)<=4.5){S.mcd=.32;ARW.push({x:qa.x,y:qa.y-.3,tx:B.x,ty:B.y,t:0,dmg:.3})}}}
  if(B.st=='march'){if(S.dfDirty||!S.DF)distField();
   if(B.atk){const w=bById(B.atk);if(!w){B.atk=null;B.tg=null}else{w.hp-=B.str*1.5*dd;if(w.hp<=0){float(w.x+.5,w.y,'Trencada!','#ff9a6a');const g=w.type=='gate';remove(w);B.atk=null;B.tg=null;msg(g?'Els bandits han trencat la porta!':'Els bandits han obert una bretxa a la muralla!')}}return}
   const dM=Math.hypot(S.cx+1-B.x,S.cy+1-B.y);
-  if(S.mc.ca>0&&dM<9){B.st='fight';msg('Els cavallers carreguen contra els bandits!');return}
-  if(dM<2.2){if(S.mil+mercN()>0){B.st='fight';msg("La milícia s'enfronta als bandits!")}else pillage();return}
+  if(meleeNear()){B.st='fight';msg(nearB('ca',1.8)?'Els cavallers carreguen contra els bandits!':"Els teus soldats s'enfronten als bandits!");return}
+  if(dM<2.2){pillage();return}
   if(!B.tg||Math.hypot(B.tg.x-B.x,B.tg.y-B.y)<.06){const x=Math.floor(B.x),y=Math.floor(B.y),cur=S.DF[idx(x,y)];let bn=-1,bd=cur;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(!inb(X,Y))continue;const n=idx(X,Y);if(S.DF[n]<bd){bd=S.DF[n];bn=n}}
    if(bn<0){if(cur>=1e8){B.st='leave';gone(B);msg("Els bandits s'han quedat sense pas pel bosc i se'n van.");return}B.tg={x:S.cx+1,y:S.cy+1}}
@@ -713,16 +755,19 @@ function rivalTick(){const V=S.rv,D=S.diff;if(V.dead)return;
  if(V.atkCd>0)V.atkCd--;
  if(!S.rwon&&(S.fam>=RGOAL||V.fam<=0)){S.rwon=true;S.run=false;if(V.fam<=0)V.dead=1;modal('rwin')}
  else if(!S.rwon&&!S.rlost&&V.fam>=RGOAL){S.rlost=true;S.run=false;modal('rlose')}}
-const armyPow=()=>{const barr=count('barr')>0;return S.mil*(barr?1.4:.8)+S.mc.ll*2+S.mc.ar*1.2+S.mc.ca*3.5};
+const sqPow=k=>{const barr=count('barr')>0;return k=='mil'?S.mil*(barr?1.4:.8):k=='ll'?S.mc.ll*2:k=='ar'?S.mc.ar*1.2:S.mc.ca*3.5};
+const armyPow=ks=>(ks||SQK).reduce((a,k)=>a+sqPow(k),0);
 const rivDef=()=>(S.rv.fam*.38+rCount('rtower')*3)*(DIFF[S.diff].band||1);
-function attackRival(){const V=S.rv;if(!V||V.dead||V.atkCd>0||S.bandits&&S.bandits.st!='leave')return;const P=armyPow();if(P<=0){msg('Necessites milícia o mercenaris per atacar el rival.');return}
+function attackRival(ks){const V=S.rv;if(!V||V.dead)return;
+ if(!ks){const all=SQK.filter(k=>sqN(k)>0);if(!all.length){msg('Necessites milícia o mercenaris per atacar el rival.');return}SEL=new Set(all);orderSq(V.x+1,V.y+3);msg("L'exèrcit marxa cap al castell del rival!");return}
+ if(V.atkCd>0)return;const P=armyPow(ks);if(P<=0)return;
  const ratio=P/Math.max(1,rivDef())*(.8+R()*.4),mx=V.x+1,my=V.y;V.atkCd=8;
  if(ratio>=1){const k=Math.ceil(V.fam*.35+2),loot=20+V.fam*2;V.fam=Math.max(0,V.fam-k);S.r.plata+=loot;S.st.rwins=(S.st.rwins||0)+1;
   const hs=S.bs.filter(b=>b.ow&&b.type!='rmanor');for(let i=0;i<Math.min(2,hs.length);i++){const b=hs[ri(0,hs.length-1)];if(S.bs.includes(b)){float(b.x+.5,b.y,'Cremat!','#ff6a3a');remove(b)}}
-  const lost=Math.floor(S.mil*.15);S.mil-=lost;S.fam-=lost;endRaid();float(mx,my,'Victòria!','#ffd27a');
+  let lost=0;if(ks.includes('mil')){lost=Math.floor(S.mil*.15);S.mil-=lost;S.fam-=lost}for(const q of ks)if(q!='mil')S.mc[q]=Math.floor(S.mc[q]*.7);float(mx,my,'Victòria!','#ffd27a');
   msg(`Has atacat el rival i l'has vençut! Perd ${k} famílies. Botí: +${loot} plata${lost?'. Han mort '+lost+' milicians':''}.`)}
- else{const lost=Math.ceil(S.mil*.5);S.mil-=lost;S.fam-=lost;endRaid();float(mx,my,'Derrota','#ff9a80');msg(`L'atac contra el rival ha fracassat${lost?': han mort '+lost+' milicians':''}. Calen més soldats.`)}
- assign();ui()}
+ else{let lost=0;if(ks.includes('mil')){lost=Math.ceil(S.mil*.5);S.mil-=lost;S.fam-=lost}for(const q of ks)if(q!='mil')S.mc[q]=0;float(mx,my,'Derrota','#ff9a80');msg(`L'atac contra el rival ha fracassat${lost?': han mort '+lost+' milicians':''}. Calen més soldats.`)}
+ for(const q of ks){S.sq[q].man=false;S.sq[q].pk=-1}reinforce();assign();ui()}
 
 /* ---- missions ---- */
 const MIS=[
@@ -910,9 +955,11 @@ function draw(time){
   if(ARTOK){const img=id%2?ART.woman:ART.farmer,h=T*.6,w=h*img.width/img.height;ctx.save();ctx.translate(X,Y+bob);if(a.fl)ctx.scale(-1,1);if(a.ph=='gather')ctx.rotate(Math.sin(time/90)*.12);ctx.drawImage(img,-w/2,-h,w,h);ctx.restore()}
   else{ctx.fillStyle='#e0b090';ctx.fillRect(X-u*.2,Y-3*u+bob,u*1.4,u*1.4);ctx.fillStyle=a.c;ctx.fillRect(X-u*.5,Y-1.6*u,u*2,u*1.8)}
   const cy0=ARTOK?Y-T*.62+bob:Y-2.6*u;if(a.carry){ctx.fillStyle='#1a120a';ctx.fillRect(X+u*.5,cy0-u*.2,u*1.7,u*1.7);ctx.fillStyle=RC[a.carry.res];ctx.fillRect(X+u*.7,cy0,u*1.3,u*1.3)}else if(a.food){ctx.fillStyle='#d8b440';ctx.fillRect(X+u*.7,cy0+u*.4,u*1.2,u)}}
- {const B0=S.bandits,field=B0&&B0.st=='fight'&&Math.hypot(S.cx+1-B0.x,S.cy+1-B0.y)>=3.2;const L=[];for(let k=0;k<S.mil;k++)L.push(IMG.sold);for(let k=0;k<Math.ceil(S.mc.ll);k++)L.push(IMG.merc);if(!field)for(let k=0;k<Math.ceil(S.mc.ca);k++)L.push(IMG.cav);if(!AM.size)for(let k=0;k<Math.ceil(S.mc.ar);k++)L.push(IMG.archm);
-  const nL=Math.min(18,L.length);for(let k=0;k<nL;k++){const a=k/nL*6.28,X=ox+(S.cx+1+Math.cos(a)*1.8-.35)*T,Y=oy+(S.cy+1+Math.sin(a)*1.6-.4)*T;drawU(L[k],X,Y,T*.75)}
-  if(field)for(let k=0;k<Math.min(8,Math.ceil(S.mc.ca));k++){const a=k*.9,X=ox+(B0.x+Math.cos(a)*1.1-.35)*T,Y=oy+(B0.y+Math.sin(a)*1.1-.4)*T;drawU(IMG.cav,X,Y,T*.8)}}
+ if(S.sq){const sc2=T*.75;for(const k of SQK){const n=sqN(k),q=S.sq[k];if(!n)continue;if(k=='ar'&&AM.size&&!q.man)continue;const m=Math.min(8,n),img=IMG[SQI[k]],X0=ox+q.x*T,Y0=oy+q.y*T;
+   if(SEL.has(k)){ctx.strokeStyle='#ffd76a';ctx.lineWidth=Math.max(2,T/12);ctx.beginPath();ctx.ellipse(X0,Y0+T*.2,T*.95,T*.5,0,0,6.283);ctx.stroke();
+    if(q.man&&Math.hypot(q.tx-q.x,q.ty-q.y)>.4){ctx.setLineDash([T/6,T/6]);ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(ox+q.tx*T,oy+q.ty*T);ctx.stroke();ctx.setLineDash([])}}
+   for(let i=0;i<m;i++){const c=i%4,r=Math.floor(i/4),X=X0+(c-1.5)*T*.38-sc2/2,Y=Y0+(r-.5)*T*.34-sc2*.7+((time/180+i)%2<1&&q.path&&q.path.length?-T*.03:0);drawU(img,X,Y,sc2)}
+   const fs=Math.max(9,T*.34)|0;ctx.font='bold '+fs+'px "Pixelify Sans",monospace';ctx.textAlign='center';ctx.fillStyle='rgba(30,16,6,.85)';const tw=ctx.measureText(n).width+fs*.6;ctx.fillRect(X0-tw/2,Y0-T*.95-fs*.8,tw,fs*1.1);ctx.fillStyle=SEL.has(k)?'#ffd76a':'#fff3dc';ctx.fillText(n,X0,Y0-T*.95);ctx.textAlign='left'}}
  const B=S.bandits;if(B){const n=Math.max(1,Math.min(10,Math.ceil(B.str)));for(let k=0;k<n;k++){const a=k/n*6.28+time/2000,r=k?.7:0,X=ox+(B.x+Math.cos(a)*r-.35)*T,Y=oy+(B.y+Math.sin(a)*r-.4)*T;drawU(IMG.band,X,Y,T*.75)}
   if((B.st=='fight'||B.atk)&&Math.floor(time/120)%2){ctx.fillStyle='#fff3a0';ctx.fillRect(ox+(B.x-.1)*T,oy+(B.y-.6)*T,u*2,u*2)}}
  ctx.strokeStyle='#f3e8d0';ctx.lineWidth=Math.max(1,u*.4);for(const a of ARW){const x=a.x+(a.tx-a.x)*a.t,y=a.y+(a.ty-a.y)*a.t-Math.sin(a.t*3.14)*1.2,dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy)||1;ctx.beginPath();ctx.moveTo(ox+x*T,oy+y*T);ctx.lineTo(ox+(x-dx/d*.4)*T,oy+(y-dy/d*.4)*T);ctx.stroke()}
@@ -996,9 +1043,13 @@ function ui(){
  setHTML($('#cApp'),`<h2>Aprovació ${Math.round(S.appr)}%</h2><div class="meter"><div style="width:${S.appr}%;background:${col}"></div></div><div class="why">${S.why.map(([t,v])=>`<span>${t}</span><b style="color:${v>0?'#9bd660':'#ff9a80'}">${v>0?'+':''}${v}</b>`).join('')}</div>`);
  const B=S.bandits,mx=milMax();
  $('.tab[data-tab=def]').classList.toggle('alert',!!B&&B.st!='leave');
- setHTML($('#cDef'),`${S.rv?`<h2>Senyor rival</h2><p>Objectiu: arriba a <b>${RGOAL}</b> famílies abans que ell, o destrueix-lo.</p><div class="why"><span>El teu poble</span><b>${S.fam}/${RGOAL}</b><span>Poble rival</span><b style="color:#ff9a80">${S.rv.fam}/${RGOAL}</b></div><div class="meter"><div style="width:${Math.min(100,S.fam/RGOAL*100)}%;background:var(--grn)"></div></div><div class="meter"><div style="width:${Math.min(100,S.rv.fam/RGOAL*100)}%;background:var(--red)"></div></div><p class="mut">${S.rv.cut&&S.rv.cut.length?'El rival està obrint un camí pel bosc cap a tu.':S.rv.next-S.day<=5?'Els espies diuen que el rival prepara un atac…':'El rival creix i construeix.'}</p><p>Força del teu exèrcit <b>${Math.round(armyPow())}</b> · defensa del rival <b>~${Math.round(rivDef())}</b></p><div class="btns"><button class="pb btn on" data-a="ratk" ${S.rv.atkCd>0||armyPow()<=0||(S.bandits&&S.bandits.st!='leave')?'disabled':''}>⚔ Ataca el rival${S.rv.atkCd>0?' ('+S.rv.atkCd+' dies)':''}</button><button class="pb btn" data-a="rsee">Mira el rival</button></div><p class="mut">Ataca amb la milícia i els mercenaris. Si guanyes, el rival perd famílies i edificis.</p><h2 style="margin-top:10px">Defensa</h2>`:'<h2>Defensa</h2>'}${B?`<p class="warn">${B.st=='march'?(B.atk?(B.rv?'Els soldats del rival':'Els bandits')+' ataquen la muralla! ':B.rv?'Soldats del rival en camí! ':'Bandits en camí! ')+'Força '+Math.ceil(B.str):B.st=='fight'?'Batalla! Bandits: '+Math.ceil(B.str):'Els bandits fugen.'}</p>`:`<p class="mut">${S.nextRaid-S.day<=6?'Es diu que hi ha bandits a la rodalia…':'Tot tranquil.'}</p>`}
+ setHTML($('#cDef'),`${S.rv?`<h2>Senyor rival</h2><p>Objectiu: arriba a <b>${RGOAL}</b> famílies abans que ell, o destrueix-lo.</p><div class="why"><span>El teu poble</span><b>${S.fam}/${RGOAL}</b><span>Poble rival</span><b style="color:#ff9a80">${S.rv.fam}/${RGOAL}</b></div><div class="meter"><div style="width:${Math.min(100,S.fam/RGOAL*100)}%;background:var(--grn)"></div></div><div class="meter"><div style="width:${Math.min(100,S.rv.fam/RGOAL*100)}%;background:var(--red)"></div></div><p class="mut">${S.rv.cut&&S.rv.cut.length?'El rival està obrint un camí pel bosc cap a tu.':S.rv.next-S.day<=5?'Els espies diuen que el rival prepara un atac…':'El rival creix i construeix.'}</p><p>Força del teu exèrcit <b>${Math.round(armyPow())}</b> · defensa del rival <b>~${Math.round(rivDef())}</b></p><div class="btns"><button class="pb btn on" data-a="ratk" ${S.rv.atkCd>0||armyPow()<=0||(S.bandits&&S.bandits.st!='leave')?'disabled':''}>⚔ Envia l'exèrcit contra el rival${S.rv.atkCd>0?' ('+S.rv.atkCd+' dies)':''}</button><button class="pb btn" data-a="rsee">Mira el rival</button></div><p class="mut">L'exèrcit hi va caminant. També hi pots enviar tropes soltes. Si guanyes, el rival perd famílies i edificis.</p><h2 style="margin-top:10px">Defensa</h2>`:'<h2>Defensa</h2>'}${B?`<p class="warn">${B.st=='march'?(B.atk?(B.rv?'Els soldats del rival':'Els bandits')+' ataquen la muralla! ':B.rv?'Soldats del rival en camí! ':'Bandits en camí! ')+'Força '+Math.ceil(B.str):B.st=='fight'?'Batalla! Bandits: '+Math.ceil(B.str):'Els bandits fugen.'}</p>`:`<p class="mut">${S.nextRaid-S.day<=6?'Es diu que hi ha bandits a la rodalia…':'Tot tranquil.'}</p>`}
   <p>Milícia <b>${S.mil}/${mx}</b></p><p class="mut">Els milicians no treballen mentre estan allistats.${count('barr')?'':' Sense caserna lluiten amb forques.'}</p>
   <div class="btns"><button class="pb btn" data-a="mil-" ${S.mil?'':'disabled'}>− Llicencia</button><button class="pb btn" data-a="mil+" ${S.mil<mx&&S.mil<S.fam?'':'disabled'}>+ Allista</button></div>
+  <h2 style="margin-top:10px">Exèrcit</h2><p class="mut">Selecciona una tropa (aquí o tocant-la al mapa) i després ${MOB()?'toca':'fes clic a'} on la vols enviar. Si l'envies al castell del rival, l'ataca.</p>
+  <div class="btns">${SQK.map(k=>`<button class="pb btn${SEL.has(k)?' on':''}" data-a="sq-${k}" ${sqN(k)?'':'disabled'}>${SQN[k]} ${sqN(k)}${S.sq&&S.sq[k].man&&sqN(k)?' ⚑':''}</button>`).join('')}</div>
+  <div class="btns"><button class="pb btn" data-a="sqall" ${SQK.some(k=>sqN(k))?'':'disabled'}>Selecciona-ho tot</button><button class="pb btn" data-a="sqhome" ${SEL.size?'':'disabled'}>Torna a defensar el poble</button></div>
+  <h2 style="margin-top:10px">Reposició automàtica</h2>${barrLv()>=2?`<p class="mut">La caserna de nivell ${barrLv()} torna a allistar milicians i a contractar mercenaris (amb plata) quan en moren, fins a les quantitats que tenies: milícia ${S.want&&S.want.mil||0}, llancers ${S.want&&S.want.ll||0}, arquers ${S.want&&S.want.ar||0}, cavallers ${S.want&&S.want.ca||0}.</p><div class="btns"><button class="pb btn${S.autoR!==false?' on':''}" data-a="autor">${S.autoR!==false?'Activada':'Aturada'}</button></div>`:'<p class="mut">Construeix una caserna i millora-la al nivell 2: llavors les tropes que moren es reposen soles.</p>'}
   <h2 style="margin-top:10px">Tria mercenaris</h2><p class="mut">Es queden fins al final de la propera batalla i no són famílies teves.</p>
   <div class="mercs">${MERC.map((m,i)=>`<div class="mrow"><canvas width="8" height="8" data-mi="${m.s}"></canvas><div><b>${m.n}</b> <span class="mut">· tens ${Math.ceil(S.mc[m.k])}</span><br><span class="mut">${m.d}</span></div><button class="pb btn" data-a="merc${i}" ${S.r.plata>=m.c?'':'disabled'}>+${m.q} · ${m.c}${ic('plata')}</button></div>`).join('')}</div>
   <h2 style="margin-top:10px">Fortificacions</h2><p>Torres <b>${S.bs.filter(isTower).length}</b> (${S.bs.filter(b=>isTower(b)&&b.wk).reduce((a,b)=>a+b.wk,0)} arquers vilatans) · Muralla <b>${count('wall')}</b> trams · Portes <b>${count('gate')}</b></p><p class="mut">Les torres disparen als bandits a prop. La muralla els obliga a aturar-se a trencar-la.</p>`);
@@ -1012,8 +1063,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a
  if(/^go\d+$/.test(k)){const g=bById(+k.slice(2));if(g){sel=g.id;tool=null;cam.z=Math.max(cam.z,2.2);focus(g.x+.5,g.y+.5)}}
  else if(k=='pri'&&b){b.pri=!b.pri;assign();msg(b.pri?BD[b.type].n+': prioritat alta, s\'omplirà primer.':BD[b.type].n+': prioritat normal.')}
  else if(k=='pause'&&b){b.pause=!b.pause;assign();scanIssues()}else if(k=='demol'&&b)remove(b,true);else if(k=='desel')sel=null;else if(k=='upg'&&b)upgrade(b);
- else if(k=='mil+'){S.mil=Math.min(S.mil+1,S.fam,milMax());assign()}else if(k=='mil-'){S.mil=Math.max(0,S.mil-1);assign()}
- else if(/^merc\d$/.test(k)){const m=MERC[+k[4]];if(S.r.plata>=m.c){S.r.plata-=m.c;S.mc[m.k]+=m.q;S.st.hired++;if(m.k=='ca')S.st.cav=(S.st.cav||0)+1;msg(`Has contractat ${m.q} ${m.n.toLowerCase()} fins al final de la propera batalla.`)}}
+ else if(k=='mil+'){S.mil=Math.min(S.mil+1,S.fam,milMax());S.want=S.want||{};S.want.mil=S.mil;assign()}else if(k=='mil-'){S.mil=Math.max(0,S.mil-1);S.want=S.want||{};S.want.mil=S.mil;assign()}
+ else if(k.startsWith('sq-')){const q=k.slice(3);if(SEL.has(q)&&SEL.size==1)SEL.clear();else{SEL.clear();SEL.add(q)}}else if(k=='sqall'){SEL=new Set(SQK.filter(q=>sqN(q)>0))}else if(k=='sqhome'){sqAuto();SEL.clear();msg('Les tropes tornen a defensar el poble.')}else if(k=='autor'){S.autoR=S.autoR===false;msg(S.autoR!==false?'Reposició automàtica activada.':'Reposició automàtica aturada.')}
+ else if(/^merc\d$/.test(k)){const m=MERC[+k[4]];if(S.r.plata>=m.c){S.r.plata-=m.c;S.mc[m.k]+=m.q;S.want=S.want||{};S.want[m.k]=Math.max(S.want[m.k]||0,Math.ceil(S.mc[m.k]));S.st.hired++;if(m.k=='ca')S.st.cav=(S.st.cav||0)+1;msg(`Has contractat ${m.q} ${m.n.toLowerCase()} fins al final de la propera batalla.`)}}
  else if(k.startsWith('tax'))S.tax=+k[3];
  else if(k=='ratk')attackRival();else if(k=='rsee'&&S.rv){cam.z=Math.max(cam.z,1.6);focus(S.rv.x+1,S.rv.y+1)}
  else if(k.startsWith('ab-')){const r=k.slice(3);S.ab=S.ab||{};S.ab[r]=!S.ab[r];msg(S.ab[r]?'Compra automàtica activada: '+NM[r].toLowerCase()+'.':'Compra automàtica aturada: '+NM[r].toLowerCase()+'.');if(S.ab[r])autoBuy()}
@@ -1043,14 +1095,18 @@ const endPt=e=>{const was=drag&&!drag.moved&&!drag.paint&&PT.size==1;PT.delete(e
 cv.addEventListener('pointerup',endPt);cv.addEventListener('pointercancel',endPt);
 cv.addEventListener('pointerleave',()=>{if(!PT.size){hov=null;hint()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=CR();zoomAt(e.deltaY<0?1.15:1/1.15,(e.clientX-r.left)*d,(e.clientY-r.top)*d)},{passive:false});
-cv.addEventListener('contextmenu',e=>{e.preventDefault();if(tool){tool=null;S.spot=null}else sel=null;ui()});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(tool){tool=null;S.spot=null}else if(SEL.size)SEL.clear();else sel=null;ui()});
 function clickTile(e){const p=tileAt(e);if(!p)return;hov=p;const id=S.occ[idx(p.x,p.y)],b=id>=0?bById(id):null;
  if(tool=='demol'){if(b&&b.type!='manor'){remove(b,true);float(p.x+.5,p.y,'Enderrocat','#eab93a')}}
  else if(tool=='upg'){if(b)upgrade(b);if(S.spot&&S.spot.t=='upg')S.spot=bestSpot('upg')}
  else if(tool)placeAt(p);
- else{sel=b?id:null;if(sel!==null){setTab('poble');if(MOB())side.classList.add('open')}}
+ else{sqInit();const px=((e.clientX-cv.getBoundingClientRect().left)*(cv.width/cv.getBoundingClientRect().width)-ox)/T,py=((e.clientY-cv.getBoundingClientRect().top)*(cv.width/cv.getBoundingClientRect().width)-oy)/T;
+  const hit=SQK.find(k=>sqN(k)>0&&!(k=='ar'&&AM.size&&!S.sq[k].man)&&Math.hypot(S.sq[k].x-px,(S.sq[k].y-.3)-py)<.85);
+  if(hit){if(!e.shiftKey&&!e.ctrlKey)SEL.clear();SEL.add(hit);sel=null;msg(SQN[hit]+' seleccionats. '+(MOB()?'Toca':'Fes clic')+' on els vols enviar.')}
+  else if(SEL.size){orderSq(px,py)}
+  else{sel=b?id:null;if(sel!==null){setTab('poble');if(MOB())side.classList.add('open')}}}
  hint();ui()}
-function hint(){let t='';if(tool&&!hov){t=tName(tool)+(BD[tool]?' · '+Object.entries(BD[tool].c).map(([k,v])=>v+' '+k).join(', '):'')+(MOB()?' · torna a tocar el botó per deixar-lo':' · clic dret o Esc per deixar-lo')}if(hov){const d=BD[tool],b=bById(S.occ[idx(hov.x,hov.y)]);
+function hint(){let t='';if(SEL.size&&!tool){t=[...SEL].map(k=>SQN[k]).join(' + ')+' seleccionats · '+(MOB()?'toca on els vols enviar':'clic on els vols enviar · clic dret o Esc per deixar-los');$('#hint').textContent=t;return}if(tool&&!hov){t=tName(tool)+(BD[tool]?' · '+Object.entries(BD[tool].c).map(([k,v])=>v+' '+k).join(', '):'')+(MOB()?' · torna a tocar el botó per deixar-lo':' · clic dret o Esc per deixar-lo')}if(hov){const d=BD[tool],b=bById(S.occ[idx(hov.x,hov.y)]);
  if(d&&d.r){const v=tool=='gath'?3:tool=='quarry'?2:tool=='forest'?0:1;t=tool=='keeper'?'Guardabosc: '+countR(hov.x,hov.y,6,1)+' arbres i '+S.bs.filter(b=>b.type=='hunt'&&Math.hypot(b.x-hov.x,b.y-hov.y)<=6).length+' caçadors a l\'abast':isTower({type:tool})?d.n+': abast de '+d.r+' caselles':tool=='forest'?'Sembrador: '+freeAround(hov.x,hov.y,4)+' caselles lliures per plantar':d.n+': '+countR(hov.x,hov.y,d.r,v)+' '+['','arbres','vetes de pedra','arbustos'][v]+" a l'abast"}
  else if(tool=='upg'){t=b?(canUp(b)?BD[b.type].n+' → nivell '+(lv(b)+1)+': '+Object.entries(upCost(b)).map(([k,v])=>v+' '+k).join(', '):BD[b.type].n+': no es pot millorar més'):'Toca un edifici per millorar-lo'}
  else if(tool&&BD[tool])t=tName(tool)+' · '+Object.entries(BD[tool].c).map(([k,v])=>v+' '+k).join(', ');
@@ -1065,7 +1121,7 @@ const MOB=()=>innerWidth<=760||innerHeight<=500;const side=$('#side');
 $('#panB').addEventListener('click',()=>side.classList.toggle('open'));$('#sideX').addEventListener('click',()=>side.classList.remove('open'));
 $('#zIn').addEventListener('click',()=>zoomAt(1.4));$('#zOut').addEventListener('click',()=>zoomAt(1/1.4));$('#zFit').addEventListener('click',()=>{cam.z=1;layout()});$('#zHome').addEventListener('click',()=>{cam.z=Math.max(cam.z,2);focus(S.cx+1,S.cy+1)});
 document.addEventListener('keydown',e=>{if(!$('#start').hidden||e.target.tagName=='INPUT')return;const k=e.key,P=3;if(k=='+'||k=='=')zoomAt(1.25);else if(k=='-')zoomAt(.8);else if(k=='0'){cam.z=1;layout()}else if(k=='c'||k=='C'){cam.z=Math.max(cam.z,2);focus(S.cx+1,S.cy+1)}else if(k=='ArrowLeft'||k=='a'){cam.x-=P;layout()}else if(k=='ArrowRight'||k=='d'){cam.x+=P;layout()}else if(k=='ArrowUp'||k=='w'){e.preventDefault();cam.y-=P;layout()}else if(k=='ArrowDown'||k=='s'){e.preventDefault();cam.y+=P;layout()}
- if(e.key=='Escape'){tool=null;sel=null;S.spot=null;ui()}else if(e.key==' '&&e.target===document.body){e.preventDefault();const bs=$('#spd').querySelectorAll('button');(spd?bs[0]:bs[1]).click()}});
+ if(e.key=='Escape'){tool=null;sel=null;S.spot=null;SEL.clear();ui()}else if(e.key==' '&&e.target===document.body){e.preventDefault();const bs=$('#spd').querySelectorAll('button');(spd?bs[0]:bs[1]).click()}});
 const tip=$('#tip');
 document.addEventListener('pointerover',e=>{if(e.pointerType!='mouse')return;const el=e.target.closest('[data-tip]');if(!el){tip.hidden=true;return}tip.innerHTML=el.dataset.tip;tip.hidden=false;
  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.left+r.width/2-tw/2;x=Math.max(6,Math.min(innerWidth-tw-6,x));let y=r.top-th-8;if(y<6)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'});
@@ -1124,7 +1180,7 @@ function startScreen(v){if(S)S.run=false;tip.hidden=true;const sb=$('#sbox'),st=
   const c=$('#world');drawWorld(c);c.onclick=e=>{const r=c.getBoundingClientRect(),zx=Math.floor((e.clientX-r.left)/r.width*ZW),zy=Math.floor((e.clientY-r.top)/r.height*ZH);if(zx>=0&&zy>=0&&zx<ZW&&zy<ZH){selZ=zy*ZW+zx;startScreen('world')}}}
  else sb.innerHTML=`<p class="sub" style="margin:0 0 12px">Funda un poble. Sobreviu als hiverns. Conquereix el regne.</p>
   <div class="smenu">${started&&S.fam>0?'<button class="pb on" data-a="cont">Continua la partida</button>':''}
-  <button class="pb${started&&S.fam>0?'':' on'}" data-a="world">Campanya de conquesta</button><button class="pb" data-a="setup">Partida lliure</button><button class="pb" data-a="rsetup">Tu contra un rival</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:10px 0 0;font-size:13px">Versió 4.5 · tu contra un rival</p>`;
+  <button class="pb${started&&S.fam>0?'':' on'}" data-a="world">Campanya de conquesta</button><button class="pb" data-a="setup">Partida lliure</button><button class="pb" data-a="rsetup">Tu contra un rival</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:10px 0 0;font-size:13px">Versió 4.6 · exèrcit que es mou</p>`;
  $('#start').hidden=false}
 $('#start').style.setProperty('--cp',`url(${COVER})`);$('#start').style.setProperty('--cl',`url(${COVERL})`);
 function closeStart(){$('#start').hidden=true;S.run=true;ui()}
