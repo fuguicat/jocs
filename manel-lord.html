@@ -906,7 +906,7 @@ function treeArt(x,y,se){const h=hsh(x,y),pine=h%5==0;if(se==3)return pine||h%3=
 function fieldArt(se,dd){return se==0?(dd<4?ART.plowed:ART.sprouts):se==1?ART.wheat:se==2?(dd<4?ART.golden:ART.plowed):ART.snow1}
 function drawTreeAt(c,img,cx,by,w,sh){const h=w*img.height/img.width;if(sh){c.save();c.translate(cx,by);c.transform(1,0,sh,1,0,0);c.drawImage(img,-w/2,-h,w,h);c.restore()}else c.drawImage(img,cx-w/2,by-h,w,h)}
 function fitAt(c,img,X,Y,s,sc){const w=s*sc,h=w*img.height/img.width;c.drawImage(img,X+s/2-w/2,Y+s-h,w,h)}
-function terrain(){const se=season(),dd=S.day%8,key=se+'-'+(se==2&&dd<4?1:0)+'-'+(se==0&&dd<4?1:0)+ARTOK;
+function terrain(){const se=season(),dd=S.day%8;SST=seasState();const key=se+'-'+SST.f+'-'+(se==2&&dd<4?1:0)+'-'+(se==0&&dd<4?1:0)+ARTOK;
  if(!ARTOK){
   if(!TL||TL.width!=W*8||TL.height!=H*8){TL=document.createElement('canvas');TL.width=W*8;TL.height=H*8;TLdirty=true}
   if(TLD.size){TLdirty=true;TLD.clear()}if(!TLdirty&&key==TLkey)return;TLkey=key;TLdirty=false;const c=TL.getContext('2d');c.imageSmoothingEnabled=false;
@@ -919,24 +919,37 @@ function terrain(){const se=season(),dd=S.day%8,key=se+'-'+(se==2&&dd<4?1:0)+'-'
  TS=Math.max(8,Math.min(32,Math.floor(Math.sqrt(3.5e6/(W*H)))));
  const mkc=()=>{const c=document.createElement('canvas');c.width=W*TS;c.height=H*TS;return c};
  const sized=TL&&TL.width==W*TS&&TL.height==H*TS;
- if((TLdirty||key!=TLkey)&&!(TJ&&TJ.key==key&&!TLdirty)){TJ={key,y:0,g:mkc(),t:mkc()};TLkey=key;TLdirty=false}
+ if((TLdirty||key!=TLkey)&&!(TJ&&TJ.key==key&&!TLdirty)){TJ={key,y:0,g:mkc(),t:mkc()};TLkey=key;TLdirty=false;GVER++}
  if(TJ){const t0=performance.now(),sync=!sized;
   while(TJ.y<H&&(sync||performance.now()-t0<4)){terrRow(TJ.g.getContext('2d'),TJ.t.getContext('2d'),TJ.y,se,dd);TJ.y++}
   if(TJ.y>=H){TL=TJ.g;TLT=TJ.t;TJ=null}else if(!sized)return}
  if(!TJ&&TLD.size){const ct=TLT.getContext('2d');ct.imageSmoothingEnabled=true;
   for(const k of TLD){const x=k%W,y=(k/W)|0,rx=(x-.25)*TS,ry=(y-.7)*TS,rw=1.5*TS,rh=1.7*TS;ct.save();ct.beginPath();ct.rect(rx,ry,rw,rh);ct.clip();ct.clearRect(rx,ry,rw,rh);
-   for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)if(S.t[idx(xx,yy)]==1)drawTreeAt(ct,treeArt(xx,yy,se),xx*TS+TS/2,yy*TS+TS*1.02,TS*1.25,0);ct.restore()}
+   for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)if(S.t[idx(xx,yy)]==1)drawTreeAt(ct,treeArt(xx,yy,seasAt(xx,yy)),xx*TS+TS/2,yy*TS+TS*1.02,TS*1.25,0);ct.restore()}
   TLD.clear()}}
+const SEAST=3;let GVER=0;const CH=new Map(),CK=16;
+function mkChunk(cx,cy,Rz,dd){const w=Math.min(CK,W-cx*CK),h=Math.min(CK,H-cy*CK),c=document.createElement('canvas');c.width=w*Rz;c.height=h*Rz;const g=c.getContext('2d');g.imageSmoothingEnabled=true;for(let y=0;y<h;y++)for(let x=0;x<w;x++)groundTile(g,cx*CK+x,cy*CK+y,x*Rz,y*Rz,Rz,dd);return c}
+function seasState(){const dd=S.day%8,p=dd+(S.prog||0),f=p>8-SEAST?(p-(8-SEAST))/SEAST:0;return {se:season(),f:Math.min(1,Math.floor(f*12)/12)}}
+let SST={se:0,f:0};
+let SNZ=null,SNZk=null;
+function snz(){if(SNZ&&SNZk===S.t)return SNZ;SNZk=S.t;SNZ=new Float32Array(W*H);const sc=7,cr=(i,j)=>(((i*374761393)^(j*668265263)^(S.seed||7)*2246822519)>>>0)%1000/1000,sm=t=>t*t*(3-2*t);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const gx=x/sc,gy=y/sc,i=Math.floor(gx),j=Math.floor(gy),fx=sm(gx-i),fy=sm(gy-j);
+  const a=cr(i,j)+(cr(i+1,j)-cr(i,j))*fx,b=cr(i,j+1)+(cr(i+1,j+1)-cr(i,j+1))*fx;SNZ[y*W+x]=Math.min(.999,Math.max(0,(a+(b-a)*fy)*.82+(hsh(x,y)%100)/100*.18))}
+ return SNZ}
+const SBL=.16;
+const seasAt=(x,y)=>SST.f>0&&snz()[y*W+x]<SST.f?(SST.se+1)%4:SST.se;
+const seasMix=(x,y)=>{if(SST.f<=0)return 0;const n=snz()[y*W+x];return SST.f>=n?0:Math.max(0,(SST.f-(n-SBL))/SBL)};
+function groundTile(c,x,y,X,Y,s,dd){const i=idx(x,y),t=S.t[i],h=hsh(x,y),ts=seasAt(x,y);
+ if(t==4){c.drawImage(ts==3?ART.water2:ART.water0,X,Y,s+.6,s+.6);if(h%23==0&&ts!=3)c.drawImage(ART.lily,X,Y,s,s);return}
+ const gimg=q=>q==3?[ART.snow0,ART.snow1,ART.snow0][h%3]:[ART.grass0,ART.grass1,ART.grass2][h%3];
+ c.drawImage(gimg(ts),X,Y,s+.6,s+.6);if(ts==2){c.fillStyle='rgba(190,140,40,.16)';c.fillRect(X,Y,s+.6,s+.6)}
+ const mx=seasMix(x,y);if(mx>0){const nx=(ts+1)%4;c.globalAlpha=mx*.85;c.drawImage(gimg(nx),X,Y,s+.6,s+.6);if(nx==2){c.fillStyle='rgba(190,140,40,.16)';c.fillRect(X,Y,s+.6,s+.6)}c.globalAlpha=1}
+ if(S.fld[i]>=0)c.drawImage(fieldArt(SST.se,dd),X+s/32,Y+s/32,s-s/16,s-s/16);
+ if(t==2)fitAt(c,[ART.rocks,ART.smallrocks,ART.boulder][h%3],X,Y,s,1);
+ else if(t==3)fitAt(c,ts==3?ART.hedge:ART.berrybush,X,Y,s,.95)}
 function terrRow(c,ct,y,se,dd){c.imageSmoothingEnabled=ct.imageSmoothingEnabled=true;
- const G=se==3?[ART.snow0,ART.snow1,ART.snow0]:[ART.grass0,ART.grass1,ART.grass2];
- for(let x=0;x<W;x++){const i=idx(x,y),X=x*TS,Y=y*TS,t=S.t[i],h=hsh(x,y);
-  if(t==4){c.drawImage(se==3?ART.water2:ART.water0,X,Y,TS+.6,TS+.6);if(h%23==0)c.drawImage(ART.lily,X,Y,TS,TS);continue}
-  c.drawImage(G[h%3],X,Y,TS+.6,TS+.6);
-  if(se==2){c.fillStyle='rgba(190,140,40,.16)';c.fillRect(X,Y,TS+.6,TS+.6)}
-  if(S.fld[i]>=0)c.drawImage(fieldArt(se,dd),X+.5,Y+.5,TS-1,TS-1);
-  if(t==2)fitAt(c,[ART.rocks,ART.smallrocks,ART.boulder][h%3],X,Y,TS,1);
-  else if(t==3)fitAt(c,se==3?ART.hedge:ART.berrybush,X,Y,TS,.95);
-  else if(t==1)drawTreeAt(ct,treeArt(x,y,se),X+TS/2,Y+TS*1.02,TS*1.25,0)}}
+ for(let x=0;x<W;x++){const X=x*TS,Y=y*TS;groundTile(c,x,y,X,Y,TS,dd);
+  if(S.t[idx(x,y)]==1)drawTreeAt(ct,treeArt(x,y,seasAt(x,y)),X+TS/2,Y+TS*1.02,TS*1.25,0)}}
 function drawWall(b,X,Y){if(ARTOK){const img=b.type=='gate'?ART.palgate:ART.stonewall,w=T*1.04,h=w*img.height/img.width;ctx.drawImage(img,X+T/2-w/2,Y+T-h,w,h);const mh=b.type=='gate'?50:30;if(b.hp<mh){ctx.fillStyle='rgba(30,20,15,'+(.55*(1-b.hp/mh))+')';ctx.fillRect(X+T*.2,Y+T-h*.8,T*.6,h*.7)}return}const u=T/8,n=(dx,dy)=>{if(!inb(b.x+dx,b.y+dy))return false;const o=S.occ[idx(b.x+dx,b.y+dy)];return o>=0&&isWallish(bById(o))};
  const dmg=b.hp<(b.type=='gate'?50:30);ctx.fillStyle='#5d5b58';ctx.fillRect(X+2*u,Y+2*u,4*u,5*u);
  if(n(-1,0))ctx.fillRect(X,Y+2*u,2*u,5*u);if(n(1,0))ctx.fillRect(X+6*u,Y+2*u,2*u,5*u);if(n(0,-1))ctx.fillRect(X+2*u,Y,4*u,2*u);if(n(0,1))ctx.fillRect(X+2*u,Y+7*u,4*u,u);
@@ -947,9 +960,17 @@ function drawWall(b,X,Y){if(ARTOK){const img=b.type=='gate'?ART.palgate:ART.ston
 function draw(time){
  ctx.imageSmoothingEnabled=ARTOK;ctx.fillStyle='#0f160a';ctx.fillRect(0,0,cv.width,cv.height);
  const se=season(),u=T/8;
- layout();terrain();const TSZ=ARTOK?TS:8,live=ARTOK&&T>=16;ctx.drawImage(TL,0,0,W*TSZ,H*TSZ,ox,oy,W*T,H*T);if(ARTOK&&!live)ctx.drawImage(TLT,0,0,W*TSZ,H*TSZ,ox,oy,W*T,H*T);
+ layout();terrain();const TSZ=ARTOK?TS:8,live=ARTOK&&T>=16;
  const x0=Math.max(0,Math.floor(-ox/T)-1),x1=Math.min(W-1,Math.ceil((cv.width-ox)/T)),y0=Math.max(0,Math.floor(-oy/T)-1),y1=Math.min(H-1,Math.ceil((cv.height-oy)/T));
- if(ARTOK&&T>=10){const fr=Math.floor(time/480);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(S.t[idx(x,y)]==4){const h=hsh(x,y),v=(fr+h)%3;if(se!=3&&v)ctx.drawImage(v==1?ART.water1:ART.water2,ox+x*T,oy+y*T,T+.6,T+.6);if(se!=3&&h%23==0)ctx.drawImage(ART.lily,ox+x*T,oy+y*T,T,T);else if(se!=3&&h%31==1)ctx.drawImage(ART.reeds,ox+x*T,oy+y*T,T,T)}}
+ const cx0=Math.floor(x0/CK),cx1=Math.floor(x1/CK),cy0=Math.floor(y0/CK),cy1=Math.floor(y1/CK);
+ const liveG=ARTOK&&T>TS*1.15&&(cx1-cx0+1)*(cy1-cy0+1)<=70;
+ if(liveG){const dd=S.day%8,Rz=T<=26?26:T<=42?42:64,ver=TLkey+'|'+GVER+'|'+Rz;let made=0;if(CH.size>160)CH.clear();
+  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const k=cx+','+cy;let e=CH.get(k);const w=Math.min(CK,W-cx*CK),h=Math.min(CK,H-cy*CK),X=ox+cx*CK*T,Y=oy+cy*CK*T;
+   if((!e||e.v!==ver)&&made<4){e={c:mkChunk(cx,cy,Rz,dd),v:ver};CH.set(k,e);made++}
+   if(e&&e.v===ver)ctx.drawImage(e.c,0,0,e.c.width,e.c.height,X,Y,w*T+.6,h*T+.6);else ctx.drawImage(TL,cx*CK*TSZ,cy*CK*TSZ,w*TSZ,h*TSZ,X,Y,w*T+.6,h*T+.6)}}
+ else ctx.drawImage(TL,0,0,W*TSZ,H*TSZ,ox,oy,W*T,H*T);
+ if(ARTOK&&!live)ctx.drawImage(TLT,0,0,W*TSZ,H*TSZ,ox,oy,W*T,H*T);
+ if(ARTOK&&T>=10){const fr=Math.floor(time/480);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(S.t[idx(x,y)]==4){const h=hsh(x,y),v=(fr+h)%3;if(v&&seasAt(x,y)!=3)ctx.drawImage(v==1?ART.water1:ART.water2,ox+x*T,oy+y*T,T+.6,T+.6);if(h%23==0&&seasAt(x,y)!=3)ctx.drawImage(ART.lily,ox+x*T,oy+y*T,T,T);else if(h%31==1&&seasAt(x,y)!=3)ctx.drawImage(ART.reeds,ox+x*T,oy+y*T,T,T)}}
  else if(T>=10){ctx.fillStyle='rgba(255,255,255,.35)';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(S.t[idx(x,y)]==4)ctx.fillRect(ox+x*T+((Math.floor(time/300)+x*3+y)%6)*u,oy+y*T+3*u,2*u,u)}
  const vis=b=>b.x+b.s>=x0&&b.x<=x1+1&&b.y+b.s>=y0&&b.y<=y1+1;
  const AM=archerMap();
@@ -969,7 +990,7 @@ function draw(time){
   if(sel===b.id){ctx.strokeStyle='#eab93a';ctx.lineWidth=Math.max(2,u/2);ctx.strokeRect(X,Y,s,s);if(BD[b.type].r)ring(b.x,b.y,BD[b.type].r+(isTower(b)?lv(b)-1:0))}
   if(tool=='upg'&&hov&&S.occ[idx(hov.x,hov.y)]===b.id){ctx.strokeStyle=canUp(b)?'#9bff7a':'#ff6a4a';ctx.lineWidth=Math.max(2,u/2);ctx.strokeRect(X,Y,s,s)}};
  const rows=new Map();for(const b of S.bs){const cl=HCm.get(b.id);if(cl?!(cl.x+cl.w>=x0&&cl.x<=x1+1&&cl.y+cl.d>=y0&&cl.y<=y1+3):!vis(b))continue;const r=cl?cl.y+cl.d-1:b.y+b.s-1;if(!rows.has(r))rows.set(r,[]);const L=rows.get(r);if(cl&&cl.anchor===b.id)L.unshift(b);else L.push(b)}
- for(let y=y0;y<=Math.min(H-1,y1+1);y++){if(live)for(let x=x0;x<=x1;x++)if(S.t[idx(x,y)]==1){const h=hsh(x,y);drawTreeAt(ctx,treeArt(x,y,se),ox+(x+.5)*T,oy+(y+1.02)*T,T*1.25,Math.sin(time/1100+h)*.05)}
+ for(let y=y0;y<=Math.min(H-1,y1+1);y++){if(live)for(let x=x0;x<=x1;x++)if(S.t[idx(x,y)]==1){const h=hsh(x,y);drawTreeAt(ctx,treeArt(x,y,seasAt(x,y)),ox+(x+.5)*T,oy+(y+1.02)*T,T*1.25,Math.sin(time/1100+h)*.05)}
   const L=rows.get(y);if(L)for(const b of L)drawBld(b)}
  if(ARTOK&&T>=10){for(const b of S.bs){if(!vis(b))continue;let L=null;if(b.type=='pigs'&&b.wk)L=[ART.pig,ART.pig,ART.pig];else if(b.type=='chick'&&b.wk)L=[ART.chicken,ART.rooster,ART.chicken,ART.chick];else if(b.type=='farm')L=[ART.cow,ART.sheep];if(!L)continue;
    L.forEach((img,k)=>{const ph=b.id*1.7+k*2.1,t1=time/2400+ph,px=b.x+.5+Math.cos(t1)*.8,py=b.y+1.2+Math.sin(time/1900+ph*1.3)*.25,h=T*(img===ART.cow?.42:img===ART.chick?.2:.3),w=h*img.width/img.height;ctx.save();ctx.translate(ox+px*T,oy+py*T);if(Math.sin(t1)>0)ctx.scale(-1,1);ctx.drawImage(img,-w/2,-h,w,h);ctx.restore()})}
@@ -1211,7 +1232,7 @@ function startScreen(v){if(S)S.run=false;tip.hidden=true;const sb=$('#sbox'),st=
   const c=$('#world');drawWorld(c);c.onclick=e=>{const r=c.getBoundingClientRect(),zx=Math.floor((e.clientX-r.left)/r.width*ZW),zy=Math.floor((e.clientY-r.top)/r.height*ZH);if(zx>=0&&zy>=0&&zx<ZW&&zy<ZH){selZ=zy*ZW+zx;startScreen('world')}}}
  else sb.innerHTML=`<p class="sub" style="margin:0 0 12px">Funda un poble. Sobreviu als hiverns. Conquereix el regne.</p>
   <div class="smenu">${started&&S.fam>0?'<button class="pb on" data-a="cont">Continua la partida</button>':''}
-  <button class="pb${started&&S.fam>0?'':' on'}" data-a="world">Campanya de conquesta</button><button class="pb" data-a="setup">Partida lliure</button><button class="pb" data-a="rsetup">Tu contra un rival</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:10px 0 0;font-size:13px">Versió 4.9 · pa, molí i dieta completa</p>`;
+  <button class="pb${started&&S.fam>0?'':' on'}" data-a="world">Campanya de conquesta</button><button class="pb" data-a="setup">Partida lliure</button><button class="pb" data-a="rsetup">Tu contra un rival</button><button class="pb" data-a="how">Com es juga</button></div><p class="mut" style="margin:10px 0 0;font-size:13px">Versió 4.10 · estacions progressives</p>`;
  $('#start').hidden=false}
 $('#start').style.setProperty('--cp',`url(${COVER})`);$('#start').style.setProperty('--cl',`url(${COVERL})`);
 function closeStart(){$('#start').hidden=true;S.run=true;ui()}
