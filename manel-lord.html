@@ -2,6 +2,10 @@
 <html lang="ca"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manel Lords</title>
+<link rel="manifest" href="manel-lords.webmanifest">
+<meta name="theme-color" content="#4a2c15">
+<link rel="apple-touch-icon" href="manel-icon-192.png">
+<link rel="icon" type="image/png" href="manel-icon-192.png">
 <meta name="claude:search" content="Manel Lord és un joc d'estratègia i construcció de ciutats medieval amb gràfics pixel art senzills, en la línia de city-builders medievals com Manor Lords. Construeixes cases, llenyataires, granges i pedreres, gestiones menjar, llenya i aprovació al llarg de les estacions, millores les cases i els tallers, veus cada vilatà fent la seva feina, completes missions i defenses el poble dels bandits amb milícia, mercenaris, torres i muralles. Té pantalla d'inici amb dificultat un conseller que recomana què fer i un reproductor de música medieval. Joc HTML5 en català.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Signika:wght@400;600&display=swap" rel="stylesheet">
@@ -1326,10 +1330,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* app instal·lable (només a GitHub Pages) */
-try{if(/github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manel-lords.webmanifest';document.head.appendChild(l);
- const m=document.createElement('meta');m.name='theme-color';m.content='#4a2c15';document.head.appendChild(m);
- const a=document.createElement('link');a.rel='apple-touch-icon';a.href='manel-icon-192.png';document.head.appendChild(a);
- if('serviceWorker' in navigator)navigator.serviceWorker.register('manel-sw.js').catch(()=>{});
+try{if(/github\.io$/.test(location.hostname)){ if('serviceWorker' in navigator)navigator.serviceWorker.register('manel-sw.js').catch(()=>{});
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;const st=document.getElementById('start');if(st&&!st.hidden&&st.dataset.v=='menu')startScreen('menu')})}}catch(e){}
 
 }
