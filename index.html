@@ -140,8 +140,9 @@
   .card:active{transform:scale(.97)}
   .card:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
   .art{position:relative;aspect-ratio:16/9;overflow:hidden}
-  .art svg{display:block;width:100%;height:100%;transition:transform .35s}
-  .card:hover .art svg{transform:scale(1.06)}
+  .art svg,.art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+  .art .go svg{width:18px;height:18px}
+  .card:hover .art > svg,.card:hover .art > img{transform:scale(1.06)}
   .art .vr{position:absolute;top:10px;right:10px;font-size:.7rem;font-weight:800;letter-spacing:.08em;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.25)}
   .art .go{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;transform:scale(.7);transition:opacity .2s,transform .2s}
   .card:hover .art .go{opacity:1;transform:scale(1)}
@@ -193,7 +194,7 @@
     .urow{flex-wrap:wrap} .urow .acts{width:100%} .urow .acts .btn{flex:1}
   }
   @media (max-width:380px){ .brand-name small{display:none} .tab{padding:0 10px} }
-  @media (hover:none){ .card:hover{transform:none;box-shadow:none} .card:hover .art svg{transform:none} }
+  @media (hover:none){ .card:hover{transform:none;box-shadow:none} .card:hover .art > svg,.card:hover .art > img{transform:none} }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
@@ -341,6 +342,7 @@ const GAMES = [
 ];
 
 /* ============ DIBUIXOS DELS JOCS (SVG 320x180) ============ */
+const COVERS = ["pedres","unicorns","zona","fpv","missio","vet","perla","fuguibot","survival","caverna","manel","taller","drons"];
 const ART = {
 missio:`<rect width="320" height="180" fill="#fef3c7"/><rect x="28" y="18" width="264" height="128" rx="8" fill="#14532d" stroke="#92400e" stroke-width="8"/><rect x="40" y="146" width="240" height="8" rx="3" fill="#92400e"/>
 <g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800"><text x="56" y="64" font-size="26" fill="#fde047">2+3=</text><text x="56" y="108" font-size="24" fill="#fff">abc</text></g>
@@ -589,7 +591,8 @@ function renderGames(){
   for(const g of list){
     const c = document.createElement("a"); c.className="card"; c.href = g.url;
     c.setAttribute("aria-label", "Jugar a " + g.title);
-    c.innerHTML = `<div class="art"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[g.id]||""}</svg>${g.vr?'<span class="vr">VR</span>':''}<span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></div>
+    const pic = COVERS.includes(g.id) ? `<img src="portades/${g.id}.webp" alt="" loading="lazy" decoding="async">` : `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[g.id]||""}</svg>`;
+    c.innerHTML = `<div class="art">${pic}${g.vr?'<span class="vr">VR</span>':''}<span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></div>
       <div class="card-body"><span class="cat"></span><h3></h3><p></p></div>`;
     if(!ART[g.id]) c.querySelector(".art").style.background = `linear-gradient(135deg,${g.c[0]},${g.c[1]})`;
     c.querySelector(".cat").textContent = g.cat;
